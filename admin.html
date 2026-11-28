@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Админка — душевые кабины</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#eef1f4);
+  --card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#ffffff));
+  --text:var(--tg-theme-text-color,#1b1d21);
+  --hint:var(--tg-theme-hint-color,#868d96);
+  --accent:var(--tg-theme-button-color,#2a8bd8);
+  --on-accent:var(--tg-theme-button-text-color,#ffffff);
+  --danger:var(--tg-theme-destructive-text-color,#d64545);
+  --line:color-mix(in srgb,var(--hint) 28%,transparent);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:var(--tg-theme-secondary-bg-color,#111418);
+    --card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#1c2026));
+    --text:var(--tg-theme-text-color,#eef0f3);
+    --hint:var(--tg-theme-hint-color,#8b929b);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:0 12px calc(28px + env(safe-area-inset-bottom,0px))}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:12px;padding:3px}
+.tabs button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:15px;padding:8px;border-radius:10px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.demo{font-size:13px;color:var(--hint);text-align:center;margin-top:6px}
+.searchrow{display:flex;gap:8px;margin-top:8px}
+.search{flex:1;min-width:0;padding:10px 12px;border:0;border-radius:12px;background:var(--card);color:var(--text);font:inherit}
+.iconbtn{flex:none;width:44px;border:0;border-radius:12px;background:var(--card);color:var(--accent);font-size:20px;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.chip small{color:var(--hint);margin-left:5px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.order{display:block;width:100%;text-align:left;border:0;color:var(--text);font:inherit;cursor:pointer}
+.r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.num{font-weight:650}
+.meta{color:var(--hint);font-size:13.5px}
+.badge{font-size:12.5px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600}
+.sum{font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.big{font-size:20px;font-weight:650;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:block;font-size:13px;color:var(--hint);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:transparent;
+  color:var(--text);font:inherit;font-size:15px}
+.f select option{color:#1b1d21}
+.f textarea{resize:vertical}
+.f.full{grid-column:1/-1}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.st button{border:1.5px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;cursor:pointer}
+.st button[aria-pressed="true"]{border-color:currentColor;font-weight:600}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.calc{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--hint)}
+.link{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:0}
+.links a{color:var(--accent);text-decoration:none}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}
+.prow+.prow{border-top:1px solid var(--line)}
+.prow input{width:140px;text-align:right;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:transparent;
+  color:var(--text);font:inherit;font-variant-numeric:tabular-nums}
+.prow input.changed{border-color:var(--accent)}
+.btn{width:100%;height:48px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.6}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+.mnav b{font-size:18px;font-weight:650}
+.mnav button{width:40px;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--accent);font-size:20px;cursor:pointer}
+.mnav button:disabled{opacity:.35;cursor:default}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tile{background:var(--card);border-radius:14px;padding:12px 14px}
+.tile span{display:block;font-size:13px;color:var(--hint)}
+.tile b{display:block;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.tile small{font-size:12.5px}
+.up{color:#2f9e55}.down{color:var(--danger)}
+.chart{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:170px;padding-top:6px}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;padding:0}
+.bar i{display:block;width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:color-mix(in srgb,var(--accent) 30%,transparent);min-height:3px}
+.bar[aria-pressed="true"] i{background:var(--accent)}
+.bar em{font-style:normal;font-size:11.5px;color:var(--hint);margin-bottom:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar span{font-size:12.5px;color:var(--hint);margin-top:6px}
+.bar[aria-pressed="true"] span{color:var(--text);font-weight:600}
+.hrow{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.hrow .tr{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.hrow .tr i{display:block;height:100%;border-radius:4px}
+.hrow .v{text-align:right;color:var(--hint);font-variant-numeric:tabular-nums;font-size:13px}
+.empty{text-align:center;color:var(--hint);padding:48px 16px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;
+  background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top" id="top">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabOrders" aria-selected="true">Заказы</button>
+      <button role="tab" id="tabStats" aria-selected="false">Итоги</button>
+      <button role="tab" id="tabPrices" aria-selected="false">Цены</button>
+    </div>
+    <div class="demo" id="demo" hidden>Демо-режим вне Telegram: данные ненастоящие</div>
+  </div>
+
+  <section id="vOrders">
+    <div class="searchrow">
+      <input class="search" id="q" type="search" placeholder="Номер, имя, телефон, адрес">
+      <button class="iconbtn" id="reload" aria-label="Обновить">↻</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="list" style="margin-top:8px"><div class="empty">Загрузка…</div></div>
+  </section>
+
+  <section id="vEdit" hidden></section>
+  <section id="vStats" hidden style="margin-top:2px"></section>
+  <section id="vPrices" hidden style="margin-top:2px"></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* URL веб-приложения Apps Script (…/exec) — тот же, что в index.html */
+const WEBAPP_URL = '';
+
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
+const DEMO = !inTg;
+
+const STATUS_COLORS = { 'Новый': '#2a8bd8', 'Замер': '#8a63d2', 'В работе': '#d98a1c', 'Готов': '#159a86',
+  'Установлен': '#3a9a3a', 'Отменён': '#8a9099' };
+const LABELS = { type: 'Форма', width: 'Ширина, см', depth: 'Глубина, см', height: 'Высота, см', glass: 'Стекло',
+  thick: 'Толщина', profile: 'Профиль', doors: 'Двери', tray: 'Поддон', install: 'Установка' };
+const EDITABLE = ['type', 'width', 'depth', 'height', 'glass', 'thick', 'profile', 'doors', 'tray', 'install',
+  'name', 'phone', 'address', 'comment', 'price', 'status'];
+const GROUPS = [
+  ['glass', 'Стекло, сум за м²'], ['thick', 'Толщина стекла, множитель'], ['type', 'Форма кабины, множитель'],
+  ['profile', 'Профиль, сум за комплект'], ['doors', 'Двери, сум'], ['tray', 'Поддон, сум'], ['install', 'Установка, сум']
+];
+
+const S = { view: 'orders', orders: [], statuses: [], options: {}, filter: 'Все', q: '',
+  edit: null, notify: true, prices: [], draft: {}, busy: false, month: '' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const clone = o => JSON.parse(JSON.stringify(o));
+const straight = o => o.type === 'Прямая (в нишу)';
+const size = o => o.width + (straight(o) || !o.depth ? '' : '×' + o.depth) + '×' + o.height;
+const haptic = t => { try { inTg && tg.HapticFeedback && (t ? tg.HapticFeedback.notificationOccurred(t) : tg.HapticFeedback.selectionChanged()); } catch (e) {} };
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Связь с Apps Script ---------- */
+
+async function api(action, payload) {
+  if (DEMO) return demoApi(action, payload || {});
+  if (!WEBAPP_URL) throw new Error('Укажите WEBAPP_URL в admin.html');
+  const r = await fetch(WEBAPP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: action, initData: tg.initData }, payload || {}))
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Ошибка сервера');
+  return j;
+}
+
+/* ---------- Цена по прайсу (та же формула, что в боте) ---------- */
+
+function calc(o) {
+  const p = {};
+  S.prices.forEach(r => { p[r.key + '|' + r.option] = Number(r.value); });
+  const g = (k, v, d) => (p[k + '|' + v] !== undefined ? p[k + '|' + v] : d);
+  const area = (Number(o.width) / 100 + (straight(o) ? 0 : (Number(o.depth) || 0) / 100)) * Number(o.height) / 100;
+  const t = area * g('glass', o.glass, 0) * g('thick', o.thick, 1) * g('type', o.type, 1)
+    + g('profile', o.profile, 0) + g('doors', o.doors, 0) + g('tray', o.tray, 0) + g('install', o.install, 0);
+  return Math.round(t / 1000) * 1000;
+}
+
+/* ---------- Список заказов ---------- */
+
+function renderChips() {
+  const counts = {};
+  S.orders.forEach(o => { counts[o.status] = (counts[o.status] || 0) + 1; });
+  $('chips').innerHTML = ['Все'].concat(S.statuses).map(s =>
+    `<button class="chip" data-filter="${esc(s)}" aria-pressed="${S.filter === s}">${esc(s)}<small>${s === 'Все' ? S.orders.length : (counts[s] || 0)}</small></button>`
+  ).join('');
+}
+
+function cardHtml(o) {
+  const c = STATUS_COLORS[o.status] || '#8a9099';
+  return `<button class="card order" data-num="${esc(o.num)}">
+    <div class="r1"><span><span class="num">№${esc(o.num)}</span> <span class="meta">${esc(o.date)}</span></span>
+      <span class="badge" style="color:${c};background:${c}22">${esc(o.status)}</span></div>
+    <div>${esc(o.name)}, ${esc(o.phone)}</div>
+    <div class="meta">${esc(o.type)} ${esc(size(o))}, ${esc(String(o.glass).toLowerCase())} ${esc(o.thick)}, ${esc(String(o.profile).toLowerCase())}</div>
+    <div class="sum">${fmt(o.price)} сум</div>
+  </button>`;
+}
+
+function renderList() {
+  const q = S.q.trim().toLowerCase();
+  const list = S.orders.filter(o => (S.filter === 'Все' || o.status === S.filter)
+    && (!q || [o.num, o.name, o.phone, o.address, o.tg, o.comment].join(' ').toLowerCase().indexOf(q) >= 0));
+  $('list').innerHTML = list.length ? list.map(cardHtml).join('')
+    : `<div class="empty">${S.orders.length ? 'Ничего не найдено' : 'Заказов пока нет'}</div>`;
+}
+
+/* ---------- Карточка заказа ---------- */
+
+function renderEdit() {
+  const o = S.edit;
+  const sel = k => `<div class="f"><label>${LABELS[k]}</label><select data-k="${k}">${(S.options[k] || []).map(v =>
+    `<option${v === o[k] ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+  const num = k => `<div class="f"${k === 'depth' ? ' id="fDepth"' : ''}><label>${LABELS[k]}</label>
+    <input data-k="${k}" type="number" inputmode="numeric" min="30" max="300" value="${esc(o[k])}"></div>`;
+  const txt = (k, l, t) => `<div class="f full"><label>${l}</label><input data-k="${k}" type="${t || 'text'}" value="${esc(o[k])}"></div>`;
+  const user = o.tg ? String(o.tg).replace(/^@/, '') : '';
+  const c = STATUS_COLORS[o.status] || '#8a9099';
+
+  $('vEdit').innerHTML = `
+  <div class="card">
+    <div class="r1"><p class="big">Заказ №${esc(o.num)}</p><span class="badge" style="color:${c};background:${c}22">${esc(o.status)}</span></div>
+    <div class="meta links">${esc(o.date)}${user ? `, <a href="https://t.me/${encodeURIComponent(user)}" data-tglink="1">@${esc(user)}</a>` : ''}${o.photo ? ', фото в чате мастера' : ''}</div>
+  </div>
+  <div class="card">
+    <h2>Статус</h2>
+    <div class="st">${S.statuses.map(s => {
+      const on = o.status === s, sc = STATUS_COLORS[s] || '#8a9099';
+      return `<button data-status="${esc(s)}" aria-pressed="${on}"${on ? ` style="color:${sc};background:${sc}1f"` : ''}>${esc(s)}</button>`;
+    }).join('')}</div>
+    <label class="check"><input type="checkbox" id="notify"${S.notify ? ' checked' : ''}> Сообщить клиенту о новом статусе</label>
+  </div>
+  <div class="card">
+    <h2>Кабина</h2>
+    <div class="grid">${sel('type')}${sel('glass')}${num('width')}${num('depth')}${num('height')}${sel('thick')}${sel('profile')}${sel('doors')}${sel('tray')}${sel('install')}</div>
+  </div>
+  <div class="card">
+    <h2>Клиент</h2>
+    <div class="grid">${txt('name', 'Имя')}${txt('phone', 'Телефон', 'tel')}${txt('address', 'Адрес')}
+      <div class="f full"><label>Комментарий</label><textarea data-k="comment" rows="2">${esc(o.comment)}</textarea></div></div>
+  </div>
+  <div class="card">
+    <h2>Цена, сум</h2>
+    <div class="f"><input data-k="price" type="number" inputmode="numeric" min="0" step="1000" value="${esc(o.price)}"></div>
+    <div class="calc"><span id="calcLine"></span><button class="link" id="usePrice" type="button">Подставить</button></div>
+  </div>
+  ${inTg ? '' : '<button class="btn" id="saveOrder" type="button">Сохранить заказ</button><button class="btn" id="backBtn" type="button" style="background:var(--card);color:var(--accent)">Назад к списку</button>'}`;
+  updateCalc();
+}
+
+function updateCalc() {
+  const o = S.edit;
+  $('fDepth').hidden = straight(o);
+  $('calcLine').textContent = 'По прайсу: ' + fmt(calc(o)) + ' сум';
+}
+
+function openOrder(num) {
+  const o = S.orders.find(x => String(x.num) === String(num));
+  if (!o) return;
+  S.edit = clone(o);
+  S.notify = true;
+  show('edit');
+  window.scrollTo(0, 0);
+}
+
+async function saveOrder() {
+  const o = S.edit;
+  if (S.busy) return;
+  if (!String(o.name).trim() || !String(o.phone).trim() || !String(o.address).trim()) { haptic('error'); return toast('Заполните имя, телефон и адрес'); }
+  for (const k of straight(o) ? ['width', 'height'] : ['width', 'depth', 'height']) {
+    if (!(Number(o[k]) >= 30 && Number(o[k]) <= 300)) { haptic('error'); return toast('Размеры — от 30 до 300 см'); }
+  }
+  if (!(Number(o.price) >= 0)) { haptic('error'); return toast('Проверьте цену'); }
+  const fields = {};
+  EDITABLE.forEach(k => { fields[k] = o[k]; });
+  setBusy(true);
+  try {
+    const r = await api('updateOrder', { num: o.num, fields: fields, notify: S.notify });
+    const i = S.orders.findIndex(x => String(x.num) === String(o.num));
+    if (i >= 0) S.orders[i] = Object.assign({}, S.orders[i], r.order || fields);
+    haptic('success');
+    toast('Заказ №' + o.num + ' сохранён');
+    show('orders');
+  } catch (e) {
+    haptic('error'); toast(e.message);
+  } finally { setBusy(false); }
+}
+
+/* ---------- Цены ---------- */
+
+function renderPrices() {
+  const known = GROUPS.map(g => g[0]);
+  const groups = GROUPS.concat([['__other', 'Прочее']]);
+  $('vPrices').innerHTML = groups.map(([k, title]) => {
+    const rows = S.prices.filter(r => (k === '__other' ? known.indexOf(r.key) < 0 : r.key === k));
+    if (!rows.length) return '';
+    return `<div class="card"><h2>${title}</h2>${rows.map(r => {
+      const id = r.key + '|' + r.option, changed = id in S.draft;
+      return `<label class="prow"><span>${esc(r.option)}</span><input data-id="${esc(id)}" type="number" step="any" inputmode="decimal"
+        class="${changed ? 'changed' : ''}" value="${esc(changed ? S.draft[id] : r.value)}"></label>`;
+    }).join('')}</div>`;
+  }).join('')
+  + `<div class="card meta">Пример по текущим ценам: угловая 90×90×195, прозрачное 8 мм, хром, раздвижные, с поддоном и установкой — <b id="example"></b></div>`
+  + (inTg ? '' : '<button class="btn" id="savePrices" type="button">Сохранить цены</button>');
+  updateExample();
+}
+
+function updateExample() {
+  const saved = S.prices;
+  S.prices = saved.map(r => { const id = r.key + '|' + r.option; return id in S.draft ? Object.assign({}, r, { value: Number(S.draft[id]) }) : r; });
+  const v = calc({ type: 'Угловая', width: 90, depth: 90, height: 195, glass: 'Прозрачное', thick: '8 мм', profile: 'Хром', doors: 'Раздвижные', tray: 'Да', install: 'Да' });
+  S.prices = saved;
+  const el = $('example'); if (el) el.textContent = fmt(v) + ' сум';
+}
+
+async function savePrices() {
+  if (S.busy) return;
+  const ids = Object.keys(S.draft);
+  if (!ids.length) return toast('Нет изменений');
+  for (const id of ids) {
+    const v = Number(String(S.draft[id]).replace(',', '.'));
+    if (S.draft[id] === '' || !(v >= 0)) { haptic('error'); return toast('Неверное значение: ' + id.split('|')[1]); }
+    S.draft[id] = v;
+  }
+  setBusy(true);
+  try {
+    await api('savePrices', { prices: S.draft });
+    S.prices.forEach(r => { const id = r.key + '|' + r.option; if (id in S.draft) r.value = S.draft[id]; });
+    S.draft = {};
+    haptic('success'); toast('Цены сохранены. Клиенты увидят их при следующем открытии формы');
+    renderPrices(); updateMain();
+  } catch (e) {
+    haptic('error'); toast(e.message);
+  } finally { setBusy(false); }
+}
+
+/* ---------- Итоги по месяцам ---------- */
+
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const MONTHS_IN = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+const monthKey = d => { const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(String(d || '')); return m ? m[3] + '-' + m[2] : ''; };
+const shiftMonth = (k, n) => { const [y, m] = k.split('-').map(Number); const d = new Date(y, m - 1 + n, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const nowMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const short = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' млн'
+  : n >= 1e3 ? Math.round(n / 1e3) + ' тыс' : String(Math.round(n));
+
+function monthStats(list) {
+  const active = list.filter(o => o.status !== 'Отменён');
+  const sum = active.reduce((a, o) => a + (Number(o.price) || 0), 0);
+  return { count: list.length, active: active, sum: sum, avg: active.length ? sum / active.length : 0,
+    cancelled: list.length - active.length, done: list.filter(o => o.status === 'Установлен').length };
+}
+
+function delta(cur, prev) {
+  if (!prev) return '';
+  const p = Math.round((cur - prev) / prev * 100);
+  if (!p) return '<small>как в прошлом месяце</small>';
+  return `<small class="${p > 0 ? 'up' : 'down'}">${p > 0 ? '+' : ''}${p}% к прошлому</small>`;
+}
+
+function hbars(title, rows, total, colorOf) {
+  if (!rows.length) return '';
+  return `<div class="card"><h2>${title}</h2>${rows.map(([k, n]) => {
+    const pct = total ? Math.round(n / total * 100) : 0;
+    return `<div class="hrow"><span>${esc(k)}</span><span class="tr"><i style="width:${pct}%;background:${colorOf ? colorOf(k) : 'var(--accent)'}"></i></span><span class="v">${n} · ${pct}%</span></div>`;
+  }).join('')}</div>`;
+}
+
+function topOf(list, key) {
+  const c = {};
+  list.forEach(o => { if (o[key]) c[o[key]] = (c[o[key]] || 0) + 1; });
+  return Object.entries(c).sort((a, b) => b[1] - a[1]);
+}
+
+function renderStats() {
+  const by = {};
+  S.orders.forEach(o => { const k = monthKey(o.date); if (k) (by[k] = by[k] || []).push(o); });
+  const now = nowMonth();
+  if (!S.month) S.month = now;
+  const sel = S.month;
+  const [y, m] = sel.split('-').map(Number);
+  const cur = monthStats(by[sel] || []), prev = monthStats(by[shiftMonth(sel, -1)] || []);
+  const first = Object.keys(by).sort()[0] || now;
+
+  const months = [-5, -4, -3, -2, -1, 0].map(n => shiftMonth(sel, n));
+  const sums = months.map(k => monthStats(by[k] || []));
+  const max = Math.max(1, ...sums.map(x => x.sum));
+
+  const statusRows = S.statuses.map(s => [s, (by[sel] || []).filter(o => o.status === s).length]).filter(r => r[1]);
+
+  $('vStats').innerHTML = `
+  <div class="mnav">
+    <button data-month="${shiftMonth(sel, -1)}" aria-label="Предыдущий месяц"${sel <= first ? ' disabled' : ''}>‹</button>
+    <b>${MONTHS[m - 1]} ${y}</b>
+    <button data-month="${shiftMonth(sel, 1)}" aria-label="Следующий месяц"${sel >= now ? ' disabled' : ''}>›</button>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span>Заказов</span><b>${cur.count}</b>${delta(cur.count, prev.count)}</div>
+    <div class="tile"><span>Сумма заказов</span><b>${short(cur.sum)}</b>${delta(cur.sum, prev.sum)}</div>
+    <div class="tile"><span>Средний чек</span><b>${short(cur.avg)}</b><small>${cur.active.length ? fmt(cur.avg) + ' сум' : '&nbsp;'}</small></div>
+    <div class="tile"><span>Установлено</span><b>${cur.done}</b><small>${cur.cancelled ? 'отменено: ' + cur.cancelled : 'без отмен'}</small></div>
+  </div>
+  <div class="card">
+    <h2>Сумма заказов за полгода</h2>
+    <div class="chart">${months.map((k, i) => {
+      const mm = Number(k.split('-')[1]), h = Math.round(sums[i].sum / max * 100);
+      return `<button class="bar" data-month="${k}" aria-pressed="${k === sel}"${k > now ? ' disabled' : ''} aria-label="${MONTHS[mm - 1]}: ${fmt(sums[i].sum)} сум">
+        <em>${sums[i].sum ? short(sums[i].sum) : ''}</em><i style="height:${h}%"></i><span>${MONTHS[mm - 1].slice(0, 3)}</span></button>`;
+    }).join('')}</div>
+    <div class="meta" style="margin-top:8px">Без отменённых заказов. Нажмите на столбец, чтобы открыть месяц.</div>
+  </div>
+  ${cur.count ? hbars('Статусы', statusRows, cur.count, s => STATUS_COLORS[s] || '#8a9099')
+    + hbars('Форма кабины', topOf(cur.active, 'type'), cur.active.length)
+    + hbars('Стекло', topOf(cur.active, 'glass'), cur.active.length)
+    + hbars('Профиль', topOf(cur.active, 'profile'), cur.active.length)
+    : `<div class="empty">В ${MONTHS_IN[m - 1]} заказов нет</div>`}`;
+}
+
+/* ---------- Навигация и кнопки Telegram ---------- */
+
+function show(view) {
+  S.view = view;
+  $('vOrders').hidden = view !== 'orders';
+  $('vEdit').hidden = view !== 'edit';
+  $('vPrices').hidden = view !== 'prices';
+  $('vStats').hidden = view !== 'stats';
+  $('top').hidden = view === 'edit';
+  $('tabOrders').setAttribute('aria-selected', String(view === 'orders' || view === 'edit'));
+  $('tabStats').setAttribute('aria-selected', String(view === 'stats'));
+  $('tabPrices').setAttribute('aria-selected', String(view === 'prices'));
+  if (view === 'stats') renderStats();
+  if (view === 'orders') { renderChips(); renderList(); }
+  if (view === 'edit') renderEdit();
+  if (view === 'prices') renderPrices();
+  updateMain();
+}
+
+function updateMain() {
+  if (!inTg) return;
+  const mb = tg.MainButton;
+  if (S.view === 'edit') { mb.setText('Сохранить заказ'); mb.show(); }
+  else if (S.view === 'prices' && Object.keys(S.draft).length) { mb.setText('Сохранить цены'); mb.show(); }
+  else mb.hide();
+  if (S.view === 'edit') tg.BackButton.show(); else tg.BackButton.hide();
+}
+
+function setBusy(b) {
+  S.busy = b;
+  if (inTg) { b ? tg.MainButton.showProgress() : tg.MainButton.hideProgress(); }
+  document.querySelectorAll('.btn').forEach(x => { x.disabled = b; });
+}
+
+/* ---------- События ---------- */
+
+$('tabOrders').onclick = () => { haptic(); show('orders'); };
+$('tabPrices').onclick = () => { haptic(); show('prices'); };
+$('tabStats').onclick = () => { haptic(); show('stats'); };
+$('vStats').addEventListener('click', e => {
+  const b = e.target.closest('[data-month]');
+  if (b && !b.disabled) { haptic(); S.month = b.dataset.month; renderStats(); }
+});
+$('reload').onclick = () => { haptic(); load(); };
+$('q').oninput = e => { S.q = e.target.value; renderList(); };
+$('chips').onclick = e => { const b = e.target.closest('[data-filter]'); if (!b) return; haptic(); S.filter = b.dataset.filter; renderChips(); renderList(); };
+$('list').onclick = e => { const b = e.target.closest('[data-num]'); if (b) { haptic(); openOrder(b.dataset.num); } };
+
+function onEditInput(e) {
+  const k = e.target.dataset.k;
+  if (!k) return;
+  const v = e.target.value;
+  S.edit[k] = ['width', 'depth', 'height', 'price'].indexOf(k) >= 0 ? (v === '' ? '' : Number(v)) : v;
+  updateCalc();
+}
+$('vEdit').addEventListener('input', onEditInput);
+$('vEdit').addEventListener('change', e => {
+  if (e.target.id === 'notify') S.notify = e.target.checked; else onEditInput(e);
+});
+$('vEdit').addEventListener('click', e => {
+  const s = e.target.closest('[data-status]');
+  if (s) { haptic(); S.edit.status = s.dataset.status; renderEdit(); return; }
+  if (e.target.id === 'usePrice') { haptic(); S.edit.price = calc(S.edit); document.querySelector('[data-k="price"]').value = S.edit.price; return; }
+  if (e.target.id === 'saveOrder') return saveOrder();
+  if (e.target.id === 'backBtn') return show('orders');
+  const a = e.target.closest('[data-tglink]');
+  if (a && inTg) { e.preventDefault(); tg.openTelegramLink(a.href); }
+});
+
+$('vPrices').addEventListener('input', e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  const r = S.prices.find(x => x.key + '|' + x.option === id);
+  if (r && String(r.value) === e.target.value) delete S.draft[id]; else S.draft[id] = e.target.value;
+  e.target.classList.toggle('changed', id in S.draft);
+  updateExample(); updateMain();
+});
+$('vPrices').addEventListener('click', e => { if (e.target.id === 'savePrices') savePrices(); });
+
+/* ---------- Загрузка ---------- */
+
+async function load() {
+  $('list').innerHTML = '<div class="empty">Загрузка…</div>';
+  try {
+    const [a, b] = await Promise.all([api('orders'), api('prices')]);
+    S.orders = a.orders; S.statuses = a.statuses; S.options = a.options; S.prices = b.rows;
+    if (S.view === 'orders') { renderChips(); renderList(); }
+    if (S.view === 'prices') renderPrices();
+    if (S.view === 'stats') renderStats();
+  } catch (e) {
+    $('list').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+if (inTg) {
+  tg.ready(); tg.expand();
+  tg.MainButton.onClick(() => (S.view === 'edit' ? saveOrder() : S.view === 'prices' ? savePrices() : null));
+  tg.BackButton.onClick(() => show('orders'));
+} else {
+  $('demo').hidden = false;
+}
+show('orders');
+load();
+
+/* ---------- Демо-данные (только вне Telegram) ---------- */
+
+function demoApi(action, p) {
+  window.__db = window.__db || {
+    statuses: ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'],
+    options: { type: ['Угловая', 'Прямая (в нишу)', 'Пятиугольная'], glass: ['Прозрачное', 'Матовое', 'Тонированное'],
+      thick: ['6 мм', '8 мм', '10 мм'], profile: ['Хром', 'Чёрный', 'Золото'], doors: ['Распашные', 'Раздвижные'],
+      tray: ['Да', 'Нет'], install: ['Да', 'Нет'] },
+    orders: [
+      { num: 4, date: '29.11.2026 14:05', name: 'Азиз', phone: '+998 90 123 45 67', tg: '@aziz', type: 'Угловая', width: 90, depth: 90, height: 195,
+        glass: 'Матовое', thick: '8 мм', profile: 'Чёрный', doors: 'Раздвижные', tray: 'Да', install: 'Да',
+        address: 'Чиланзар, 9-й квартал, дом 12', comment: 'Замер после 18:00', price: 4274000, photo: 'есть', status: 'Новый' },
+      { num: 3, date: '28.11.2026 11:40', name: 'Дилноза', phone: '+998 93 555 12 34', tg: '@dilnoza_t', type: 'Прямая (в нишу)', width: 120, depth: '', height: 200,
+        glass: 'Прозрачное', thick: '10 мм', profile: 'Золото', doors: 'Распашные', tray: 'Нет', install: 'Да',
+        address: 'Юнусабад, 4-й квартал, дом 7', comment: '', price: 2850000, photo: '', status: 'Замер' },
+      { num: 2, date: '27.11.2026 18:12', name: 'Бахтиёр', phone: '+998 97 700 80 90', tg: '', type: 'Пятиугольная', width: 100, depth: 100, height: 195,
+        glass: 'Тонированное', thick: '8 мм', profile: 'Хром', doors: 'Распашные', tray: 'Да', install: 'Да',
+        address: 'Мирзо-Улугбек, ул. Буюк Ипак Йули, 45', comment: '', price: 4506000, photo: 'есть', status: 'В работе' },
+      { num: 1, date: '25.11.2026 09:30', name: 'Ольга', phone: '+998 90 987 65 43', tg: '@olga_s', type: 'Угловая', width: 80, depth: 80, height: 190,
+        glass: 'Прозрачное', thick: '6 мм', profile: 'Хром', doors: 'Раздвижные', tray: 'Нет', install: 'Нет',
+        address: 'Яккасарай, ул. Шота Руставели, 22', comment: '', price: 1931000, photo: '', status: 'Установлен' }
+    ],
+    prices: [
+      ['glass', 'Прозрачное', 350000], ['glass', 'Матовое', 420000], ['glass', 'Тонированное', 450000],
+      ['thick', '6 мм', 0.85], ['thick', '8 мм', 1], ['thick', '10 мм', 1.25],
+      ['type', 'Угловая', 1], ['type', 'Прямая (в нишу)', 1], ['type', 'Пятиугольная', 1.2],
+      ['profile', 'Хром', 600000], ['profile', 'Чёрный', 750000], ['profile', 'Золото', 900000],
+      ['doors', 'Распашные', 400000], ['doors', 'Раздвижные', 650000],
+      ['tray', 'Да', 900000], ['tray', 'Нет', 0], ['install', 'Да', 500000], ['install', 'Нет', 0]
+    ].map(r => ({ key: r[0], option: r[1], value: r[2] }))
+  };
+  if (!window.__db.seeded) {
+    window.__db.seeded = true;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const names = ['Шахзод', 'Нигора', 'Тимур', 'Мадина', 'Сардор', 'Елена', 'Жасур', 'Камола', 'Рустам', 'Анна'];
+    let num = 100;
+    [[2026, 6, 5], [2026, 7, 7], [2026, 8, 6], [2026, 9, 9], [2026, 10, 11], [2026, 11, 8]].forEach(([yy, mm, n]) => {
+      for (let i = 0; i < n; i++) {
+        const type = pick(['Угловая', 'Угловая', 'Прямая (в нишу)', 'Пятиугольная']);
+        const old = mm < 11;
+        window.__db.orders.push({ num: num++, date: String(1 + Math.floor(rnd() * 27)).padStart(2, '0') + '.' + String(mm).padStart(2, '0') + '.' + yy + ' 12:00',
+          name: pick(names), phone: '+998 9' + Math.floor(rnd() * 9) + ' ' + String(Math.floor(rnd() * 9e6) + 1e6).replace(/(\d{3})(\d{2})(\d{2})/, '$1 $2 $3'), tg: '',
+          type: type, width: pick([80, 90, 100, 120]), depth: type === 'Прямая (в нишу)' ? '' : pick([80, 90, 100]), height: pick([190, 195, 200]),
+          glass: pick(['Прозрачное', 'Прозрачное', 'Матовое', 'Тонированное']), thick: pick(['6 мм', '8 мм', '8 мм', '10 мм']),
+          profile: pick(['Хром', 'Хром', 'Чёрный', 'Золото']), doors: pick(['Распашные', 'Раздвижные']), tray: pick(['Да', 'Нет']), install: 'Да',
+          address: 'Ташкент', comment: '', price: Math.round((2.2 + rnd() * 3) * 1e3) * 1e3, photo: '',
+          status: old ? pick(['Установлен', 'Установлен', 'Установлен', 'Отменён']) : pick(['Новый', 'Замер', 'В работе', 'Готов']) });
+      }
+    });
+  }
+  const db = window.__db;
+  return new Promise(res => setTimeout(() => {
+    if (action === 'orders') res({ ok: true, orders: clone(db.orders), statuses: db.statuses, options: db.options });
+    else if (action === 'prices') res({ ok: true, rows: clone(db.prices) });
+    else if (action === 'updateOrder') {
+      const o = db.orders.find(x => x.num === p.num); Object.assign(o, p.fields);
+      if (straight(o)) o.depth = '';
+      res({ ok: true, order: clone(o) });
+    } else if (action === 'savePrices') {
+      db.prices.forEach(r => { const id = r.key + '|' + r.option; if (id in p.prices) r.value = Number(p.prices[id]); });
+      res({ ok: true });
+    }
+  }, 200));
+}
+</script>
+</body>
+</html>
