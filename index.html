@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Заказ душевой кабины</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#eef1f4);
+  --card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#ffffff));
+  --text:var(--tg-theme-text-color,#1b1d21);
+  --hint:var(--tg-theme-hint-color,#868d96);
+  --accent:var(--tg-theme-button-color,#2a8bd8);
+  --on-accent:var(--tg-theme-button-text-color,#ffffff);
+  --danger:var(--tg-theme-destructive-text-color,#d64545);
+  --line:color-mix(in srgb,var(--hint) 28%,transparent);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:var(--tg-theme-secondary-bg-color,#111418);
+    --card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#1c2026));
+    --text:var(--tg-theme-text-color,#eef0f3);
+    --hint:var(--tg-theme-hint-color,#8b929b);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:12px 12px calc(28px + env(safe-area-inset-bottom,0px))}
+section{background:var(--card);border-radius:16px;padding:14px 14px 16px;margin-bottom:10px}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.plan{padding:6px 6px 14px}
+.plan svg{display:block;width:100%;height:auto}
+.price{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px}
+.price b{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.price small{color:var(--hint);font-size:13px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1.5px solid var(--line);
+  border-radius:12px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.opt svg{width:44px;height:34px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.opts.row .opt{flex-direction:row;justify-content:center;padding:10px 8px}
+.opts.row .opt svg{width:16px;height:16px;flex:none}
+.opts.row .opt{gap:6px;font-size:13.5px;white-space:nowrap}
+.sub{margin-top:10px}
+.num{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.num+.num{border-top:1px solid var(--line)}
+.num .ctl{display:flex;align-items:center;gap:6px}
+.num button{width:36px;height:36px;border-radius:10px;border:0;background:color-mix(in srgb,var(--accent) 12%,transparent);
+  color:var(--accent);font-size:20px;line-height:1;cursor:pointer}
+.num input{width:64px;height:36px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:transparent;
+  color:var(--text);font:inherit;font-variant-numeric:tabular-nums}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0;cursor:pointer}
+.sw+.sw{border-top:1px solid var(--line)}
+.sw small{display:block;color:var(--hint);font-size:13px}
+.sw input{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{left:21px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;color:var(--hint);margin-bottom:4px}
+.field input,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;
+  color:var(--text);font:inherit}
+.field textarea{min-height:64px;resize:vertical}
+.field.err input{border-color:var(--danger)}
+.field .msg{display:none;color:var(--danger);font-size:13px;margin-top:4px}
+.field.err .msg{display:block}
+.phone{display:flex;gap:8px}
+.phone button{flex:none;border:0;border-radius:12px;padding:0 12px;background:color-mix(in srgb,var(--accent) 12%,transparent);
+  color:var(--accent);font:inherit;font-size:14px;cursor:pointer}
+.send{width:100%;height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="plan">
+    <svg id="plan" viewBox="0 0 320 236" role="img" aria-label="Схема кабины, вид сверху"></svg>
+    <div class="price"><b id="price">—</b><small>Ориентировочно. Точную цену мастер назовёт после замера.</small></div>
+  </section>
+
+  <section>
+    <h2>Форма кабины</h2>
+    <div class="opts" data-field="type"></div>
+  </section>
+
+  <section>
+    <h2>Размеры, см</h2>
+    <div class="num" data-field="width"><span>Ширина</span><div class="ctl"><button type="button" class="minus" aria-label="Меньше">−</button><input inputmode="numeric" aria-label="Ширина"><button type="button" class="plus" aria-label="Больше">+</button></div></div>
+    <div class="num" data-field="depth" id="depthRow"><span>Глубина</span><div class="ctl"><button type="button" class="minus" aria-label="Меньше">−</button><input inputmode="numeric" aria-label="Глубина"><button type="button" class="plus" aria-label="Больше">+</button></div></div>
+    <div class="num" data-field="height"><span>Высота</span><div class="ctl"><button type="button" class="minus" aria-label="Меньше">−</button><input inputmode="numeric" aria-label="Высота"><button type="button" class="plus" aria-label="Больше">+</button></div></div>
+  </section>
+
+  <section>
+    <h2>Стекло</h2>
+    <div class="opts row" data-field="glass"></div>
+    <div class="opts row sub" data-field="thick"></div>
+  </section>
+
+  <section>
+    <h2>Профиль и фурнитура</h2>
+    <div class="opts row" data-field="profile"></div>
+  </section>
+
+  <section>
+    <h2>Двери</h2>
+    <div class="opts row" data-field="doors"></div>
+  </section>
+
+  <section>
+    <label class="sw"><span>Поддон<small>Акриловый или из камня, под размер кабины</small></span><input type="checkbox" id="tray" checked></label>
+    <label class="sw"><span>Установка<small>Мастер приедет, замерит и установит</small></span><input type="checkbox" id="install" checked></label>
+  </section>
+
+  <section>
+    <h2>Контакты</h2>
+    <div class="field" id="f-name"><label for="name">Имя</label><input id="name" autocomplete="name" placeholder="Азиз"><div class="msg">Введите имя</div></div>
+    <div class="field" id="f-phone"><label for="phone">Телефон</label>
+      <div class="phone"><input id="phone" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67"><button type="button" id="tgPhone" hidden>Из Telegram</button></div>
+      <div class="msg">Введите номер телефона</div></div>
+    <div class="field" id="f-address"><label for="address">Адрес</label><input id="address" autocomplete="street-address" placeholder="Чиланзар, 9-й квартал, дом 12"><div class="msg">Введите адрес</div></div>
+    <div class="field"><label for="comment">Комментарий</label><textarea id="comment" placeholder="Удобное время для замера, особенности ванной"></textarea></div>
+  </section>
+
+  <button type="button" class="send" id="fallbackSend" hidden>Отправить заказ</button>
+</main>
+
+<script>
+/* URL веб-приложения Apps Script (…/exec). Если указан, цены берутся из листа «Цены». */
+const WEBAPP_URL = '';
+
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
+
+const OPT = {
+  type: ['Угловая', 'Прямая (в нишу)', 'Пятиугольная'],
+  glass: ['Прозрачное', 'Матовое', 'Тонированное'],
+  thick: ['6 мм', '8 мм', '10 мм'],
+  profile: ['Хром', 'Чёрный', 'Золото'],
+  doors: ['Распашные', 'Раздвижные']
+};
+const GLASS = { 'Прозрачное': '#6cc3e6', 'Матовое': '#bfd0d8', 'Тонированное': '#6d7480' };
+const METAL = { 'Хром': '#b9c0c8', 'Чёрный': '#1d1f22', 'Золото': '#c9a24a' };
+
+let PRICES = {
+  'glass|Прозрачное': 350000, 'glass|Матовое': 420000, 'glass|Тонированное': 450000,
+  'thick|6 мм': 0.85, 'thick|8 мм': 1, 'thick|10 мм': 1.25,
+  'type|Угловая': 1, 'type|Прямая (в нишу)': 1, 'type|Пятиугольная': 1.2,
+  'profile|Хром': 600000, 'profile|Чёрный': 750000, 'profile|Золото': 900000,
+  'doors|Распашные': 400000, 'doors|Раздвижные': 650000,
+  'tray|Да': 900000, 'tray|Нет': 0, 'install|Да': 500000, 'install|Нет': 0
+};
+
+const st = { type: 'Угловая', width: 90, depth: 90, height: 195, glass: 'Прозрачное', thick: '8 мм',
+  profile: 'Хром', doors: 'Раздвижные' };
+
+const $ = id => document.getElementById(id);
+const straight = () => st.type === 'Прямая (в нишу)';
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const clamp = n => Math.max(30, Math.min(300, Math.round(n)));
+const haptic = t => { try { inTg && tg.HapticFeedback && (t ? tg.HapticFeedback.notificationOccurred(t) : tg.HapticFeedback.selectionChanged()); } catch (e) {} };
+
+/* Иконки вариантов */
+function shapeIcon(v) {
+  const g = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+  const w = 'fill="none" stroke="var(--hint)" stroke-width="4" stroke-linecap="round"';
+  if (v === 'Угловая') return `<svg viewBox="0 0 44 34"><path d="M6 4H38M6 4V30" ${w}/><path d="M6 30H38V4" ${g}/></svg>`;
+  if (v === 'Пятиугольная') return `<svg viewBox="0 0 44 34"><path d="M6 4H38M6 4V30" ${w}/><path d="M6 30H20L38 14V4" ${g}/></svg>`;
+  return `<svg viewBox="0 0 44 34"><path d="M6 30V4H38V30" ${w}/><path d="M6 30H38" ${g}/></svg>`;
+}
+const dot = c => `<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="${c}" stroke="var(--line)"/></svg>`;
+const ICON = { type: shapeIcon, glass: v => dot(GLASS[v]), profile: v => dot(METAL[v]) };
+
+/* Кнопки выбора */
+document.querySelectorAll('.opts').forEach(box => {
+  const f = box.dataset.field;
+  OPT[f].forEach(v => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt'; b.dataset.v = v;
+    b.innerHTML = (ICON[f] ? ICON[f](v) : '') + '<span>' + v + '</span>';
+    b.onclick = () => { st[f] = v; haptic(); render(); };
+    box.appendChild(b);
+  });
+});
+
+/* Размеры */
+document.querySelectorAll('.num').forEach(row => {
+  const f = row.dataset.field, inp = row.querySelector('input');
+  inp.value = st[f];
+  const set = n => { st[f] = clamp(n); inp.value = st[f]; render(); };
+  row.querySelector('.minus').onclick = () => { haptic(); set(st[f] - 5); };
+  row.querySelector('.plus').onclick = () => { haptic(); set(st[f] + 5); };
+  inp.oninput = () => { const n = parseInt(inp.value, 10); if (n >= 30 && n <= 300) { st[f] = n; render(); } };
+  inp.onblur = () => set(parseInt(inp.value, 10) || st[f]);
+});
+$('tray').onchange = $('install').onchange = () => { haptic(); render(); };
+
+/* Цена — та же формула, что и в боте */
+function calc() {
+  const g = (k, v, d) => (PRICES[k + '|' + v] !== undefined ? Number(PRICES[k + '|' + v]) : d);
+  const tray = $('tray').checked ? 'Да' : 'Нет', inst = $('install').checked ? 'Да' : 'Нет';
+  const area = (st.width / 100 + (straight() ? 0 : st.depth / 100)) * st.height / 100;
+  const total = area * g('glass', st.glass, 0) * g('thick', st.thick, 1) * g('type', st.type, 1)
+    + g('profile', st.profile, 0) + g('doors', st.doors, 0) + g('tray', tray, 0) + g('install', inst, 0);
+  return Math.round(total / 1000) * 1000;
+}
+
+/* Схема, вид сверху */
+function drawPlan() {
+  const W = st.width, D = straight() ? Math.min(W, 90) : st.depth;
+  const s = Math.min(230 / W, 150 / D), w = W * s, d = D * s;
+  const x = (320 - w) / 2 + (straight() ? 0 : -10), y = 36;
+  const glass = GLASS[st.glass], metal = METAL[st.profile];
+  const C = [x + w / 2, y + d / 2];
+  let floor, glassPts, door, walls;
+  if (st.type === 'Угловая') {
+    walls = `M${x - 6} ${y - 6}H${x + w + 6}M${x - 6} ${y - 6}V${y + d + 6}`;
+    floor = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+    glassPts = [[x, y + d], [x + w, y + d], [x + w, y]];
+    door = [[x, y + d], [x + w, y + d]];
+  } else if (st.type === 'Пятиугольная') {
+    walls = `M${x - 6} ${y - 6}H${x + w + 6}M${x - 6} ${y - 6}V${y + d + 6}`;
+    const a = [x + w * 0.42, y + d], b = [x + w, y + d * 0.42];
+    floor = [[x, y], [x + w, y], b, a, [x, y + d]];
+    glassPts = [[x, y + d], a, b, [x + w, y]];
+    door = [a, b];
+  } else {
+    walls = `M${x - 6} ${y + d + 6}V${y - 6}H${x + w + 6}V${y + d + 6}`;
+    floor = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+    glassPts = [[x, y + d], [x + w, y + d]];
+    door = [[x, y + d], [x + w, y + d]];
+  }
+  const P = p => p.map(q => q.map(n => n.toFixed(1)).join(' ')).join(' ');
+  const [A, B] = door, ux = B[0] - A[0], uy = B[1] - A[1], len = Math.hypot(ux, uy);
+  let nx = -uy / len, ny = ux / len;
+  if ((C[0] - A[0]) * nx + (C[1] - A[1]) * ny > 0) { nx = -nx; ny = -ny; }
+  let doorSvg;
+  if (st.doors === 'Раздвижные') {
+    const L = (t, o) => [A[0] + ux * t + nx * o, A[1] + uy * t + ny * o];
+    const p1 = [L(0.02, -3), L(0.6, -3)], p2 = [L(0.4, 3), L(0.98, 3)];
+    doorSvg = `<path d="M${P([p1[0]])}L${P([p1[1]])}M${P([p2[0]])}L${P([p2[1]])}" stroke="${glass}" stroke-width="5" stroke-linecap="round"/>`
+      + `<path d="M${P([L(0.62, 9)])}l${(nx * 6 - ux / len * 6).toFixed(1)} ${(ny * 6 - uy / len * 6).toFixed(1)}" stroke="var(--hint)" stroke-width="1.5" fill="none"/>`;
+  } else {
+    const r = len * 0.55, H = [A[0] + nx * r, A[1] + ny * r], Q = [A[0] + ux / len * r, A[1] + uy / len * r];
+    const K = [A[0] + (ux / len + nx) * r, A[1] + (uy / len + ny) * r];
+    doorSvg = `<path d="M${P([Q])}L${P([B])}" stroke="${glass}" stroke-width="5" stroke-linecap="round"/>`
+      + `<path d="M${P([A])}L${P([H])}" stroke="${glass}" stroke-width="5" stroke-linecap="round"/>`
+      + `<path d="M${P([H])}Q${P([K])} ${P([Q])}" stroke="var(--hint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>`;
+  }
+  const glassPath = glassPts.slice(0, -1).map((p, i) => [p, glassPts[i + 1]])
+    .filter(([p, q]) => !(p === A && q === B) && !(p[0] === A[0] && p[1] === A[1] && q[0] === B[0] && q[1] === B[1]))
+    .map(([p, q]) => `M${P([p])}L${P([q])}`).join('');
+  const joints = glassPts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="${metal}" stroke="var(--card)" stroke-width="1.5"/>`).join('');
+  const tray = $('tray').checked;
+  const dimW = `<path d="M${x} ${y + d + 30}H${x + w}M${x} ${y + d + 25}v10M${x + w} ${y + d + 25}v10" stroke="var(--hint)" stroke-width="1"/>`
+    + `<text x="${x + w / 2}" y="${y + d + 47}" text-anchor="middle" font-size="13" fill="var(--hint)">${st.width} см</text>`;
+  const dimD = straight() ? '' : `<path d="M${x + w + 26} ${y}V${y + d}M${x + w + 21} ${y}h10M${x + w + 21} ${y + d}h10" stroke="var(--hint)" stroke-width="1"/>`
+    + `<text x="${x + w + 36}" y="${y + d / 2 + 4}" font-size="13" fill="var(--hint)">${st.depth}</text>`;
+  $('plan').innerHTML =
+    `<polygon points="${P(floor)}" fill="${tray ? 'color-mix(in srgb,var(--accent) 9%,transparent)' : 'none'}" stroke="${tray ? 'color-mix(in srgb,var(--accent) 35%,transparent)' : 'none'}" stroke-dasharray="4 3"/>`
+    + (tray ? `<circle cx="${C[0] - w * 0.12}" cy="${C[1] - d * 0.12}" r="5" fill="none" stroke="var(--hint)" stroke-width="1.5"/>` : '')
+    + `<path d="${walls}" stroke="var(--hint)" stroke-width="12" stroke-linecap="square" opacity=".45" fill="none"/>`
+    + `<path d="${glassPath}" stroke="${glass}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+    + doorSvg + joints + dimW + dimD
+    + `<text x="308" y="18" text-anchor="end" font-size="13" fill="var(--hint)">Высота ${st.height} см</text>`;
+}
+
+function render() {
+  document.querySelectorAll('.opts').forEach(box => box.querySelectorAll('.opt').forEach(b =>
+    b.setAttribute('aria-pressed', String(st[box.dataset.field] === b.dataset.v))));
+  $('depthRow').hidden = straight();
+  drawPlan();
+  const price = calc();
+  $('price').textContent = fmt(price) + ' сум';
+  const label = 'Отправить заказ (≈ ' + fmt(price) + ' сум)';
+  if (inTg) tg.MainButton.setText(label); else $('fallbackSend').textContent = label;
+}
+
+/* Отправка */
+['name', 'phone', 'address'].forEach(id => $(id).addEventListener('input', () => $('f-' + id).classList.remove('err')));
+
+function submit() {
+  let first = null;
+  ['name', 'phone', 'address'].forEach(id => {
+    const ok = $(id).value.trim().length > (id === 'phone' ? 6 : 1);
+    $('f-' + id).classList.toggle('err', !ok);
+    if (!ok && !first) first = $(id);
+  });
+  if (first) { haptic('error'); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.focus(); return; }
+
+  const order = {
+    type: st.type, width: st.width, depth: straight() ? '' : st.depth, height: st.height,
+    glass: st.glass, thick: st.thick, profile: st.profile, doors: st.doors,
+    tray: $('tray').checked ? 'Да' : 'Нет', install: $('install').checked ? 'Да' : 'Нет',
+    name: $('name').value.trim(), phone: $('phone').value.trim(),
+    address: $('address').value.trim(), comment: $('comment').value.trim(), price: calc()
+  };
+  if (!inTg) { alert('Тестовый режим вне Telegram. Боту ушло бы:\n\n' + JSON.stringify(order, null, 2)); return; }
+  if (tg.initDataUnsafe && tg.initDataUnsafe.query_id) {
+    tg.showAlert('Откройте форму кнопкой «Оформить заказ» внизу чата с ботом.'); return;
+  }
+  haptic('success');
+  tg.sendData(JSON.stringify(order));
+}
+
+/* Запуск */
+if (inTg) {
+  tg.ready(); tg.expand();
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.first_name) $('name').value = u.first_name;
+  tg.MainButton.show(); tg.MainButton.onClick(submit);
+  if (tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') && tg.requestContact) {
+    $('tgPhone').hidden = false;
+    $('tgPhone').onclick = () => tg.requestContact((ok, res) => {
+      const p = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
+      if (p) { $('phone').value = (String(p).startsWith('+') ? '' : '+') + p; $('f-phone').classList.remove('err'); }
+    });
+  }
+} else {
+  $('fallbackSend').hidden = false;
+  $('fallbackSend').onclick = submit;
+}
+render();
+
+if (WEBAPP_URL) {
+  fetch(WEBAPP_URL + '?action=prices').then(r => r.json())
+    .then(p => { if (p && typeof p === 'object' && Object.keys(p).length) { PRICES = p; render(); } })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>
