@@ -131,7 +131,7 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 
 <script>
 /* URL веб-приложения Apps Script (…/exec) — тот же, что в index.html */
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxkFWZrXy1PVbL4bIZ_NoBQQeRT_lPCSFrMCv0PUzEmjg3Se0u5hkHLXi5cjLl7Koo2AQ/exec';
+const WEBAPP_URL = '';
 
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
@@ -149,7 +149,15 @@ const GROUPS = [
 ];
 
 const S = { view: 'orders', orders: [], statuses: [], options: {}, filter: 'Все', q: '',
-  edit: null, notify: true, prices: [], draft: {}, busy: false, month: '' };
+  edit: null, notify: true, prices: [], draft: {}, busy: false, month: '', loading: true, error: '' };
+
+/* Загрузка или ошибка — показываются на любой вкладке, пока данные не получены */
+function stateHtml() {
+  if (S.loading) return '<div class="empty">Загрузка…</div>';
+  if (S.error) return `<div class="empty"><b style="color:var(--danger)">Не удалось загрузить данные</b><br>${esc(S.error)}<br><br>
+    <button class="link" type="button" onclick="load()">Повторить</button></div>`;
+  return '';
+}
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -214,6 +222,8 @@ function cardHtml(o) {
 }
 
 function renderList() {
+  const st = stateHtml();
+  if (st) { $('list').innerHTML = st; return; }
   const q = S.q.trim().toLowerCase();
   const list = S.orders.filter(o => (S.filter === 'Все' || o.status === S.filter)
     && (!q || [o.num, o.name, o.phone, o.address, o.tg, o.comment].join(' ').toLowerCase().indexOf(q) >= 0));
@@ -305,6 +315,8 @@ async function saveOrder() {
 /* ---------- Цены ---------- */
 
 function renderPrices() {
+  const st = stateHtml();
+  if (st) { $('vPrices').innerHTML = st; return; }
   const known = GROUPS.map(g => g[0]);
   const groups = GROUPS.concat([['__other', 'Прочее']]);
   $('vPrices').innerHTML = groups.map(([k, title]) => {
@@ -390,6 +402,8 @@ function topOf(list, key) {
 }
 
 function renderStats() {
+  const st = stateHtml();
+  if (st) { $('vStats').innerHTML = st; return; }
   const by = {};
   S.orders.forEach(o => { const k = monthKey(o.date); if (k) (by[k] = by[k] || []).push(o); });
   const now = nowMonth();
@@ -515,15 +529,21 @@ $('vPrices').addEventListener('click', e => { if (e.target.id === 'savePrices') 
 /* ---------- Загрузка ---------- */
 
 async function load() {
-  $('list').innerHTML = '<div class="empty">Загрузка…</div>';
+  S.loading = true; S.error = '';
+  if (S.view !== 'edit') show(S.view);
   try {
     const [a, b] = await Promise.all([api('orders'), api('prices')]);
+    if (!a.orders || !b.rows) throw new Error('Сервер ответил без данных. Обновите развёртывание Apps Script до новой версии.');
     S.orders = a.orders; S.statuses = a.statuses; S.options = a.options; S.prices = b.rows;
-    if (S.view === 'orders') { renderChips(); renderList(); }
-    if (S.view === 'prices') renderPrices();
-    if (S.view === 'stats') renderStats();
   } catch (e) {
-    $('list').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    S.error = /JSON|Unexpected token/i.test(e.message)
+      ? 'Apps Script вернул не тот ответ. Скорее всего, развёртывание не обновлено до новой версии кода.'
+      : /Failed to fetch|NetworkError|Load failed/i.test(e.message)
+      ? 'Нет связи с Apps Script. Проверьте WEBAPP_URL и что у развёртывания доступ «Все».'
+      : e.message;
+  } finally {
+    S.loading = false;
+    if (S.view !== 'edit') show(S.view);
   }
 }
 
