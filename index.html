@@ -90,7 +90,19 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 .zoom img{max-width:100%;max-height:100%;border-radius:12px}
 .tip{font-size:12.5px;color:var(--hint);margin:8px 0 0}
 .seg button small{display:block;font-size:12px;color:var(--hint);font-variant-numeric:tabular-nums}
-#instDate{font-variant-numeric:tabular-nums}
+.due{display:block;max-width:100%;margin-top:10px;padding:7px 14px;border-radius:14px;font-size:15px;font-weight:600;text-align:center;line-height:1.35;
+  color:#14866f;background:color-mix(in srgb,#159a86 14%,transparent)}
+.due small{display:block;font-size:12.5px;font-weight:500;color:inherit;opacity:.85}
+.due:empty{display:none}
+.days{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:none;width:62px;padding:7px 0;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--text);
+  font:inherit;cursor:pointer;text-align:center;line-height:1.25}
+.days button b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.days button small{display:block;font-size:12px;color:var(--hint)}
+.days button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.days button.first small{color:#14866f;font-weight:600}
+#slots{margin-top:10px}
 .plan{position:relative}
 .lang{position:absolute;top:10px;left:10px;display:flex;background:var(--soft);border-radius:9px;padding:2px;z-index:2}
 .lang button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:13px;font-weight:600;padding:4px 9px;border-radius:7px;cursor:pointer}
@@ -109,7 +121,8 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
   <section class="plan">
     <div class="lang" role="group" aria-label="Язык / Til"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="uz">UZ</button></div>
     <svg id="plan" viewBox="0 0 320 252" role="img" aria-label="Схема кабины, вид сверху"></svg>
-    <div class="price"><b id="price">—</b><small data-i18n="note">Ориентировочно. Точную цену мастер назовёт после замера.</small></div>
+    <div class="price"><b id="price">—</b><small data-i18n="note">Ориентировочно. Точную цену мастер назовёт после замера.</small>
+      <span class="due" id="dueLine"></span></div>
   </section>
 
   <section id="worksSection" hidden>
@@ -148,13 +161,13 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 
   <section id="instSection">
     <h2 data-i18n="instTitle">Дата установки</h2>
-    <div class="field"><input type="date" id="instDate" aria-label="Дата установки"></div>
-    <div class="seg" id="slots" style="margin-top:0">
+    <div class="days" id="days"></div>
+    <div class="seg" id="slots">
       <button type="button" data-slot="09:00" aria-pressed="true"><span data-i18n="slotMorning">Утро</span><small>9–12</small></button>
       <button type="button" data-slot="12:00" aria-pressed="false"><span data-i18n="slotDay">День</span><small>12–16</small></button>
       <button type="button" data-slot="16:00" aria-pressed="false"><span data-i18n="slotEvening">Вечер</span><small>16–20</small></button>
     </div>
-    <p class="tip" data-i18n="instNote">Необязательно. Мастер подтвердит дату и время.</p>
+    <p class="tip" id="instTip"></p>
   </section>
 
   <section>
@@ -187,7 +200,10 @@ const I18N = {
     fittings: 'Фурнитура', tip: 'Нажмите на фото ещё раз, чтобы рассмотреть поближе.', tray: 'Поддон', trayNote: 'Под размер кабины',
     install: 'Установка', installNote: 'Мастер приедет, замерит и установит', contacts: 'Контакты',
     instTitle: 'Дата установки', slotMorning: 'Утро', slotDay: 'День', slotEvening: 'Вечер',
-    instNote: 'Необязательно. Мастер подтвердит дату и время.', name: 'Имя', nameErr: 'Введите имя',
+    instNote: 'Необязательно. Мастер подтвердит дату и время.',
+    due: 'Будет готово к {d}', dueDays: 'изготовление {n} раб. дн.', instFrom: 'Установка возможна с {d} — в день готовности или позже. Выбор необязателен, мастер подтвердит дату.',
+    ready: 'готово', wd: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
+    mon: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], name: 'Имя', nameErr: 'Введите имя',
     phone: 'Телефон', fromTg: 'Из Telegram', phoneErr: 'Введите номер телефона', address: 'Адрес', addressErr: 'Введите адрес',
     addressPh: 'Чиланзар, 9-й квартал, дом 12', comment: 'Комментарий', commentPh: 'Удобное время для замера, особенности ванной',
     send: 'Отправить заказ', sum: 'сум', cm: 'мм', mm: 'мм', included: 'входит', heightOf: 'Высота',
@@ -202,7 +218,10 @@ const I18N = {
     fittings: 'Furnitura', tip: 'Kattaroq koʻrish uchun suratni yana bir marta bosing.', tray: 'Poddon', trayNote: 'Kabina oʻlchamiga mos',
     install: 'Oʻrnatish', installNote: 'Usta kelib, oʻlchab, oʻrnatib beradi', contacts: 'Aloqa',
     instTitle: 'Oʻrnatish sanasi', slotMorning: 'Ertalab', slotDay: 'Kunduzi', slotEvening: 'Kechqurun',
-    instNote: 'Ixtiyoriy. Usta sana va vaqtni tasdiqlaydi.', name: 'Ismingiz', nameErr: 'Ismingizni kiriting',
+    instNote: 'Ixtiyoriy. Usta sana va vaqtni tasdiqlaydi.',
+    due: '{d} gacha tayyor boʻladi', dueDays: 'tayyorlash {n} ish kuni', instFrom: 'Oʻrnatish {d} dan boshlab mumkin. Tanlash ixtiyoriy, usta sanani tasdiqlaydi.',
+    ready: 'tayyor', wd: ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'],
+    mon: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'], name: 'Ismingiz', nameErr: 'Ismingizni kiriting',
     phone: 'Telefon', fromTg: 'Telegramdan', phoneErr: 'Telefon raqamini kiriting', address: 'Manzil', addressErr: 'Manzilni kiriting',
     addressPh: 'Chilonzor, 9-mavze, 12-uy', comment: 'Izoh', commentPh: 'Oʻlchov uchun qulay vaqt, hammom xususiyatlari',
     send: 'Buyurtma yuborish', sum: 'soʻm', cm: 'mm', mm: 'mm', included: 'narxga kiradi', heightOf: 'Balandligi',
@@ -264,7 +283,7 @@ let CAT = {
     'install|Да': 500000, 'install|Нет': 0, 'markup|Наценка': 0 },
   thick: ['6 мм', '8 мм', '10 мм'],
   works: [],
-  flags: { measure: false }
+  flags: { measure: false, leadDays: 7, skipSunday: true }
 };
 
 const st = { cabin: 'c1', width: 900, depth: 900, height: 1950, glass: 'Прозрачное', thick: '8 мм', fit: {} };
@@ -415,10 +434,38 @@ function drawPlan() {
     + `<text x="308" y="18" text-anchor="end" font-size="13" fill="var(--hint)">${t('heightOf')} ${st.height} ${t('cm')}</text>`;
 }
 
+/* ---------- Срок готовности: рабочие дни от сегодня (воскресенье — выходной, если так настроено) ---------- */
+
+const pad2 = n => String(n).padStart(2, '0');
+const isoDay = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const leadDays = () => Number(cab().lead) || Number(CAT.flags.leadDays) || 7;
+const workday = d => !(CAT.flags.skipSunday !== false && d.getDay() === 0);
+function addWorkdays(from, n) {
+  const d = new Date(from); d.setHours(12, 0, 0, 0);
+  while (n > 0) { d.setDate(d.getDate() + 1); if (workday(d)) n--; }
+  return d;
+}
+const dueDate = () => addWorkdays(new Date(), leadDays());
+const dayLabel = d => t('wd')[d.getDay()] + ', ' + pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1);
+
+function renderDue() {
+  const due = dueDate(), fill = (s, v) => s.replace('{d}', v).replace('{n}', leadDays());
+  $('dueLine').innerHTML = '✓ ' + esc(fill(t('due'), dayLabel(due))) + '<small>' + esc(fill(t('dueDays'), '')) + '</small>';
+  /* Дни установки: с даты готовности, 14 рабочих дней */
+  const days = [];
+  for (let d = new Date(due); days.length < 14; d.setDate(d.getDate() + 1)) if (workday(d)) days.push(new Date(d));
+  if (st.instDay && !days.some(d => isoDay(d) === st.instDay)) st.instDay = '';
+  $('days').innerHTML = days.map((d, i) => `<button type="button" data-day="${isoDay(d)}" aria-pressed="${isoDay(d) === st.instDay}" class="${i ? '' : 'first'}">
+    <small>${t('wd')[d.getDay()]}</small><b>${d.getDate()}</b><small>${i ? t('mon')[d.getMonth()] : t('ready')}</small></button>`).join('');
+  $('slots').hidden = !st.instDay;
+  $('instTip').textContent = fill(t('instFrom'), dayLabel(due));
+}
+
 function render() {
   normalize();
   renderPicks();
   $('instSection').hidden = !$('install').checked;
+  renderDue();
   $('depthRow').hidden = straight();
   drawPlan();
   const price = calc();
@@ -441,6 +488,8 @@ document.querySelectorAll('.num').forEach(row => {
 $('tray').onchange = $('install').onchange = () => { haptic(); render(); };
 
 document.querySelector('main').addEventListener('click', e => {
+  const dy = e.target.closest('[data-day]');
+  if (dy) { haptic(); st.instDay = st.instDay === dy.dataset.day ? '' : dy.dataset.day; renderDue(); return; }
   const sl = e.target.closest('[data-slot]');
   if (sl) { haptic(); document.querySelectorAll('[data-slot]').forEach(b => b.setAttribute('aria-pressed', String(b === sl))); return; }
   const lb = e.target.closest('[data-lang]');
@@ -480,8 +529,9 @@ function submit() {
     tray: $('tray').checked ? 'Да' : 'Нет', install: $('install').checked ? 'Да' : 'Нет',
     name: $('name').value.trim(), phone: $('phone').value.trim(),
     address: $('address').value.trim(), comment: $('comment').value.trim(), price: calc(), lang: LANG,
-    installAt: $('install').checked && $('instDate').value
-      ? $('instDate').value + 'T' + document.querySelector('[data-slot][aria-pressed="true"]').dataset.slot : ''
+    installAt: $('install').checked && st.instDay
+      ? st.instDay + 'T' + document.querySelector('[data-slot][aria-pressed="true"]').dataset.slot : '',
+    dueAt: isoDay(dueDate())
   };
   const json = JSON.stringify(order);
   if (!inTg) { alert('Тестовый режим вне Telegram. Боту ушло бы:\n\n' + JSON.stringify(order, null, 2)); return; }
@@ -508,11 +558,6 @@ if (inTg) {
   $('fallbackSend').hidden = false;
   $('fallbackSend').onclick = submit;
 }
-/* Дата установки — не раньше завтрашнего дня */
-(() => {
-  const d = new Date(Date.now() + 864e5), p = n => String(n).padStart(2, '0');
-  $('instDate').min = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-})();
 applyLang();
 render();
 
@@ -520,7 +565,7 @@ if (WEBAPP_URL) {
   fetch(WEBAPP_URL + '?action=catalog').then(r => r.json()).then(d => {
     if (d && d.ok && d.cabins && d.cabins.length && d.glass && d.glass.length) {
       CAT = { cabins: d.cabins, glass: d.glass, fittings: d.fittings || [], prices: d.prices || CAT.prices, thick: d.thick || CAT.thick,
-        works: d.works || [], flags: d.flags || { measure: false } };
+        works: d.works || [], flags: Object.assign({ measure: false, leadDays: 7, skipSunday: true }, d.flags || {}) };
       applyLang();
       render();
     }

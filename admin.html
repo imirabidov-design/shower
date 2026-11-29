@@ -304,6 +304,14 @@ function renderChips() {
   ).join('');
 }
 
+/* «Готовность: 07.12» в списке — для заказов, которые ещё не готовы; красным, если срок прошёл */
+function dueHtml(o) {
+  if (['Новый', 'Замер', 'В работе'].indexOf(o.status) < 0 || !ruDate(o.dueAt)) return '';
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const late = dKey(ruDate(o.dueAt)) < dKey(t0);
+  return `<div class="meta">Готовность: <b style="color:${late ? 'var(--danger)' : 'var(--text)'};font-weight:600">${esc(String(o.dueAt).slice(0, 10))}${late ? ' — просрочено' : ''}</b></div>`;
+}
+
 function cardHtml(o) {
   const c = STATUS_COLORS[o.status] || '#8a9099';
   return `<button class="card order" data-num="${esc(o.num)}">
@@ -311,6 +319,7 @@ function cardHtml(o) {
       <span class="badge" style="color:${c};background:${c}22">${esc(o.status)}</span></div>
     <div>${esc(o.name)}, ${esc(o.phone)}</div>
     <div class="meta">${esc(o.type)} ${esc(size(o))}, ${esc(String(o.glass).toLowerCase())} ${esc(o.thick)}</div>
+    ${dueHtml(o)}
     ${o.installAt ? `<div class="meta">Установка: <b style="color:var(--text);font-weight:600">${esc(o.installAt)}</b></div>` : ''}
     <div class="sum">${fmt(o.price)} сум${paidOf(o) ? (leftOf(o) ? ` <span class="meta">· остаток ${fmt(leftOf(o))}</span>` : ' <span class="meta up">· оплачен</span>') : ''}</div>
   </button>`;
@@ -424,6 +433,7 @@ function renderEdit() {
     <h2>${S.measure ? 'Выезды' : 'Установка'}</h2>
     <div class="grid">
       ${S.measure ? `<div class="f full"><label>Замер</label><input data-date="measureAt" type="datetime-local" value="${toInput(o.measureAt)}"></div>` : ''}
+      <div class="f full"><label>Срок готовности (обещан клиенту)</label><input data-dueday="1" type="date" value="${toInput(o.dueAt).slice(0, 10)}"></div>
       <div class="f full"><label>${S.measure ? 'Установка' : 'Дата и время установки'}</label><input data-date="installAt" type="datetime-local" value="${toInput(o.installAt)}"></div>
     </div>
     <div class="meta" style="margin-top:8px">Напоминание придёт накануне около 20:00 и в день ${S.measure ? 'выезда' : 'установки'} около 8:00.</div>
@@ -505,7 +515,7 @@ function updateCalc() {
 function editFields(o) {
   const f = {};
   EDITABLE.forEach(k => { f[k] = o[k] === undefined ? '' : o[k]; });
-  f.measureAt = toInput(o.measureAt); f.installAt = toInput(o.installAt);
+  f.measureAt = toInput(o.measureAt); f.installAt = toInput(o.installAt); f.dueAt = toInput(o.dueAt);
   if (isOwner()) { f.price = o.price; if (o.markup !== undefined) f.markup = o.markup; }
   return f;
 }
@@ -942,6 +952,14 @@ function renderTimeStats(sel, nav) {
   const dlt = (a, b) => { if (a === null || b === null || !b) return ''; const d = Math.round((a - b) * 10) / 10;
     return d ? `<small class="${d < 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${String(d).replace('.', ',')} дн. к прошлому</small>` : '<small>как в прошлом месяце</small>'; };
 
+  /* Изготовление: готово в срок (по месяцу готовности) и просрочки сейчас */
+  const readyIn = S.orders.filter(o => ruDate(o.readyAt) && ruDate(o.dueAt) && monthKey(o.readyAt) === sel);
+  const readyOk = readyIn.filter(o => dKey(ruDate(o.readyAt)) <= dKey(ruDate(o.dueAt))).length;
+  const prodLate = readyIn.map(o => Math.round(dayDiff(new Date(ruDate(o.dueAt)).setHours(0, 0, 0, 0), new Date(ruDate(o.readyAt)).setHours(0, 0, 0, 0)))).filter(d => d > 0);
+  const promised = avgOf(S.orders.filter(o => monthKey(o.date) === sel && ruDate(o.dueAt) && ruDate(o.date)).map(o => dayDiff(ruDate(o.date), ruDate(o.dueAt))));
+  const prodOverdue = S.orders.filter(o => ['Новый', 'Замер', 'В работе'].indexOf(o.status) >= 0 && ruDate(o.dueAt) && dKey(ruDate(o.dueAt)) < dKey(today))
+    .sort((a, b) => ruDate(a.dueAt) - ruDate(b.dueAt));
+
   /* Сейчас: просроченные и без даты */
   const overdue = S.orders.filter(o => ACTIVE(o) && ruDate(o.installAt) && ruDate(o.installAt) < now)
     .sort((a, b) => ruDate(a.installAt) - ruDate(b.installAt));
@@ -975,6 +993,15 @@ function renderTimeStats(sel, nav) {
     <div class="tile"><span>Изготовление</span><b>${fmtDays(avgOf(cur.prod))}</b><small>от заказа до «Готов»</small></div>
     <div class="tile"><span>Готов → установка</span><b>${fmtDays(avgOf(cur.inst))}</b><small>ожидание установки</small></div>
   </div>
+  <div class="tiles">
+    <div class="tile"><span>Готово в срок</span><b class="${readyIn.length && readyOk / readyIn.length < 0.7 ? 'down' : ''}">${readyIn.length ? Math.round(readyOk / readyIn.length * 100) + '%' : '—'}</b>
+      <small>${readyIn.length ? readyOk + ' из ' + readyIn.length + ' к обещанной дате' : 'нет готовых с обещанным сроком'}</small></div>
+    <div class="tile"><span>Обещанный срок</span><b>${fmtDays(promised)}</b><small>${prodLate.length ? 'опоздали: ' + prodLate.length + ', в среднем ' + fmtDays(avgOf(prodLate)) : 'в среднем клиентам этого месяца'}</small></div>
+  </div>
+  ${prodOverdue.length ? `<div class="card visits"><h2>Изготовление просрочено <span class="badge" style="color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent)">${prodOverdue.length}</span></h2>
+    ${prodOverdue.slice(0, 10).map(o => { const d = Math.round(dayDiff(new Date(ruDate(o.dueAt)).setHours(0, 0, 0, 0), today));
+      return orderRow(o, `обещали ${esc(String(o.dueAt).slice(0, 5))}<br><b>${d} ${dWord(d)}</b>`, 'down'); }).join('')}
+    <div class="meta" style="margin-top:6px">Статус ещё не «Готов», а обещанная дата прошла. Позвоните клиенту или поменяйте срок в карточке заказа.</div></div>` : ''}
   ${cur.late.length ? `<div class="tile" style="margin-bottom:8px"><span>Опоздания в этом месяце</span><b class="down">${cur.late.length} ${cur.late.length === 1 ? 'заказ' : 'заказа'}</b>
     <small>в среднем на ${fmtDays(avgOf(cur.late))}, максимум ${fmtDays(Math.max(...cur.late))}</small></div>` : ''}
   <div class="card visits">
@@ -1021,7 +1048,7 @@ function cabinsLabel(f) {
 function itemRow(t, x) {
   let meta;
   const cost = x.cost ? ', закупка ' + fmt(x.cost) : '';
-  if (t === 'cabins') meta = `${x.shape}, ${String(x.doors).toLowerCase()}, коэфф. стекла ${x.coef}`;
+  if (t === 'cabins') meta = `${x.shape}, ${String(x.doors).toLowerCase()}, коэфф. стекла ${x.coef}${x.lead ? ', срок ' + x.lead + ' дн.' : ''}`;
   else if (t === 'glass') meta = `${fmt(x.price)} сум за м²${cost}`;
   else if (t === 'works') meta = x.name || 'без подписи';
   else meta = `${x.price ? fmt(x.price) + ' сум' : 'входит в цену'}${cost}, ${cabinsLabel(x)}`;
@@ -1091,7 +1118,8 @@ function renderItem() {
     if (t === 'cabins') {
       fields += `<div class="f full"><label>Форма</label>${seg('shape', SHAPES)}</div>
       <div class="f full"><label>Двери</label>${seg('doors', DOORS)}</div>
-      <div class="f full"><label>Коэффициент цены стекла</label><input data-ik="coef" type="number" inputmode="decimal" step="0.05" min="0.1" value="${esc(x.coef)}"></div>`;
+      <div class="f full"><label>Коэффициент цены стекла</label><input data-ik="coef" type="number" inputmode="decimal" step="0.05" min="0.1" value="${esc(x.coef)}"></div>
+      <div class="f full"><label>Срок изготовления, рабочих дней</label><input data-ik="lead" type="number" inputmode="numeric" min="1" max="90" value="${esc(x.lead || '')}" placeholder="пусто — общий срок (${esc(S.leadDays)})"></div>`;
     }
   }
   $('vItem').innerHTML = `
@@ -1190,6 +1218,11 @@ function renderPrices() {
     <label class="sw2"><span><b>Этап замера</b><small>Включено — мастер едет на замер: статус «Замер», дата замера и напоминания о нём.
       Выключено — размеры из заказа считаются окончательными, сразу назначается установка.</small></span>
       <input type="checkbox" id="measureToggle"${S.measure ? ' checked' : ''}></label>
+    <div class="prow" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><span><b>Срок изготовления, рабочих дней</b>
+      <small class="meta" style="display:block">Клиент видит «Будет готово к …» в форме. У отдельной кабины можно задать свой срок в каталоге.</small></span>
+      <input type="number" id="leadDays" min="1" max="90" inputmode="numeric" value="${esc(S.leadDays)}" style="width:80px"></div>
+    <label class="sw2" style="margin-top:10px"><span><b>Воскресенье — выходной</b><small>Не считать воскресенья в сроке изготовления</small></span>
+      <input type="checkbox" id="sundayToggle"${S.skipSunday ? ' checked' : ''}></label>
   </div>`
   + `<div class="card"><h2>Компания для КП</h2>
     ${!s ? '<div class="meta">Загрузка…</div>' : `
@@ -1334,6 +1367,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-back
 function onEditInput(e) {
   const dk = e.target.dataset.date, pk = e.target.dataset.panel;
   if (dk) { S.edit[dk] = fromInput(e.target.value); return; }
+  if (e.target.dataset.dueday) { S.edit.dueAt = e.target.value ? fromInput(e.target.value + 'T12:00') : ''; return; }
   if (pk) { S.edit.pmeas[pk] = e.target.value === '' ? '' : Number(e.target.value); updateCalc(); return; }
   const k = e.target.dataset.k;
   if (!k) return;
@@ -1449,6 +1483,18 @@ $('vPrices').addEventListener('click', e => {
 $('vPrices').addEventListener('input', e => { const k = e.target.dataset.set; if (k && S.settings) S.settings[k] = e.target.value; });
 $('logoFile').onchange = e => uploadLogo(e.target.files[0]);
 $('vPrices').addEventListener('change', async e => {
+  if (e.target.id === 'leadDays' || e.target.id === 'sundayToggle') {
+    const vals = e.target.id === 'leadDays' ? { leadDays: Math.max(1, Math.min(90, Math.round(Number(e.target.value) || 7))) } : { skipSunday: e.target.checked };
+    setBusy(true);
+    try {
+      const r = await api('saveSettings', { values: vals });
+      S.leadDays = r.values.leadDays; S.skipSunday = r.values.skipSunday;
+      if (S.settings) Object.assign(S.settings, { leadDays: S.leadDays, skipSunday: S.skipSunday });
+      haptic('success'); toast('Сохранено. Клиенты увидят новый срок при следующем открытии формы');
+      renderPrices();
+    } catch (err) { haptic('error'); toast(err.message); } finally { setBusy(false); }
+    return;
+  }
   if (e.target.id !== 'measureToggle') return;
   const on = e.target.checked;
   setBusy(true);
@@ -1481,6 +1527,8 @@ function applyData(a) {
   S.cat.works = S.cat.works || [];
   S.hasCompany = !!a.hasCompany;
   S.measure = !!a.measure;
+  S.leadDays = a.leadDays || (a.settings && a.settings.leadDays) || 7;
+  S.skipSunday = a.skipSunday !== undefined ? !!a.skipSunday : !(a.settings && a.settings.skipSunday === false);
   S.prices = a.prices || [];
   if (a.settings) S.settings = a.settings;
 }
@@ -1603,9 +1651,10 @@ function demoApi(action, p) {
     orders.forEach(o => {
       if (o.num >= 1000) return;
       const c = pd(o.date), plan = new Date(c.getTime() + (5 + Math.floor(rnd() * 15)) * 864e5); plan.setHours(pick([9, 12, 16]));
+      o.dueAt = fr(new Date(c.getTime() + 8 * 864e5));
       if (o.status === 'Отменён') return;
       if (o.status === 'Установлен') {
-        o.installAt = fr(plan); o.readyAt = fr(new Date(c.getTime() + (3 + Math.floor(rnd() * 8)) * 864e5));
+        o.installAt = fr(plan); o.readyAt = fr(new Date(c.getTime() + (5 + Math.floor(rnd() * 6)) * 864e5));
         o.doneAt = fr(new Date(plan.getTime() + (rnd() > 0.75 ? (1 + Math.floor(rnd() * 4)) * 864e5 : 0)));
       } else if (o.status === 'Готов') { o.readyAt = fr(new Date(c.getTime() + 6 * 864e5)); o.installAt = rnd() > 0.3 ? fr(plan) : ''; }
       else o.installAt = rnd() > 0.4 ? fr(plan) : '';
