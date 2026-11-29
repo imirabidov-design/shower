@@ -192,9 +192,10 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 <div class="zoomd" id="zoomd" hidden><button type="button" aria-label="Закрыть" id="zoomClose">✕</button><div id="zoomBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js"></script>
 <script>
-/* URL веб-приложения Apps Script (…/exec) — тот же, что в index.html */
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxkFWZrXy1PVbL4bIZ_NoBQQeRT_lPCSFrMCv0PUzEmjg3Se0u5hkHLXi5cjLl7Koo2AQ/exec';
+/* Адрес Apps Script берётся из config.js — при обновлении этого файла ничего вписывать не нужно */
+const WEBAPP_URL = String((window.APP_CONFIG && window.APP_CONFIG.WEBAPP_URL) || '').trim();
 
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
@@ -254,7 +255,7 @@ function confirmBox(text) {
 
 async function api(action, payload) {
   if (DEMO) return demoApi(action, payload || {});
-  if (!WEBAPP_URL) throw new Error('Укажите WEBAPP_URL в admin.html');
+  if (!WEBAPP_URL) throw new Error(window.APP_CONFIG ? 'Впишите адрес /exec в файл config.js на GitHub' : 'Не найден файл config.js — загрузите его на GitHub рядом с admin.html');
   const r = await fetch(WEBAPP_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1399,7 +1400,7 @@ async function load() {
     const msg = /JSON|Unexpected token/i.test(e.message)
       ? 'Apps Script вернул не тот ответ. Скорее всего, развёртывание не обновлено до новой версии кода.'
       : /Failed to fetch|NetworkError|Load failed/i.test(e.message)
-      ? 'Нет связи с Apps Script. Проверьте WEBAPP_URL и что у развёртывания доступ «Все».'
+      ? 'Нет связи с Apps Script. Проверьте адрес в config.js и что у развёртывания доступ «Все».'
       : e.message;
     if (cached && !/Нет доступа|Подпись|Сессия|Откройте админку/.test(e.message)) toast('Показаны сохранённые данные. ' + msg);
     else { S.error = msg; if (/Нет доступа|Подпись/.test(e.message)) dropLocalCache(); }
