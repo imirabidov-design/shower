@@ -221,4 +221,151 @@ function renderOrders() {
       </div>
       ${o.address ? `<div class="meta" style="margin-top:4px">${esc(t('address'))}: ${esc(o.address)}</div>` : ''}
       ${o.dueAt ? `<div class="meta">${esc(t('due'))}: <b>${esc(String(o.dueAt).slice(0, 10))}</b></div>` : ''}
-      ${o.installAt ? `<div class="meta">${esc(t('install'))}:
+      ${o.installAt ? `<div class="meta">${esc(t('install'))}: <b>${esc(o.installAt)}</b></div>` : ''}
+      ${posHtml}
+      <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-variant-numeric:tabular-nums">
+        <b>${esc(t('total'))}: ${fmt(o.price)} ${esc(t('sum'))}</b>
+        ${paid ? `<div class="meta">${esc(t('paid'))}: ${fmt(paid)} · ${esc(t('left'))}: ${fmt(left)} ${esc(t('sum'))}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Генерация чертежа для клиента ---------- */
+const cabByName = n => (S.cat.cabins || []).find(c => c.name === n);
+const PANEL_ORDER = ['Переднее', 'Дверь', 'Полотно', 'Боковое'];
+const parsePanels = s => {
+  const out = {};
+  String(s || '').split(';').forEach(x => { const m = /^\s*(\S+)\s+(\d+(?:[.,]\d+)?)\s*$/.exec(x); if (m) out[m[1]] = Number(m[2].replace(',', '.')); });
+  return out;
+};
+function panelPlan(o) {
+  const c = cabByName(o.type) || { shape: o.depth ? 'Угловая' : 'Прямая', doors: o.doors || 'Распашные' };
+  const W = Number(o.width) || 0, D = c.shape === 'Прямая' ? 0 : Number(o.depth) || 0;
+  const hinged = c.doors !== 'Раздвижные', pent = c.shape === 'Пятиугольная', meas = parsePanels(o.panels);
+  const r50 = v => Math.round(v / 50) * 50, est = {};
+  if (pent) { est['Переднее'] = r50(W * 0.42); est['Боковое'] = r50(D * 0.42); est['Дверь'] = Math.round(Math.hypot(W - est['Переднее'], D - est['Боковое'])); }
+  else if (hinged) { const door = W <= 800 ? W : Math.min(700, r50(W * 0.65)); est['Дверь'] = door; if (door < W) est['Переднее'] = W - door; if (D) est['Боковое'] = D; }
+  else { est['Полотно'] = Math.round((W + 100) / 2); if (D) est['Боковое'] = D; }
+  const keys = PANEL_ORDER.filter(k => est[k] !== undefined), val = {};
+  keys.forEach(k => { val[k] = meas[k] || est[k]; });
+  return { c: c, hinged: hinged, pent: pent, keys: keys, est: est, meas: meas, val: val };
+}
+
+function drawingSvg(o) {
+  const pp = panelPlan(o), c = pp.c, hinged = pp.hinged, pent = pp.pent, str = c.shape === 'Прямая', v = pp.val;
+  const W = Number(o.width) || 0, D = str ? 0 : Number(o.depth) || 0, H = Number(o.height) || 0;
+  const ink = '#1d232b', mute = '#6b7480', gl = '#3d9bd1', glF = '#d7ecf8', wall = '#c3c9d0';
+  const T = (x, y, txt, z) => { z = z || {}; return `<text x="${x}" y="${y}" font-size="${z.s || 15}" fill="${z.c || ink}" text-anchor="${z.a || 'start'}"${z.w ? ` font-weight="${z.w}"` : ''}>${esc(txt)}</text>`; };
+  const L = (x1, y1, x2, y2, col, w, dash) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col || mute}" stroke-width="${w || 1.2}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+  const hdim = (x1, x2, y, txt) => L(x1, y, x2, y) + L(x1, y - 6, x1, y + 6) + L(x2, y - 6, x2, y + 6) + T((x1 + x2) / 2, y - 7, txt, { a: 'middle' });
+  const vdim = (x, y1, y2, txt, left) => L(x, y1, x, y2) + L(x - 6, y1, x + 6, y1) + L(x - 6, y2, x + 6, y2) + T(left ? x - 10 : x + 10, (y1 + y2) / 2 + 5, txt, { a: left ? 'end' : 'start' });
+
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Arial, sans-serif">
+  <rect width="1200" height="620" fill="#fff"/>`
+    + T(40, 50, 'Заказ №' + o.num + ' — ' + o.type + ((Number(o.qty) || 1) > 1 ? ' (×' + o.qty + ')' : ''), { s: 26, w: 700 })
+    + T(40, 80, W + (D ? ' × ' + D : '') + ' × ' + H + ' мм · ' + o.glass + ' ' + o.thick, { s: 16, c: mute });
+
+  /* Вид сверху */
+  svg += `<rect x="40" y="105" width="540" height="470" rx="10" fill="none" stroke="#dde2e7"/>` + T(56, 132, 'Вид сверху', { s: 16, w: 700, c: mute });
+  const Dv = D || Math.min(W, 700);
+  const sc = Math.min(360 / W, 320 / Dv), pw = W * sc, pd = Dv * sc, px = 120, py = 175;
+  svg += `<path d="${str ? `M${px - 8} ${py + pd + 8}V${py - 8}H${px + pw + 8}V${py + pd + 8}` : `M${px - 8} ${py - 8}H${px + pw + 8}M${px - 8} ${py - 8}V${py + pd + 8}`}" stroke="${wall}" stroke-width="14" fill="none"/>`;
+  if (!str) svg += L(px + pw, py + pd, px + pw, py, gl, 6);
+  svg += L(px, py + pd, px + pw, py + pd, gl, 6);
+  svg += hdim(px, px + pw, py + pd + 36, W + ' мм');
+  if (!str) svg += vdim(px + pw + 26, py, py + pd, D + ' мм');
+
+  /* Вид спереди */
+  svg += `<rect x="620" y="105" width="540" height="470" rx="10" fill="none" stroke="#dde2e7"/>` + T(636, 132, 'Вид спереди', { s: 16, w: 700, c: mute });
+  const se = Math.min(340 / W, 320 / H), fw = W * se, fh = H * se, fx = 730, fy = 175;
+  svg += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="${glF}" stroke="${gl}" stroke-width="3"/>`;
+  svg += hdim(fx, fx + fw, fy + fh + 36, W + ' мм') + vdim(fx - 26, fy, fy + fh, H + ' мм', true);
+  return svg + '</svg>';
+}
+
+/* ---------- События ---------- */
+
+document.querySelector('.lang').onclick = e => {
+  const b = e.target.closest('[data-lang]');
+  if (!b) return;
+  LANG = b.dataset.lang;
+  applyLang();
+  renderProfile();
+  renderOrders();
+};
+
+$('sendCommentBtn').onclick = async () => {
+  const text = $('commentInput').value.trim();
+  if (!text) return toast('Введите комментарий');
+  $('sendCommentBtn').disabled = true;
+  try {
+    const r = await api('clientComment', { comment: text });
+    if (r.client) S.client = r.client;
+    $('commentInput').value = '';
+    toast(t('sentOk'));
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    $('sendCommentBtn').disabled = false;
+  }
+};
+
+$('ordersBox').onclick = e => {
+  const b = e.target.closest('.drwbtn');
+  if (!b) return;
+  const o = S.orders[Number(b.dataset.oi)];
+  const items = Array.isArray(o.items) && o.items.length ? o.items : [o];
+  const it = items[Number(b.dataset.pi)];
+  $('zoomBody').innerHTML = drawingSvg(Object.assign({}, it, { num: o.num }));
+  $('zoomd').hidden = false;
+};
+$('zoomClose').onclick = () => { $('zoomd').hidden = true; };
+
+if (inTg) {
+  tg.ready(); tg.expand();
+  if (tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') && tg.requestContact) {
+    $('updatePhoneBtn').hidden = false;
+    $('updatePhoneBtn').onclick = () => tg.requestContact(async (ok, res) => {
+      const p = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
+      if (!p) return;
+      try {
+        const r = await api('clientUpdatePhone', { phone: p });
+        if (r.client) { S.client = r.client; renderProfile(); }
+        toast(t('phoneOk'));
+      } catch (e) { toast(e.message); }
+    });
+  }
+}
+
+applyLang();
+(async function init() {
+  try {
+    const d = await api('clientInit');
+    S.client = d.client || null;
+    S.orders = d.orders || [];
+    S.cat = d.catalog || S.cat;
+    renderProfile();
+    renderOrders();
+  } catch (e) {
+    $('profileBox').textContent = e.message;
+    $('ordersBox').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+})();
+
+function demoClientApi(action) {
+  return Promise.resolve({
+    ok: true,
+    client: { id: 1, tgId: '111', lastName: 'Каримов', firstName: 'Азиз', phone: '+998901234567' },
+    orders: [{
+      num: 1001, date: '29.11.2026 12:00', status: 'В работе', address: 'Чиланзар, 9-й квартал', price: 6800000, prepay: 3000000,
+      items: [
+        { type: 'Угловая распашная', qty: 2, width: 900, depth: 900, height: 1950, glass: 'Прозрачное', thick: '8 мм', fittings: 'Профиль: Хром' }
+      ]
+    }],
+    catalog: { cabins: [] }
+  });
+}
+</script>
+</body>
+</html>
