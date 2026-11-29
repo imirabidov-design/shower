@@ -149,6 +149,12 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 .visits .when small{display:block;font-weight:400;color:var(--hint);font-size:12.5px}
 .vtag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;margin-right:4px}
 .link:disabled{opacity:.4;cursor:default}
+.sw2{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.sw2 small{display:block;color:var(--hint);font-size:13px;margin-top:2px;line-height:1.4}
+.sw2 input{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}
+.sw2 input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw2 input:checked{background:var(--accent)}
+.sw2 input:checked::after{left:21px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -187,7 +193,7 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 
 <script>
 /* URL веб-приложения Apps Script (…/exec) — тот же, что в index.html */
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxkFWZrXy1PVbL4bIZ_NoBQQeRT_lPCSFrMCv0PUzEmjg3Se0u5hkHLXi5cjLl7Koo2AQ/exec';
+const WEBAPP_URL = '';
 
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
@@ -204,7 +210,7 @@ const GROUPS = [['markup', 'Наценка, % ко всей цене заказ�
 const TABLE_NAMES = { cabins: 'Кабины', glass: 'Стекло', fittings: 'Фурнитура', works: 'Работы' };
 
 const S = { view: 'orders', orders: [], statuses: [], thick: ['6 мм', '8 мм', '10 мм'], cat: { cabins: [], glass: [], fittings: [], works: [] }, settings: null, hasCompany: false,
-  filter: 'Все', q: '', edit: null, notify: true, prices: [], draft: {}, busy: false, month: '', loading: true, error: '',
+  filter: 'Все', q: '', edit: null, notify: true, prices: [], draft: {}, busy: false, month: '', loading: true, error: '', measure: false, allStatuses: [],
   role: '', ctab: 'cabins', item: null, itemTable: '' };
 const isOwner = () => S.role === 'admin';
 
@@ -290,7 +296,8 @@ function calc(o, prices, kind) {
 function renderChips() {
   const counts = {};
   S.orders.forEach(o => { counts[o.status] = (counts[o.status] || 0) + 1; });
-  $('chips').innerHTML = S.loading || S.error ? '' : ['Все'].concat(S.statuses).map(s =>
+  const present = uniq(S.statuses.concat(S.orders.map(o => o.status).filter(Boolean)));
+  $('chips').innerHTML = S.loading || S.error ? '' : ['Все'].concat(present).map(s =>
     `<button class="chip" data-filter="${esc(s)}" aria-pressed="${S.filter === s}">${esc(s)}<small>${s === 'Все' ? S.orders.length : (counts[s] || 0)}</small></button>`
   ).join('');
 }
@@ -322,7 +329,7 @@ function visitsHtml() {
   const until = new Date(day0.getTime() + 8 * 864e5), ev = [];
   S.orders.forEach(o => {
     if (o.status === 'Отменён' || o.status === 'Установлен') return;
-    [['measureAt', 'Замер', '#8a63d2'], ['installAt', 'Установка', '#159a86']].forEach(([k, what, col]) => {
+    (S.measure ? [['measureAt', 'Замер', '#8a63d2']] : []).concat([['installAt', 'Установка', '#159a86']]).forEach(([k, what, col]) => {
       const d = ruDate(o[k]);
       if (d && d >= day0 && d < until) ev.push({ o: o, what: what, col: col, d: d });
     });
@@ -404,19 +411,19 @@ function renderEdit() {
   </div>
   <div class="card">
     <h2>Статус</h2>
-    <div class="st">${S.statuses.map(s => {
+    <div class="st">${uniq(S.statuses.concat(S.statuses.indexOf(o.status) < 0 ? [o.status] : [])).map(s => {
       const on = o.status === s, c2 = STATUS_COLORS[s] || '#8a9099';
       return `<button data-status="${esc(s)}" aria-pressed="${on}"${on ? ` style="color:${c2};border-color:${c2};background:${c2}1f"` : ''}>${esc(s)}</button>`;
     }).join('')}</div>
     <label class="check"><input type="checkbox" id="notify"${S.notify ? ' checked' : ''}> Сообщить клиенту о новом статусе</label>
   </div>
   <div class="card">
-    <h2>Выезды</h2>
+    <h2>${S.measure ? 'Выезды' : 'Установка'}</h2>
     <div class="grid">
-      <div class="f full"><label>Замер</label><input data-date="measureAt" type="datetime-local" value="${toInput(o.measureAt)}"></div>
-      <div class="f full"><label>Установка</label><input data-date="installAt" type="datetime-local" value="${toInput(o.installAt)}"></div>
+      ${S.measure ? `<div class="f full"><label>Замер</label><input data-date="measureAt" type="datetime-local" value="${toInput(o.measureAt)}"></div>` : ''}
+      <div class="f full"><label>${S.measure ? 'Установка' : 'Дата и время установки'}</label><input data-date="installAt" type="datetime-local" value="${toInput(o.installAt)}"></div>
     </div>
-    <div class="meta" style="margin-top:8px">Напоминание придёт накануне около 20:00 и в день выезда около 8:00.</div>
+    <div class="meta" style="margin-top:8px">Напоминание придёт накануне около 20:00 и в день ${S.measure ? 'выезда' : 'установки'} около 8:00.</div>
   </div>
   <div class="card">
     <h2>Кабина</h2>
@@ -430,7 +437,7 @@ function renderEdit() {
     </div>
   </div>
   <div class="card">
-    <h2>Полотна по замеру</h2>
+    <h2>${S.measure ? 'Полотна по замеру' : 'Ширина полотен'}</h2>
     <div class="grid">${panelsHtml}</div>
     <div class="meta" style="margin-top:8px">Пустое поле — ширина ориентировочная (≈). Вписанная ширина попадёт в чертёж для цеха.</div>
   </div>
@@ -477,7 +484,8 @@ function updateCalc() {
   document.querySelectorAll('#vEdit [data-panel]').forEach(inp => { if (pp.est[inp.dataset.panel] !== undefined) inp.placeholder = '≈ ' + pp.est[inp.dataset.panel]; });
   $('fDepth').hidden = straight(o);
   if ($('drw')) $('drw').innerHTML = drawingSvg(o, 'ru');
-  if ($('drwNote')) $('drwNote').textContent = pp.measured ? 'Ширина полотен — по замеру.' : 'Ширина полотен ориентировочная — впишите размеры после замера.';
+  if ($('drwNote')) $('drwNote').textContent = pp.measured ? 'Ширина полотен — точная, из карточки заказа.'
+    : 'Ширина полотен ориентировочная — при необходимости впишите точные размеры в «' + (S.measure ? 'Полотна по замеру' : 'Ширина полотен') + '».';
   if ($('calcLine')) { const v = calc(o); $('calcLine').textContent = v === null ? 'Нет в каталоге — посчитать нельзя' : 'По прайсу: ' + fmt(v) + ' сум'; $('usePrice').hidden = v === null; }
   const paid = paidOf(o), left = leftOf(o);
   $('payLine').innerHTML = !paid ? '<span class="meta">Оплат пока нет</span>'
@@ -592,14 +600,14 @@ function addFitting(id) {
 /* ---------- Чертёж по размерам ---------- */
 
 const DRW = {
-  ru: { order: 'Заказ №', note: 'Размеры в миллиметрах. Ширина полотен ориентировочная (≈), уточняется при замере.',
-    noteM: 'Размеры в миллиметрах. Ширина полотен — по замеру.', top: 'Вид сверху', front: 'Вид спереди', doorFront: 'Дверь, вид спереди',
+  ru: { order: 'Заказ №', note: 'Размеры в миллиметрах. Ширина полотен ориентировочная (≈).',
+    noteM: 'Размеры в миллиметрах. Ширина полотен — точная.', top: 'Вид сверху', front: 'Вид спереди', doorFront: 'Дверь, вид спереди',
     fixed: 'Неподвижные полотна', params: 'Параметры', tray: 'поддон', niche: 'ниша', door: 'дверь', two: '2 полотна по {v}, нахлёст 100',
     none: 'Нет — только дверные полотна', frontP: 'Переднее', side: 'Боковое', cabin: 'Кабина', doors: 'Двери', sizes: 'Размеры',
     glass: 'Стекло', trayRow: 'Поддон', install: 'установка', fittings: 'Фурнитура', more: 'и ещё', address: 'Адрес', cm: 'мм',
     yes: 'да', no: 'нет', 'Распашные': 'Распашные', 'Раздвижные': 'Раздвижные', mm: 'мм' },
-  uz: { order: 'Buyurtma №', note: 'Oʻlchamlar millimetrda. Panellar eni taxminiy (≈), oʻlchovda aniqlanadi.',
-    noteM: 'Oʻlchamlar millimetrda. Panellar eni — oʻlchov boʻyicha.', top: 'Yuqoridan koʻrinish', front: 'Old tomondan', doorFront: 'Eshik, old tomondan',
+  uz: { order: 'Buyurtma №', note: 'Oʻlchamlar millimetrda. Panellar eni taxminiy (≈).',
+    noteM: 'Oʻlchamlar millimetrda. Panellar eni — aniq.', top: 'Yuqoridan koʻrinish', front: 'Old tomondan', doorFront: 'Eshik, old tomondan',
     fixed: 'Qoʻzgʻalmas panellar', params: 'Parametrlar', tray: 'poddon', niche: 'tokcha', door: 'eshik', two: '2 ta panel, har biri {v}, ustma-ust 100',
     none: 'Yoʻq — faqat eshik panellari', frontP: 'Old', side: 'Yon', cabin: 'Kabina', doors: 'Eshiklar', sizes: 'Oʻlchamlar',
     glass: 'Oyna', trayRow: 'Poddon', install: 'oʻrnatish', fittings: 'Furnitura', more: 'yana', address: 'Manzil', cm: 'mm',
@@ -848,7 +856,7 @@ function renderStats() {
   const months = [-5, -4, -3, -2, -1, 0].map(n => shiftMonth(sel, n));
   const sums = months.map(k => monthStats(by[k] || []));
   const max = Math.max(1, ...sums.map(x => x.sum));
-  const statusRows = S.statuses.map(s => [s, (by[sel] || []).filter(o => o.status === s).length]).filter(r => r[1]);
+  const statusRows = (S.allStatuses.length ? S.allStatuses : S.statuses).map(s => [s, (by[sel] || []).filter(o => o.status === s).length]).filter(r => r[1]);
 
   $('vStats').innerHTML = `
   <div class="mnav">
@@ -1063,7 +1071,12 @@ function renderPrices() {
   }).join('')
   + `<div class="card meta">Цены стекла и фурнитуры — во вкладке «Каталог». Пример по текущим ценам с наценкой: ${esc(exampleText())} — <b id="example"></b></div>`
   + (inTg ? '' : '<button class="btn" id="savePrices" type="button">Сохранить цены</button>')
-  + `<div class="card" style="margin-top:14px"><h2>Компания для КП</h2>
+  + `<div class="card" style="margin-top:14px"><h2>Настройки работы</h2>
+    <label class="sw2"><span><b>Этап замера</b><small>Включено — мастер едет на замер: статус «Замер», дата замера и напоминания о нём.
+      Выключено — размеры из заказа считаются окончательными, сразу назначается установка.</small></span>
+      <input type="checkbox" id="measureToggle"${S.measure ? ' checked' : ''}></label>
+  </div>`
+  + `<div class="card"><h2>Компания для КП</h2>
     ${!s ? '<div class="meta">Загрузка…</div>' : `
     <div class="logo">${s.logo ? `<img src="${esc(s.logo)}" alt="Логотип">` : '<span class="meta">Логотип не загружен</span>'}</div>
     <div class="prow2" style="margin:8px 0 10px"><button class="link" type="button" id="pickLogo">${s.logo ? 'Заменить логотип' : 'Загрузить логотип'}</button>
@@ -1316,6 +1329,19 @@ $('vPrices').addEventListener('click', e => {
 });
 $('vPrices').addEventListener('input', e => { const k = e.target.dataset.set; if (k && S.settings) S.settings[k] = e.target.value; });
 $('logoFile').onchange = e => uploadLogo(e.target.files[0]);
+$('vPrices').addEventListener('change', async e => {
+  if (e.target.id !== 'measureToggle') return;
+  const on = e.target.checked;
+  setBusy(true);
+  try {
+    await api('saveSettings', { values: { measure: on } });
+    S.measure = on;
+    if (S.settings) S.settings.measure = on;
+    S.statuses = on ? S.allStatuses : S.allStatuses.filter(x => x !== 'Замер');
+    haptic('success');
+    toast(on ? 'Этап замера включён' : 'Этап замера выключен — сразу назначайте установку');
+  } catch (err) { e.target.checked = !on; haptic('error'); toast(err.message); } finally { setBusy(false); }
+});
 
 /* ======================= Загрузка ======================= */
 
@@ -1327,9 +1353,11 @@ async function load() {
     if (!a.orders) throw new Error('Сервер ответил без данных. Обновите развёртывание Apps Script до новой версии.');
     S.role = a.role || 'master';
     S.orders = a.orders; S.statuses = a.statuses; S.thick = a.thick || S.thick;
+    S.allStatuses = ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'];
     S.cat = a.catalog || { cabins: [], glass: [], fittings: [], works: [] };
     S.cat.works = S.cat.works || [];
     S.hasCompany = !!a.hasCompany;
+    S.measure = !!a.measure;
     S.prices = isOwner() ? (await api('prices')).rows || [] : [];
   } catch (e) {
     S.error = /JSON|Unexpected token/i.test(e.message)
@@ -1422,7 +1450,8 @@ function demoApi(action, p) {
   }
   const db = window.__db, role = location.hash === '#master' ? 'master' : 'admin';
   return new Promise((res, rej) => setTimeout(() => {
-    if (action === 'orders') res({ ok: true, role: role, orders: clone(db.orders).map(o => { if (role !== 'admin') delete o.cost; return o; }), statuses: db.statuses,
+    if (action === 'orders') res({ ok: true, role: role, orders: clone(db.orders).map(o => { if (role !== 'admin') delete o.cost; return o; }),
+      statuses: db.settings.measure ? db.statuses : db.statuses.filter(x => x !== 'Замер'), measure: !!db.settings.measure,
       thick: ['6 мм', '8 мм', '10 мм'], catalog: clone(db.cat), hasCompany: !!db.settings.company });
     else if (action === 'prices') res({ ok: true, rows: clone(db.prices) });
     else if (action === 'updateOrder') {
@@ -1440,7 +1469,7 @@ function demoApi(action, p) {
     else if (action === 'uploadPhoto') res({ ok: true, url: 'data:image/jpeg;base64,' + p.data });
     else if (action === 'sendDrawing') { window.__lastPng = p.png; res({ ok: true, sent: p.to === 'masters' ? 2 : 1 }); }
     else if (action === 'settings') res({ ok: true, values: clone(db.settings) });
-    else if (action === 'saveSettings') { db.settings = clone(p.values); res({ ok: true, values: clone(db.settings) }); }
+    else if (action === 'saveSettings') { Object.assign(db.settings, clone(p.values)); res({ ok: true, values: clone(db.settings) }); }
     else if (action === 'sendOffer') { window.__lastOffer = p; res({ ok: true }); }
     else rej(new Error('Неизвестное действие'));
   }, 150));
