@@ -87,9 +87,11 @@ textarea{resize:vertical}
 <script src="config.js"></script>
 <script>
 const WEBAPP_URL = String((window.APP_CONFIG && window.APP_CONFIG.WEBAPP_URL) || '').trim();
+const urlUid = new URLSearchParams(location.search).get('uid') || '';
 const tg = window.Telegram && window.Telegram.WebApp;
 const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-const inTg = !!(tg && (tg.initData || tgUser || (tg.platform && tg.platform !== 'unknown')));
+const resolvedUid = (tgUser && tgUser.id) ? String(tgUser.id) : urlUid;
+const inTg = !!(resolvedUid || (tg && (tg.initData || (tg.platform && tg.platform !== 'unknown'))));
 
 const STATUS_COLORS = { 'Новый': '#2a8bd8', 'Замер': '#8a63d2', 'В работе': '#d98a1c', 'Готов': '#159a86',
   'Установлен': '#3a9a3a', 'Отменён': '#8a9099' };
@@ -152,7 +154,7 @@ async function api(action, payload) {
   const body = Object.assign({
     action: action,
     initData: (tg && tg.initData) || '',
-    uid: tgUser ? tgUser.id : '',
+    uid: resolvedUid,
     firstName: tgUser ? tgUser.first_name : '',
     lastName: tgUser ? tgUser.last_name : '',
     username: tgUser ? tgUser.username : '',
@@ -192,6 +194,8 @@ function render() {
     $('profileInfo').innerHTML = `ID #${esc(c.id)} · <b>${esc(fio)}</b>${c.phone ? ' · ' + esc(c.phone) : ''}`;
   } else if (tgUser) {
     $('profileInfo').textContent = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ');
+  } else {
+    $('profileInfo').textContent = '';
   }
 
   if (!S.orders.length) {
@@ -247,7 +251,7 @@ $('reloadBtn').onclick = () => loadClient();
 
 $('sharePhoneBtn').onclick = () => {
   if (!inTg) return toast(t('openInBot'));
-  if (tg.requestContact) {
+  if (tg && tg.requestContact) {
     tg.requestContact((ok, ev) => {
       const phone = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
       if (ok && phone) {
@@ -283,7 +287,7 @@ $('sendReqBtn').onclick = async () => {
   }
 };
 
-if (inTg) { tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); }
 applyLang();
 loadClient();
 </script>
