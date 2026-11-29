@@ -169,6 +169,7 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
       <button role="tab" data-tab="prices" aria-selected="false">Цены</button>
     </div>
     <div class="demo" id="demo" hidden>Демо-режим вне Telegram: данные ненастоящие</div>
+    <div class="demo" id="sync" hidden>Обновляю данные…</div>
   </div>
 
   <section id="vOrders">
@@ -193,7 +194,7 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 
 <script>
 /* URL веб-приложения Apps Script (…/exec) — тот же, что в index.html */
-const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxkFWZrXy1PVbL4bIZ_NoBQQeRT_lPCSFrMCv0PUzEmjg3Se0u5hkHLXi5cjLl7Koo2AQ/exec';
+const WEBAPP_URL = '';
 
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
@@ -1345,29 +1346,66 @@ $('vPrices').addEventListener('change', async e => {
 
 /* ======================= Загрузка ======================= */
 
-async function load() {
-  S.loading = true; S.error = '';
+/* Последние данные хранятся на телефоне: админка открывается мгновенно, свежие данные подгружаются следом */
+const CACHE_KEY = 'adm_cache_v1';
+function readCache() {
+  if (!inTg) return null;
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return c && Date.now() - c.t < 7 * 864e5 ? c : null; } catch (e) { return null; }
+}
+function writeCache(d) { if (inTg) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(Object.assign({ t: Date.now() }, d))); } catch (e) {} } }
+function dropLocalCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
+
+function applyData(a) {
+  S.role = a.role || 'master';
+  S.orders = a.orders || []; S.statuses = a.statuses || S.statuses; S.thick = a.thick || S.thick;
+  S.allStatuses = ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'];
+  S.cat = a.catalog || { cabins: [], glass: [], fittings: [], works: [] };
+  S.cat.works = S.cat.works || [];
+  S.hasCompany = !!a.hasCompany;
+  S.measure = !!a.measure;
+  S.prices = a.prices || [];
+  if (a.settings) S.settings = a.settings;
+}
+
+function refreshView() {
+  $('sync').hidden = !S.syncing;
   if (['edit', 'item', 'pick'].indexOf(S.view) < 0) show(S.view);
-  try {
+}
+
+async function fetchAll() {
+  try { return await api('init'); }
+  catch (e) {                                            /* старый сервер без «init» — два запроса, как раньше */
+    if (!/Неизвестное действие/.test(e.message)) throw e;
     const a = await api('orders');
+    if (a.role === 'admin') a.prices = (await api('prices')).rows || [];
+    return a;
+  }
+}
+
+async function load() {
+  S.error = '';
+  const cached = !S.loaded && readCache();
+  if (cached) { applyData(cached); S.loading = false; S.syncing = true; }
+  else if (S.loaded) { S.syncing = true; }              /* «Обновить» — старые данные остаются на экране */
+  else { S.loading = true; S.syncing = false; }
+  refreshView();
+  try {
+    const a = await fetchAll();
     if (!a.orders) throw new Error('Сервер ответил без данных. Обновите развёртывание Apps Script до новой версии.');
-    S.role = a.role || 'master';
-    S.orders = a.orders; S.statuses = a.statuses; S.thick = a.thick || S.thick;
-    S.allStatuses = ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'];
-    S.cat = a.catalog || { cabins: [], glass: [], fittings: [], works: [] };
-    S.cat.works = S.cat.works || [];
-    S.hasCompany = !!a.hasCompany;
-    S.measure = !!a.measure;
-    S.prices = isOwner() ? (await api('prices')).rows || [] : [];
+    applyData(a);
+    S.loaded = true;
+    writeCache(a);
   } catch (e) {
-    S.error = /JSON|Unexpected token/i.test(e.message)
+    const msg = /JSON|Unexpected token/i.test(e.message)
       ? 'Apps Script вернул не тот ответ. Скорее всего, развёртывание не обновлено до новой версии кода.'
       : /Failed to fetch|NetworkError|Load failed/i.test(e.message)
       ? 'Нет связи с Apps Script. Проверьте WEBAPP_URL и что у развёртывания доступ «Все».'
       : e.message;
+    if (cached && !/Нет доступа|Подпись|Сессия|Откройте админку/.test(e.message)) toast('Показаны сохранённые данные. ' + msg);
+    else { S.error = msg; if (/Нет доступа|Подпись/.test(e.message)) dropLocalCache(); }
   } finally {
-    S.loading = false;
-    if (['edit', 'item', 'pick'].indexOf(S.view) < 0) show(S.view);
+    S.loading = false; S.syncing = false;
+    refreshView();
     /* Открыть заказ по ссылке из уведомления: admin.html?order=12 */
     const want = new URLSearchParams(location.search).get('order');
     if (want && !S.deep && !S.error) { S.deep = true; openOrder(want); }
@@ -1454,6 +1492,10 @@ function demoApi(action, p) {
       statuses: db.settings.measure ? db.statuses : db.statuses.filter(x => x !== 'Замер'), measure: !!db.settings.measure,
       thick: ['6 мм', '8 мм', '10 мм'], catalog: clone(db.cat), hasCompany: !!db.settings.company });
     else if (action === 'prices') res({ ok: true, rows: clone(db.prices) });
+    else if (action === 'init') res({ ok: true, role: role, orders: clone(db.orders).map(o => { if (role !== 'admin') delete o.cost; return o; }),
+      statuses: db.settings.measure ? db.statuses : db.statuses.filter(x => x !== 'Замер'), measure: !!db.settings.measure,
+      thick: ['6 мм', '8 мм', '10 мм'], catalog: clone(db.cat), hasCompany: !!db.settings.company,
+      prices: role === 'admin' ? clone(db.prices) : undefined, settings: role === 'admin' ? clone(db.settings) : undefined });
     else if (action === 'updateOrder') {
       const o = db.orders.find(x => x.num === p.num); Object.assign(o, p.fields);
       o.measureAt = fromInput(p.fields.measureAt); o.installAt = fromInput(p.fields.installAt);
