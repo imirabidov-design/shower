@@ -5,5 +5,5 @@
  */
 window.APP_CONFIG = {
   /* Адрес веб-приложения Apps Script: Развертывание → Управление развертываниями → URL, заканчивается на /exec */
-  WEBAPP_URL: ''
+  WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbxkFWZrXy1PVbL4bIZ_NoBQQeRT_lPCSFrMCv0PUzEmjg3Se0u5hkHLXi5cjLl7Koo2AQ/exec'
 };
