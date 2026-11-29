@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Мои заказы — душевые кабины</title>
+<title>Мои заказы — Стеклянные душевые</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -14,7 +14,7 @@
   --accent:var(--tg-theme-button-color,#2a8bd8);
   --on-accent:var(--tg-theme-button-text-color,#ffffff);
   --danger:var(--tg-theme-destructive-text-color,#d64545);
-  --line:color-mix(in srgb,var(--hint) 28%,transparent);
+  --line:color-mix(in srgb,var(--hint) 26%,transparent);
   --soft:color-mix(in srgb,var(--hint) 12%,transparent);
   color-scheme:light dark;
 }
@@ -31,26 +31,22 @@
 html,body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:600px;margin:0 auto;padding:12px 12px calc(32px + env(safe-area-inset-bottom,0px))}
-section{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-h1{font-size:19px;font-weight:700;margin:0}
-h2{font-size:15px;font-weight:650;margin:0 0 10px}
-.lang{display:flex;background:var(--soft);border-radius:9px;padding:2px}
-.lang button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:13px;font-weight:600;padding:4px 9px;border-radius:7px;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--card);color:var(--text)}
-.meta{color:var(--hint);font-size:13.5px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.badge{font-size:12.5px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600}
-.btn{width:100%;height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
-.btn.ghost{background:var(--soft);color:var(--accent)}
+h1{font-size:20px;font-weight:700;margin:0}
+h2{font-size:17px;font-weight:700;margin:0 0 6px}
+.meta{color:var(--hint);font-size:14px}
+.lang{display:inline-flex;background:var(--soft);border-radius:10px;padding:2px}
+.lang button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.softbtn{width:100%;height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--accent);font:inherit;font-weight:600;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn{width:100%;height:48px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
 .btn:disabled{opacity:.6}
-textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit;min-height:68px;resize:vertical}
-.ocard{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.pos{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
-.drwbtn{border:0;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:9px;cursor:pointer;margin-top:6px}
-.zoomd{position:fixed;inset:0;z-index:40;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
-.zoomd svg{display:block;width:1200px;max-width:none;height:auto}
-.zoomd button{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:40px;height:40px;border-radius:20px;border:0;background:#1d232b;color:#fff;font-size:18px}
+textarea,input{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit;font-size:15px;margin-top:8px}
+textarea{resize:vertical}
+.ord{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.badge{font-size:12.5px;padding:3px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+.sum{font-weight:700;font-size:16px;margin-top:6px;font-variant-numeric:tabular-nums}
 .empty{text-align:center;color:var(--hint);padding:28px 10px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;
   background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
@@ -59,102 +55,91 @@ textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radi
 </head>
 <body>
 <main>
-  <section>
-    <div class="head">
-      <h1 data-i18n="title">Мои заказы</h1>
-      <div class="lang"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="uz">UZ</button></div>
+  <div class="card">
+    <div class="r1">
+      <h1 id="tTitle">Мои заказы</h1>
+      <div class="lang">
+        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
+      </div>
     </div>
-    <div id="profileBox" class="meta">Загрузка профиля…</div>
-    <button type="button" class="btn ghost" id="updatePhoneBtn" hidden data-i18n="updatePhone">📱 Обновить номер телефона</button>
-  </section>
+    <div class="meta" id="profileInfo" style="margin-top:4px">Загрузка профиля…</div>
+    <button class="softbtn" type="button" id="sharePhoneBtn">📱 <span id="tPhoneBtn">Обновить номер телефона</span></button>
+  </div>
 
-  <section>
-    <h2 data-i18n="reqTitle">Хотите оформить заказ или задать вопрос?</h2>
-    <div class="meta" style="margin-bottom:8px" data-i18n="reqNote">Оставьте комментарий — менеджер перезвонит вам, уточнит размеры и оформит заказ.</div>
-    <textarea id="commentInput" data-i18n-ph="commentPh" placeholder="Например: нужна угловая кабина 900×900, перезвоните после 17:00"></textarea>
-    <button type="button" class="btn" id="sendCommentBtn" data-i18n="sendComment">Отправить заявку менеджеру</button>
-  </section>
+  <div class="card">
+    <h2 id="tReqTitle">Оставить заявку / комментарий</h2>
+    <div class="meta" id="tReqSub">Напишите пожелания по заказу — менеджер свяжется с вами по телефону и оформит заказ.</div>
+    <textarea id="reqText" rows="3" placeholder="Например: нужна угловая кабина 900×900, перезвоните после 17:00"></textarea>
+    <button class="btn" type="button" id="sendReqBtn">Отправить менеджеру</button>
+  </div>
 
-  <section>
-    <h2 data-i18n="historyTitle">История заказов</h2>
+  <div class="card">
+    <div class="r1">
+      <h2 id="tHistTitle" style="margin:0">История заказов</h2>
+      <button type="button" id="reloadBtn" style="border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer">↻</button>
+    </div>
     <div id="ordersBox"><div class="empty">Загрузка…</div></div>
-  </section>
+  </div>
 </main>
-
-<div class="zoomd" id="zoomd" hidden><button type="button" aria-label="Закрыть" id="zoomClose">✕</button><div id="zoomBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script>
 const WEBAPP_URL = String((window.APP_CONFIG && window.APP_CONFIG.WEBAPP_URL) || '').trim();
 const tg = window.Telegram && window.Telegram.WebApp;
-const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
+const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const inTg = !!(tg && (tg.initData || tgUser || (tg.platform && tg.platform !== 'unknown')));
 
-const STATUS_COLORS = { 'Новый': '#2a8bd8', 'Замер': '#8a63d2', 'В работе': '#d98a1c', 'Готов': '#159a86', 'Установлен': '#3a9a3a', 'Отменён': '#8a9099' };
+const STATUS_COLORS = { 'Новый': '#2a8bd8', 'Замер': '#8a63d2', 'В работе': '#d98a1c', 'Готов': '#159a86',
+  'Установлен': '#3a9a3a', 'Отменён': '#8a9099' };
 
 const I18N = {
   ru: {
     title: 'Мои заказы',
-    updatePhone: '📱 Обновить номер телефона',
+    phoneBtn: 'Обновить номер телефона',
     reqTitle: 'Оставить заявку / комментарий',
-    reqNote: 'Напишите пожелания по заказу — менеджер свяжется с вами по телефону и оформит заказ.',
-    commentPh: 'Например: нужна угловая кабина 900×900, перезвоните после 17:00',
-    sendComment: 'Отправить менеджеру',
-    historyTitle: 'История заказов',
-    noOrders: 'У вас пока нет заказов. Оставьте заявку выше, и менеджер свяжется с вами.',
-    orderNum: 'Заказ №',
-    fromDate: 'от',
-    address: 'Адрес',
-    due: 'Срок готовности',
-    install: 'Установка',
-    total: 'Итого',
+    reqSub: 'Напишите пожелания по заказу — менеджер свяжется с вами по телефону и оформит заказ.',
+    reqPh: 'Например: нужна угловая кабина 900×900, перезвоните после 17:00',
+    sendBtn: 'Отправить менеджеру',
+    histTitle: 'История заказов',
+    noOrders: 'У вас пока нет оформленных заказов',
+    openInBot: 'Откройте приложение через кнопку в Telegram-боте',
+    loading: 'Загрузка…',
+    sentOk: 'Заявка отправлена менеджеру!',
+    emptyMsg: 'Напишите текст заявки',
+    sum: 'сум',
     paid: 'Оплачено',
     left: 'Остаток',
-    sum: 'сум',
-    qty: 'шт.',
-    viewDrawing: '📐 Посмотреть чертёж',
-    sentOk: 'Заявка отправлена! Менеджер скоро перезвонит вам.',
-    phoneOk: 'Номер телефона обновлён!',
-    noReg: 'Вы ещё не зарегистрированы в боте. Нажмите /start в Telegram-боте.'
+    install: 'Установка',
+    due: 'Готовность'
   },
   uz: {
-    title: 'Buyurtmalarim',
-    updatePhone: '📱 Telefon raqamni yangilash',
+    title: 'Mening buyurtmalarim',
+    phoneBtn: 'Telefon raqamini yangilash',
     reqTitle: 'Ariza / izoh qoldirish',
-    reqNote: 'Buyurtma boʻyicha istaklaringizni yozing — menejer sizga qoʻngʻiroq qilib buyurtmani rasmiylashtiradi.',
-    commentPh: 'Masalan: 900×900 burchakli kabina kerak, soat 17:00 dan keyin qoʻngʻiroq qiling',
-    sendComment: 'Menejerga yuborish',
-    historyTitle: 'Buyurtmalar tarixi',
-    noOrders: 'Sizda hali buyurtmalar yoʻq. Yuqorida ariza qoldiring, menejer bogʻlanadi.',
-    orderNum: 'Buyurtma №',
-    fromDate: 'sana:',
-    address: 'Manzil',
-    due: 'Tayyor boʻlish sanasi',
-    install: 'Oʻrnatish',
-    total: 'Jami',
-    paid: 'Toʻlangan',
+    reqSub: 'Buyurtma bo‘yicha istaklaringizni yozing — menejer siz bilan bog‘lanib buyurtmani rasmiylashtiradi.',
+    reqPh: 'Masalan: 900×900 burchakli kabina kerak, 17:00 dan keyin qo‘ng‘iroq qiling',
+    sendBtn: 'Menejerga yuborish',
+    histTitle: 'Buyurtmalar tarixi',
+    noOrders: 'Sizda hali rasmiylashtirilgan buyurtmalar yo‘q',
+    openInBot: 'Ilovani Telegram-botdagi tugma orqali oching',
+    loading: 'Yuklanmoqda…',
+    sentOk: 'Ariza menejerga yuborildi!',
+    emptyMsg: 'Ariza matnini kiriting',
+    sum: 'so‘m',
+    paid: 'To‘langan',
     left: 'Qoldiq',
-    sum: 'soʻm',
-    qty: 'dona',
-    viewDrawing: '📐 Chizmani koʻrish',
-    sentOk: 'Ariza yuborildi! Menejer tez orada qoʻngʻiroq qiladi.',
-    phoneOk: 'Telefon raqami yangilandi!',
-    noReg: 'Siz hali botda roʻyxatdan oʻtmagansiz. Botda /start tugmasini bosing.'
+    install: 'O‘rnatish',
+    due: 'Tayyor bo‘lishi'
   }
 };
 
-let LANG = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  if (q === 'ru' || q === 'uz') return q;
-  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-  return u && /^uz/i.test(u.language_code || '') ? 'uz' : 'ru';
-})();
-
-const S = { client: null, orders: [], cat: { cabins: [], glass: [], fittings: [] } };
+const S = { lang: 'ru', client: null, orders: [], busy: false };
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ru[k] || k;
+const t = k => (I18N[S.lang] || I18N.ru)[k] || k;
 
 let toastTimer;
 function toast(msg) {
@@ -162,210 +147,145 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
-function applyLang() {
-  document.documentElement.lang = LANG;
-  document.title = t('title');
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
-}
-
 async function api(action, payload) {
-  if (!inTg) return demoClientApi(action, payload || {});
   if (!WEBAPP_URL) throw new Error('Не настроен WEBAPP_URL в config.js');
+  const body = Object.assign({
+    action: action,
+    initData: (tg && tg.initData) || '',
+    uid: tgUser ? tgUser.id : '',
+    firstName: tgUser ? tgUser.first_name : '',
+    lastName: tgUser ? tgUser.last_name : '',
+    username: tgUser ? tgUser.username : '',
+    lang: S.lang
+  }, payload || {});
   const r = await fetch(WEBAPP_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ action: action, initData: tg.initData }, payload || {}))
+    body: JSON.stringify(body)
   });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Ошибка сервера');
   return j;
 }
 
-function renderProfile() {
-  const c = S.client;
-  if (!c) {
-    $('profileBox').textContent = t('noReg');
-    return;
-  }
-  const fio = [c.lastName, c.firstName].filter(Boolean).join(' ');
-  $('profileBox').innerHTML = `<b style="color:var(--text);font-size:15.5px">${esc(fio)}</b> (ID #${esc(c.id)})<br>📞 ${esc(c.phone || '—')}`;
+function applyLang() {
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+  $('tTitle').textContent = t('title');
+  $('tPhoneBtn').textContent = t('phoneBtn');
+  $('tReqTitle').textContent = t('reqTitle');
+  $('tReqSub').textContent = t('reqSub');
+  $('reqText').placeholder = t('reqPh');
+  $('sendReqBtn').textContent = t('sendBtn');
+  $('tHistTitle').textContent = t('histTitle');
+  render();
 }
 
-function renderOrders() {
+function render() {
+  if (!inTg) {
+    $('profileInfo').textContent = t('openInBot');
+    $('ordersBox').innerHTML = `<div class="empty">${esc(t('openInBot'))}</div>`;
+    return;
+  }
+  const c = S.client;
+  if (c) {
+    const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || (tgUser && tgUser.first_name) || '';
+    $('profileInfo').innerHTML = `ID #${esc(c.id)} · <b>${esc(fio)}</b>${c.phone ? ' · ' + esc(c.phone) : ''}`;
+  } else if (tgUser) {
+    $('profileInfo').textContent = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ');
+  }
+
   if (!S.orders.length) {
     $('ordersBox').innerHTML = `<div class="empty">${esc(t('noOrders'))}</div>`;
     return;
   }
-  $('ordersBox').innerHTML = S.orders.map((o, oi) => {
+
+  $('ordersBox').innerHTML = S.orders.map(o => {
     const col = STATUS_COLORS[o.status] || '#8a9099';
     const paid = (Number(o.prepay) || 0) + (Number(o.extra) || 0);
     const left = Math.max(0, (Number(o.price) || 0) - paid);
-    const items = Array.isArray(o.items) && o.items.length ? o.items : [o];
-
-    const posHtml = items.map((it, pi) => {
+    let items = [];
+    try { items = Array.isArray(o.items) ? o.items : (o.items ? JSON.parse(o.items) : []); } catch (e) {}
+    if (!items.length) items = [o];
+    const itemsHtml = items.map(it => {
       const sz = it.width + (it.depth ? '×' + it.depth : '') + '×' + it.height + ' мм';
-      return `<div class="pos">
-        <div><b>${items.length > 1 ? (pi + 1) + '. ' : ''}${esc(it.type)}</b>${(Number(it.qty) || 1) > 1 ? ` · <b>×${it.qty} ${esc(t('qty'))}</b>` : ''}</div>
-        <div class="meta">${esc(sz)} · ${esc(it.glass)} ${esc(it.thick)}</div>
-        ${it.fittings ? `<div class="meta">${esc(it.fittings)}</div>` : ''}
-        <button type="button" class="drwbtn" data-oi="${oi}" data-pi="${pi}">${esc(t('viewDrawing'))}</button>
-      </div>`;
+      return `<div class="meta" style="margin-top:3px">• <b>${esc(it.type)}</b> ×${it.qty || 1} (${esc(sz)}, ${esc(it.glass)} ${esc(it.thick)})</div>`;
     }).join('');
 
-    return `<div class="ocard">
+    return `<div class="ord">
       <div class="r1">
-        <span><b>${esc(t('orderNum'))}${esc(o.num)}</b> <span class="meta">${esc(t('fromDate'))} ${esc(String(o.date).slice(0, 10))}</span></span>
+        <span><b>№${esc(o.num)}</b> <span class="meta">от ${esc(String(o.date).slice(0, 10))}</span></span>
         <span class="badge" style="color:${col};background:${col}22">${esc(o.status)}</span>
       </div>
-      ${o.address ? `<div class="meta" style="margin-top:4px">${esc(t('address'))}: ${esc(o.address)}</div>` : ''}
-      ${o.dueAt ? `<div class="meta">${esc(t('due'))}: <b>${esc(String(o.dueAt).slice(0, 10))}</b></div>` : ''}
-      ${o.installAt ? `<div class="meta">${esc(t('install'))}: <b>${esc(o.installAt)}</b></div>` : ''}
-      ${posHtml}
-      <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-variant-numeric:tabular-nums">
-        <b>${esc(t('total'))}: ${fmt(o.price)} ${esc(t('sum'))}</b>
-        ${paid ? `<div class="meta">${esc(t('paid'))}: ${fmt(paid)} · ${esc(t('left'))}: ${fmt(left)} ${esc(t('sum'))}</div>` : ''}
-      </div>
+      ${itemsHtml}
+      ${o.dueAt ? `<div class="meta" style="margin-top:4px">${t('due')}: <b>${esc(String(o.dueAt).slice(0, 10))}</b></div>` : ''}
+      ${o.installAt ? `<div class="meta">${t('install')}: <b>${esc(o.installAt)}</b></div>` : ''}
+      <div class="sum">${fmt(o.price)} ${t('sum')}</div>
+      ${paid > 0 ? `<div class="meta">${t('paid')}: ${fmt(paid)} ${t('sum')}${left > 0 ? ` · ${t('left')}: <b>${fmt(left)} ${t('sum')}</b>` : ''}</div>` : ''}
     </div>`;
   }).join('');
 }
 
-/* ---------- Генерация чертежа для клиента ---------- */
-const cabByName = n => (S.cat.cabins || []).find(c => c.name === n);
-const PANEL_ORDER = ['Переднее', 'Дверь', 'Полотно', 'Боковое'];
-const parsePanels = s => {
-  const out = {};
-  String(s || '').split(';').forEach(x => { const m = /^\s*(\S+)\s+(\d+(?:[.,]\d+)?)\s*$/.exec(x); if (m) out[m[1]] = Number(m[2].replace(',', '.')); });
-  return out;
-};
-function panelPlan(o) {
-  const c = cabByName(o.type) || { shape: o.depth ? 'Угловая' : 'Прямая', doors: o.doors || 'Распашные' };
-  const W = Number(o.width) || 0, D = c.shape === 'Прямая' ? 0 : Number(o.depth) || 0;
-  const hinged = c.doors !== 'Раздвижные', pent = c.shape === 'Пятиугольная', meas = parsePanels(o.panels);
-  const r50 = v => Math.round(v / 50) * 50, est = {};
-  if (pent) { est['Переднее'] = r50(W * 0.42); est['Боковое'] = r50(D * 0.42); est['Дверь'] = Math.round(Math.hypot(W - est['Переднее'], D - est['Боковое'])); }
-  else if (hinged) { const door = W <= 800 ? W : Math.min(700, r50(W * 0.65)); est['Дверь'] = door; if (door < W) est['Переднее'] = W - door; if (D) est['Боковое'] = D; }
-  else { est['Полотно'] = Math.round((W + 100) / 2); if (D) est['Боковое'] = D; }
-  const keys = PANEL_ORDER.filter(k => est[k] !== undefined), val = {};
-  keys.forEach(k => { val[k] = meas[k] || est[k]; });
-  return { c: c, hinged: hinged, pent: pent, keys: keys, est: est, meas: meas, val: val };
-}
-
-function drawingSvg(o) {
-  const pp = panelPlan(o), c = pp.c, hinged = pp.hinged, pent = pp.pent, str = c.shape === 'Прямая', v = pp.val;
-  const W = Number(o.width) || 0, D = str ? 0 : Number(o.depth) || 0, H = Number(o.height) || 0;
-  const ink = '#1d232b', mute = '#6b7480', gl = '#3d9bd1', glF = '#d7ecf8', wall = '#c3c9d0';
-  const T = (x, y, txt, z) => { z = z || {}; return `<text x="${x}" y="${y}" font-size="${z.s || 15}" fill="${z.c || ink}" text-anchor="${z.a || 'start'}"${z.w ? ` font-weight="${z.w}"` : ''}>${esc(txt)}</text>`; };
-  const L = (x1, y1, x2, y2, col, w, dash) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col || mute}" stroke-width="${w || 1.2}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-  const hdim = (x1, x2, y, txt) => L(x1, y, x2, y) + L(x1, y - 6, x1, y + 6) + L(x2, y - 6, x2, y + 6) + T((x1 + x2) / 2, y - 7, txt, { a: 'middle' });
-  const vdim = (x, y1, y2, txt, left) => L(x, y1, x, y2) + L(x - 6, y1, x + 6, y1) + L(x - 6, y2, x + 6, y2) + T(left ? x - 10 : x + 10, (y1 + y2) / 2 + 5, txt, { a: left ? 'end' : 'start' });
-
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Arial, sans-serif">
-  <rect width="1200" height="620" fill="#fff"/>`
-    + T(40, 50, 'Заказ №' + o.num + ' — ' + o.type + ((Number(o.qty) || 1) > 1 ? ' (×' + o.qty + ')' : ''), { s: 26, w: 700 })
-    + T(40, 80, W + (D ? ' × ' + D : '') + ' × ' + H + ' мм · ' + o.glass + ' ' + o.thick, { s: 16, c: mute });
-
-  /* Вид сверху */
-  svg += `<rect x="40" y="105" width="540" height="470" rx="10" fill="none" stroke="#dde2e7"/>` + T(56, 132, 'Вид сверху', { s: 16, w: 700, c: mute });
-  const Dv = D || Math.min(W, 700);
-  const sc = Math.min(360 / W, 320 / Dv), pw = W * sc, pd = Dv * sc, px = 120, py = 175;
-  svg += `<path d="${str ? `M${px - 8} ${py + pd + 8}V${py - 8}H${px + pw + 8}V${py + pd + 8}` : `M${px - 8} ${py - 8}H${px + pw + 8}M${px - 8} ${py - 8}V${py + pd + 8}`}" stroke="${wall}" stroke-width="14" fill="none"/>`;
-  if (!str) svg += L(px + pw, py + pd, px + pw, py, gl, 6);
-  svg += L(px, py + pd, px + pw, py + pd, gl, 6);
-  svg += hdim(px, px + pw, py + pd + 36, W + ' мм');
-  if (!str) svg += vdim(px + pw + 26, py, py + pd, D + ' мм');
-
-  /* Вид спереди */
-  svg += `<rect x="620" y="105" width="540" height="470" rx="10" fill="none" stroke="#dde2e7"/>` + T(636, 132, 'Вид спереди', { s: 16, w: 700, c: mute });
-  const se = Math.min(340 / W, 320 / H), fw = W * se, fh = H * se, fx = 730, fy = 175;
-  svg += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="${glF}" stroke="${gl}" stroke-width="3"/>`;
-  svg += hdim(fx, fx + fw, fy + fh + 36, W + ' мм') + vdim(fx - 26, fy, fy + fh, H + ' мм', true);
-  return svg + '</svg>';
-}
-
-/* ---------- События ---------- */
-
-document.querySelector('.lang').onclick = e => {
-  const b = e.target.closest('[data-lang]');
-  if (!b) return;
-  LANG = b.dataset.lang;
-  applyLang();
-  renderProfile();
-  renderOrders();
-};
-
-$('sendCommentBtn').onclick = async () => {
-  const text = $('commentInput').value.trim();
-  if (!text) return toast('Введите комментарий');
-  $('sendCommentBtn').disabled = true;
+async function loadClient() {
+  if (!inTg) { render(); return; }
+  $('ordersBox').innerHTML = `<div class="empty">${esc(t('loading'))}</div>`;
   try {
-    const r = await api('clientComment', { comment: text });
-    if (r.client) S.client = r.client;
-    $('commentInput').value = '';
+    const r = await api('clientInit');
+    S.client = r.client || null;
+    S.orders = r.orders || [];
+    if (S.client && S.client.lang && !S.langPicked) S.lang = S.client.lang;
+    applyLang();
+  } catch (e) {
+    $('ordersBox').innerHTML = `<div class="empty" style="color:var(--danger)">${esc(e.message)}</div>`;
+  }
+}
+
+document.querySelectorAll('[data-lang]').forEach(b => {
+  b.onclick = () => { S.lang = b.dataset.lang; S.langPicked = true; applyLang(); };
+});
+
+$('reloadBtn').onclick = () => loadClient();
+
+$('sharePhoneBtn').onclick = () => {
+  if (!inTg) return toast(t('openInBot'));
+  if (tg.requestContact) {
+    tg.requestContact((ok, ev) => {
+      const phone = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+      if (ok && phone) {
+        api('clientUpdatePhone', { phone: phone }).then(() => {
+          toast('Номер обновлён');
+          loadClient();
+        }).catch(e => toast(e.message));
+      } else if (ok) {
+        setTimeout(loadClient, 1500);
+      }
+    });
+  } else {
+    toast('Отправьте контакт в чате с ботом (/start)');
+  }
+};
+
+$('sendReqBtn').onclick = async () => {
+  if (S.busy) return;
+  const text = $('reqText').value.trim();
+  if (!text) return toast(t('emptyMsg'));
+  S.busy = true;
+  $('sendReqBtn').disabled = true;
+  try {
+    await api('clientComment', { comment: text });
+    $('reqText').value = '';
     toast(t('sentOk'));
+    loadClient();
   } catch (e) {
     toast(e.message);
   } finally {
-    $('sendCommentBtn').disabled = false;
+    S.busy = false;
+    $('sendReqBtn').disabled = false;
   }
 };
 
-$('ordersBox').onclick = e => {
-  const b = e.target.closest('.drwbtn');
-  if (!b) return;
-  const o = S.orders[Number(b.dataset.oi)];
-  const items = Array.isArray(o.items) && o.items.length ? o.items : [o];
-  const it = items[Number(b.dataset.pi)];
-  $('zoomBody').innerHTML = drawingSvg(Object.assign({}, it, { num: o.num }));
-  $('zoomd').hidden = false;
-};
-$('zoomClose').onclick = () => { $('zoomd').hidden = true; };
-
-if (inTg) {
-  tg.ready(); tg.expand();
-  if (tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') && tg.requestContact) {
-    $('updatePhoneBtn').hidden = false;
-    $('updatePhoneBtn').onclick = () => tg.requestContact(async (ok, res) => {
-      const p = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
-      if (!p) return;
-      try {
-        const r = await api('clientUpdatePhone', { phone: p });
-        if (r.client) { S.client = r.client; renderProfile(); }
-        toast(t('phoneOk'));
-      } catch (e) { toast(e.message); }
-    });
-  }
-}
-
+if (inTg) { tg.ready(); tg.expand(); }
 applyLang();
-(async function init() {
-  try {
-    const d = await api('clientInit');
-    S.client = d.client || null;
-    S.orders = d.orders || [];
-    S.cat = d.catalog || S.cat;
-    renderProfile();
-    renderOrders();
-  } catch (e) {
-    $('profileBox').textContent = e.message;
-    $('ordersBox').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
-  }
-})();
-
-function demoClientApi(action) {
-  return Promise.resolve({
-    ok: true,
-    client: { id: 1, tgId: '111', lastName: 'Каримов', firstName: 'Азиз', phone: '+998901234567' },
-    orders: [{
-      num: 1001, date: '29.11.2026 12:00', status: 'В работе', address: 'Чиланзар, 9-й квартал', price: 6800000, prepay: 3000000,
-      items: [
-        { type: 'Угловая распашная', qty: 2, width: 900, depth: 900, height: 1950, glass: 'Прозрачное', thick: '8 мм', fittings: 'Профиль: Хром' }
-      ]
-    }],
-    catalog: { cabins: [] }
-  });
-}
+loadClient();
 </script>
 </body>
 </html>
