@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Админка — душевые кабины</title>
+<title>Админка — Стеклянные душевые</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -14,8 +14,8 @@
   --accent:var(--tg-theme-button-color,#2a8bd8);
   --on-accent:var(--tg-theme-button-text-color,#ffffff);
   --danger:var(--tg-theme-destructive-text-color,#d64545);
-  --line:color-mix(in srgb,var(--hint) 28%,transparent);
-  --soft:color-mix(in srgb,var(--hint) 12%,transparent);
+  --line:color-mix(in srgb,var(--hint) 24%,transparent);
+  --soft:color-mix(in srgb,var(--hint) 11%,transparent);
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){
@@ -28,1842 +28,316 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:680px;margin:0 auto;padding:0 12px calc(32px + env(safe-area-inset-bottom,0px))}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-radius:12px;padding:3px}
-.tabs.master{grid-template-columns:repeat(2,1fr)}
-.tabs button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:13.5px;padding:8px 2px;border-radius:10px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
-.demo{font-size:13px;color:var(--hint);text-align:center;margin-top:6px}
-.searchrow{display:flex;gap:8px;margin-top:8px}
-.search{flex:1;min-width:0;padding:10px 12px;border:0;border-radius:12px;background:var(--card);color:var(--text);font:inherit}
-.iconbtn{flex:none;width:44px;border:0;border-radius:12px;background:var(--card);color:var(--accent);font-size:20px;cursor:pointer}
-.addbtn{flex:none;padding:0 14px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer}
-.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
-.chip small{color:var(--hint);margin-left:5px;font-variant-numeric:tabular-nums}
-.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-.order{display:block;width:100%;text-align:left;border:0;color:var(--text);font:inherit;cursor:pointer}
-.r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.num{font-weight:650}
-.meta{color:var(--hint);font-size:13.5px}
-.badge{font-size:12.5px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600}
-.sum{font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
-h2{font-size:15px;font-weight:600;margin:0 0 10px}
-.big{font-size:20px;font-weight:650;margin:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.f label{display:block;font-size:13px;color:var(--hint);margin-bottom:4px}
-.f input,.f select,.f textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);
-  color:var(--text);font:inherit;font-size:15px}
-.f select option{background:#ffffff;color:#1b1d21}
-.f textarea{resize:vertical}
-.f.full{grid-column:1/-1}
-.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.st button{border:1.5px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;cursor:pointer}
-.st button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
-.st.two{grid-template-columns:1fr 1fr}
-.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;cursor:pointer}
-.check input{width:18px;height:18px;accent-color:var(--accent)}
-.calc{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--hint)}
-.link{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0}
-.link.danger{color:var(--danger)}
-.links a{color:var(--accent);text-decoration:none}
-.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}
-.prow+.prow{border-top:1px solid var(--line)}
-.prow input{width:140px;text-align:right;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:transparent;
-  color:var(--text);font:inherit;font-variant-numeric:tabular-nums}
-.prow input.changed{border-color:var(--accent)}
-.btn{width:100%;height:48px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:6px}
-.btn.ghost{background:var(--card);color:var(--accent)}
-.btn:disabled{opacity:.6}
-.empty{text-align:center;color:var(--hint);padding:48px 16px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;
-  background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:780px;margin:0 auto;padding:12px 12px calc(36px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.r1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:0 0 8px}
+.meta{color:var(--hint);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:0;border-radius:10px;padding:8px 12px;background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+label{display:block;font-size:12.5px;color:var(--hint);margin-top:8px}
+input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.btn{width:100%;height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+.softbtn{border:0;border-radius:10px;padding:8px 12px;background:var(--soft);color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.ord{border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-top:8px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;cursor:pointer}
+.chk input{width:auto;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.show{opacity:1}
-/* Позиции внутри заказа */
-.poscard{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--soft) 45%,transparent)}
-.poshead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.poshead b{font-size:15px}
-.posacts{display:flex;align-items:center;gap:6px}
-.qty{display:flex;align-items:center;gap:4px}
-.qty button,.xbtn{width:30px;height:30px;border:0;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-size:17px;cursor:pointer}
-.xbtn{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);font-size:14px}
-.qty b{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
-.fitbox{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
-.fitrow{display:flex;align-items:center;gap:10px;padding:6px 0}
-.fitrow+.fitrow{border-top:1px solid var(--line)}
-.fitrow .th{flex:none;width:40px;height:40px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--hint);font-size:11px}
-.fitrow .th img{width:100%;height:100%;object-fit:cover}
-.fitrow .tx{flex:1;min-width:0;line-height:1.3}
-.fitrow .tx b{font-weight:600;display:block;font-size:14px}
-.drw{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff;cursor:zoom-in;margin-top:8px}
-.drw svg{display:block;width:100%;height:auto}
-.prow2{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}
-.warn{color:#c47a12;font-size:13.5px;margin-top:6px}
-.zoomd{position:fixed;inset:0;z-index:40;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
-.zoomd svg{display:block;width:1200px;max-width:none;height:auto}
-.zoomd button{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:40px;height:40px;border-radius:20px;border:0;background:#1d232b;color:#fff;font-size:18px}
-.photos{display:flex;gap:8px;overflow-x:auto}
-.photos img{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in;background:var(--soft)}
-.paybox{margin-top:10px;font-size:14.5px;font-variant-numeric:tabular-nums}
-/* Итоги */
-.mnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
-.mnav b{font-size:18px;font-weight:650}
-.mnav button{width:40px;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--accent);font-size:20px;cursor:pointer}
-.mnav button:disabled{opacity:.35;cursor:default}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.tile{background:var(--card);border-radius:14px;padding:12px 14px}
-.tile span{display:block;font-size:13px;color:var(--hint)}
-.tile b{display:block;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
-.tile small{font-size:12.5px}
-.up{color:#2f9e55}.down{color:var(--danger)}
-.chart{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:170px;padding-top:6px}
-.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;padding:0}
-.bar i{display:block;width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:color-mix(in srgb,var(--accent) 30%,transparent);min-height:3px}
-.bar[aria-pressed="true"] i{background:var(--accent)}
-.bar em{font-style:normal;font-size:11.5px;color:var(--hint);margin-bottom:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar span{font-size:12.5px;color:var(--hint);margin-top:6px}
-.bar[aria-pressed="true"] span{color:var(--text);font-weight:600}
-/* Каталог */
-.sub{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-.sub button{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px;font:inherit;font-size:14px;cursor:pointer}
-.sub button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
-.item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--card);color:var(--text);font:inherit;text-align:left;
-  border-radius:14px;padding:8px 12px 8px 8px;margin-bottom:6px;cursor:pointer}
-.item .th{flex:none;width:56px;height:56px;border-radius:10px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--hint);font-size:12px}
-.item .th img{width:100%;height:100%;object-fit:cover}
-.item .tx{flex:1;min-width:0}
-.item .tx b{font-weight:600;display:block}
-.item.off{opacity:.55}
-.gh{font-size:13.5px;color:var(--hint);font-weight:600;margin:14px 4px 6px}
-.photo{aspect-ratio:4/3;border-radius:12px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--hint);font-size:14px}
-.photo img{width:100%;height:100%;object-fit:cover}
-.cabchips{display:flex;flex-wrap:wrap;gap:6px}
-.cabchips button{border:1.5px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
-.cabchips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.logo{height:84px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.logo img{max-height:72px;max-width:80%}
-.visits .vrow{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:7px 0;cursor:pointer}
-.visits .vrow+.vrow{border-top:1px solid var(--line)}
-.visits .when{flex:none;width:86px;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
-.visits .when small{display:block;font-weight:400;color:var(--hint);font-size:12.5px}
-.vtag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;margin-right:4px}
-.link:disabled{opacity:.4;cursor:default}
-.sw2{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
-.sw2 small{display:block;color:var(--hint);font-size:13px;margin-top:2px;line-height:1.4}
-.sw2 input{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}
-.sw2 input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
-.sw2 input:checked{background:var(--accent)}
-.sw2 input:checked::after{left:21px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
-  <div class="top" id="top">
-    <div class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-tab="orders" aria-selected="true">Заказы</button>
-      <button role="tab" data-tab="clients" aria-selected="false">Клиенты</button>
-      <button role="tab" data-tab="stats" aria-selected="false">Итоги</button>
-      <button role="tab" data-tab="catalog" aria-selected="false">Каталог</button>
-      <button role="tab" data-tab="prices" aria-selected="false">Цены</button>
+  <div class="card">
+    <div class="r1">
+      <div>
+        <h1>Панель управления</h1>
+        <div class="meta" id="roleInfo">Подключение…</div>
+      </div>
+      <button class="softbtn" type="button" id="refreshBtn">↻ Обновить</button>
     </div>
-    <div class="demo" id="roleHint" hidden></div>
-    <div class="demo" id="demo" hidden>Демо-режим вне Telegram: данные ненастоящие</div>
-    <div class="demo" id="sync" hidden>Обновляю данные…</div>
   </div>
 
-  <section id="vOrders">
-    <div class="searchrow">
-      <input class="search" id="q" type="search" placeholder="Номер, имя, телефон, адрес">
-      <button class="iconbtn" id="reload" aria-label="Обновить">↻</button>
-      <button class="addbtn" id="newOrderBtn" type="button">+ Заказ</button>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="newOrder" aria-selected="true">➕ Новый заказ</button>
+    <button class="tab" role="tab" data-tab="orders" aria-selected="false">📦 Заказы</button>
+    <button class="tab" role="tab" data-tab="clients" aria-selected="false">👥 Клиенты</button>
+  </div>
+
+  <section id="panel-newOrder" class="card">
+    <h2>Новый заказ</h2>
+    <label>Выбор из справочника клиентов</label>
+    <select id="clientSelect"><option value="">— Новый клиент или выберите из списка —</option></select>
+
+    <div class="grid2">
+      <div>
+        <label>Имя и фамилия</label>
+        <input id="fName" placeholder="Иван Иванов">
+      </div>
+      <div>
+        <label>Телефон</label>
+        <input id="fPhone" placeholder="+998 90 123 45 67">
+      </div>
     </div>
-    <div class="chips" id="chips"></div>
-    <div id="list" style="margin-top:8px"></div>
+
+    <div class="grid2">
+      <div>
+        <label>Адрес объекта (необязательно)</label>
+        <input id="fAddress" placeholder="Чиланзар, 9-й квартал, дом 12">
+      </div>
+      <div>
+        <label>Chat ID (Telegram ID)</label>
+        <input id="fChat" placeholder="Автоматически из клиента">
+      </div>
+    </div>
+
+    <label>Комментарий к заказу</label>
+    <textarea id="fComment" rows="2" placeholder="Пожелания по заказу"></textarea>
+
+    <div class="grid2">
+      <div>
+        <label>Модель кабины</label>
+        <select id="fType"></select>
+      </div>
+      <div>
+        <label>Стекло</label>
+        <select id="fGlass"></select>
+      </div>
+      <div>
+        <label>Толщина</label>
+        <select id="fThick"></select>
+      </div>
+      <div>
+        <label>Кол-во</label>
+        <input id="fQty" type="number" min="1" value="1">
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>Ширина, мм</label>
+        <input id="fWidth" type="number" value="900">
+      </div>
+      <div>
+        <label>Глубина, мм</label>
+        <input id="fDepth" type="number" value="900">
+      </div>
+      <div>
+        <label>Высота, мм</label>
+        <input id="fHeight" type="number" value="1950">
+      </div>
+      <div>
+        <label>Цена, сум</label>
+        <input id="fPrice" type="number" placeholder="Рассчитается автоматически или введите вручную">
+      </div>
+    </div>
+
+    <label class="chk">
+      <input type="checkbox" id="fNotify" checked>
+      <span>Оповестить клиента в Telegram при создании заказа</span>
+    </label>
+
+    <button class="btn" type="button" id="createOrderBtn">Создать заказ</button>
   </section>
 
-  <section id="vClients" hidden>
-    <div class="searchrow">
-      <input class="search" id="cq" type="search" placeholder="ID, Telegram ID, фамилия, имя, телефон">
-      <button class="addbtn" id="newClientBtn" type="button">+ Клиент</button>
-    </div>
-    <div id="clientList" style="margin-top:8px"></div>
+  <section id="panel-orders" class="card" hidden>
+    <h2>Список заказов</h2>
+    <div id="ordersList"><div class="meta">Загрузка…</div></div>
   </section>
 
-  <section id="vClientEdit" hidden></section>
-  <section id="vEdit" hidden></section>
-  <section id="vStats" hidden style="margin-top:2px"></section>
-  <section id="vCatalog" hidden></section>
-  <section id="vItem" hidden></section>
-  <section id="vPick" hidden></section>
-  <section id="vPrices" hidden style="margin-top:2px"></section>
+  <section id="panel-clients" class="card" hidden>
+    <h2>Клиенты</h2>
+    <div id="clientsList"><div class="meta">Загрузка…</div></div>
+  </section>
 </main>
-<input type="file" id="file" accept="image/*" hidden>
-<input type="file" id="logoFile" accept="image/*" hidden>
-<div class="zoomd" id="zoomd" hidden><button type="button" aria-label="Закрыть" id="zoomClose">✕</button><div id="zoomBody"></div></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
 <script>
 const WEBAPP_URL = String((window.APP_CONFIG && window.APP_CONFIG.WEBAPP_URL) || '').trim();
-
 const tg = window.Telegram && window.Telegram.WebApp;
-const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
-const DEMO = !inTg;
-
-const STATUS_COLORS = { 'Новый': '#2a8bd8', 'Замер': '#8a63d2', 'В работе': '#d98a1c', 'Готов': '#159a86',
-  'Установлен': '#3a9a3a', 'Отменён': '#8a9099' };
-const SHAPES = ['Угловая', 'Прямая', 'Пятиугольная'];
-const DOORS = ['Распашные', 'Раздвижные'];
-const GROUPS = [['markup', 'Наценка, % ко всей цене заказа'], ['thick', 'Толщина стекла, множитель'],
-  ['tray', 'Поддон, сум'], ['install', 'Установка, сум'], ['cost', 'Себестоимость поддона и установки, сум']];
-const TABLE_NAMES = { cabins: 'Кабины', glass: 'Стекло', fittings: 'Фурнитура', works: 'Работы' };
-
-const S = {
-  view: 'orders', orders: [], clients: [], statuses: [], thick: ['6 мм', '8 мм', '10 мм'],
-  cat: { cabins: [], glass: [], fittings: [], works: [] }, settings: null, hasCompany: false,
-  filter: 'Все', q: '', cq: '', edit: null, isNewOrder: false, pickItemIdx: 0, clientEdit: null,
-  notify: true, prices: [], draft: {}, busy: false, month: '', loading: true, error: '',
-  measure: false, leadDays: 7, skipSunday: true, sheetW: 2500, sheetH: 3200,
-  allStatuses: [], role: '', ctab: 'cabins', item: null, itemTable: ''
-};
-const isOwner = () => S.role === 'admin';
-
+const S = { role: '', orders: [], clients: [], catalog: { cabins: [], glass: [] }, thick: ['6 мм', '8 мм', '10 мм'], statuses: [] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const clone = o => JSON.parse(JSON.stringify(o));
-const haptic = t => { try { inTg && tg.HapticFeedback && (t ? tg.HapticFeedback.notificationOccurred(t) : tg.HapticFeedback.selectionChanged()); } catch (e) {} };
-const cabByName = n => S.cat.cabins.find(c => c.name === n);
-const straight = o => { const c = cabByName(o.type); return c ? c.shape === 'Прямая' : !o.depth; };
-const size = o => o.width + (straight(o) || !o.depth ? '' : '×' + o.depth) + '×' + o.height;
-const fitsFor = c => S.cat.fittings.filter(f => !f.cabins || !f.cabins.length || f.cabins.indexOf('все') >= 0 || f.cabins.indexOf(String(c.id).toLowerCase()) >= 0);
-const uniq = a => a.filter((x, i) => a.indexOf(x) === i);
 
-const parseFit = s => {
-  const out = [];
-  String(s || '').split(';').map(x => x.trim()).filter(String).forEach(x => {
-    const i = x.indexOf(':');
-    let cat = i < 0 ? '' : x.slice(0, i).trim(), name = (i < 0 ? x : x.slice(i + 1)).trim(), qty = 1;
-    const m = /\s*×\s*(\d+)$/.exec(name);
-    if (m) { qty = Number(m[1]); name = name.slice(0, m.index).trim(); }
-    const ex = out.find(f => f.cat === cat && f.name === name);
-    if (ex) ex.qty += qty; else out.push({ cat: cat, name: name, qty: qty });
-  });
-  return out;
-};
-const fitText = list => list.map(f => f.cat + ': ' + f.name + (f.qty > 1 ? ' ×' + f.qty : '')).join('; ');
-const fitItem = f => S.cat.fittings.find(x => x.cat === f.cat && x.name === f.name);
-
-let toastTimer;
+let tTimer;
 function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
-function confirmBox(text) {
-  return new Promise(res => { if (inTg && tg.showConfirm) tg.showConfirm(text, ok => res(!!ok)); else res(window.confirm(text)); });
-}
-
-/* ---------- Связь с Apps Script ---------- */
 
 async function api(action, payload) {
-  if (DEMO) return demoApi(action, payload || {});
-  if (!WEBAPP_URL) throw new Error(window.APP_CONFIG ? 'Впишите адрес /exec в файл config.js' : 'Не найден файл config.js');
+  const body = Object.assign({ action: action, initData: (tg && tg.initData) || '' }, payload || {});
   const r = await fetch(WEBAPP_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ action: action, initData: tg.initData }, payload || {}))
+    body: JSON.stringify(body)
   });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Ошибка сервера');
   return j;
 }
 
-function stateHtml() {
-  if (S.loading) return '<div class="empty">Загрузка…</div>';
-  if (S.error) return `<div class="empty"><b style="color:var(--danger)">Не удалось загрузить данные</b><br>${esc(S.error)}<br><br>
-    <button class="link" type="button" onclick="load()">Повторить</button></div>`;
-  return '';
-}
+function fillSelects() {
+  const cs = $('clientSelect');
+  cs.innerHTML = '<option value="">— Новый клиент или выберите из списка —</option>' + S.clients.map(c => {
+    const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || 'Клиент';
+    return `<option value="${esc(c.id)}">ID #${esc(c.id)} · ${esc(fio)} (${esc(c.phone || 'без тел.')})</option>`;
+  }).join('');
 
-/* ---------- Заводской расчёт площади листа (2500×3200 мм) и цены позиции ---------- */
+  $('fType').innerHTML = (S.catalog.cabins || []).map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  $('fGlass').innerHTML = (S.catalog.glass || []).map(g => `<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('');
+  $('fThick').innerHTML = (S.thick || ['6 мм', '8 мм', '10 мм']).map(th => `<option value="${esc(th)}">${esc(th)}</option>`).join('');
 
-function priceMap() { const p = {}; S.prices.forEach(r => { p[r.key + '|' + r.option] = Number(r.value); }); return p; }
-
-function itemPanelsList(it) {
-  const pp = panelPlan(it), v = pp.val, H = Number(it.height) || 0;
-  const list = [];
-  if (pp.pent) {
-    list.push({ w: v['Переднее'], h: H }, { w: v['Боковое'], h: H }, { w: v['Дверь'], h: H });
-  } else if (pp.hinged) {
-    list.push({ w: v['Дверь'], h: H });
-    if (v['Переднее']) list.push({ w: v['Переднее'], h: H });
-    if (v['Боковое']) list.push({ w: v['Боковое'], h: H });
-  } else {
-    list.push({ w: v['Полотно'], h: H }, { w: v['Полотно'], h: H });
-    if (v['Боковое']) list.push({ w: v['Боковое'], h: H });
+  const q = new URLSearchParams(location.search);
+  const preId = q.get('newOrderClient') || q.get('client');
+  if (preId) {
+    cs.value = preId;
+    applyClientSelection();
   }
-  return list;
 }
 
-function factoryPanelAreaMm2(w, h, sw, sh) {
-  const fitOrient = (a, b, W, H) => {
-    if (a <= W && b <= H) {
-      const ew = a > W / 2 ? W : a;
-      const eh = b > H / 2 ? H : b;
-      return ew * eh;
-    }
-    return Math.ceil(a / W) * W * Math.ceil(b / H) * H;
-  };
-  return Math.min(fitOrient(w, h, sw, sh), fitOrient(h, w, sw, sh));
+function applyClientSelection() {
+  const id = Number($('clientSelect').value) || 0;
+  const c = S.clients.find(x => Number(x.id) === id);
+  if (!c) return;
+  $('fName').value = [c.lastName, c.firstName].filter(Boolean).join(' ');
+  $('fPhone').value = c.phone || '';
+  $('fChat').value = c.tgId || '';
+  if (c.address) $('fAddress').value = c.address;
 }
 
-function calcItemAreas(it) {
-  const sw = S.sheetW || 2500, sh = S.sheetH || 3200;
-  const panels = itemPanelsList(it);
-  let raw = 0, billed = 0;
-  panels.forEach(p => {
-    raw += p.w * p.h;
-    billed += factoryPanelAreaMm2(p.w, p.h, sw, sh);
+function renderOrders() {
+  if (!S.orders.length) {
+    $('ordersList').innerHTML = '<div class="meta">Заказов пока нет</div>';
+    return;
+  }
+  $('ordersList').innerHTML = S.orders.map(o => `
+    <div class="ord">
+      <div class="r1">
+        <b>№${esc(o.num)} · ${esc(o.name || 'Без имени')}</b>
+        <span>${esc(o.status)}</span>
+      </div>
+      <div class="meta">${esc(o.type || '')} · ${esc(o.phone || '')}${o.address ? ' · ' + esc(o.address) : ''}</div>
+      <div style="margin-top:6px;font-weight:700">${fmt(o.price)} сум</div>
+      <div class="r1" style="margin-top:8px">
+        <select data-st-num="${esc(o.num)}" style="width:auto;min-width:150px;margin:0">
+          ${(S.statuses || ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён']).map(st =>
+            `<option value="${esc(st)}"${o.status === st ? ' selected' : ''}>${esc(st)}</option>`
+          ).join('')}
+        </select>
+        <button class="softbtn" type="button" data-save-order="${esc(o.num)}">Сохранить и уведомить</button>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-save-order]').forEach(btn => {
+    btn.onclick = async () => {
+      const num = Number(btn.dataset.saveOrder);
+      const sel = document.querySelector(`[data-st-num="${num}"]`);
+      try {
+        await api('updateOrder', { num: num, fields: { status: sel.value }, notify: true });
+        toast(`Заказ №${num} обновлён, клиент уведомлён`);
+        await loadInit();
+      } catch (e) {
+        toast(e.message);
+      }
+    };
   });
-  return { rawArea: raw / 1e6, billedArea: billed / 1e6 };
 }
-
-function calcUnit(it, prices, kind) {
-  kind = kind || 'price';
-  const p = prices || priceMap(), g = (k, d) => (p[k] !== undefined ? p[k] : d);
-  const c = cabByName(it.type), gl = S.cat.glass.find(x => x.name === it.glass);
-  if (!c || !gl) return null;
-  const areas = calcItemAreas(it);
-  const fit = parseFit(it.fittings).reduce((s, f) => {
-    const x = fitItem(f); return s + (x ? (Number(x[kind]) || 0) * f.qty : 0);
-  }, 0);
-  const glass = areas.billedArea * (Number(gl[kind]) || 0) * g('thick|' + it.thick, 1) * (Number(c.coef) || 1);
-  if (kind === 'cost') {
-    return Math.round((glass + fit + (it.tray === 'Да' ? g('cost|Поддон', 0) : 0) + (it.install === 'Да' ? g('cost|Установка', 0) : 0)) / 1000) * 1000;
-  }
-  const t = glass + fit + g('tray|' + it.tray, 0) + g('install|' + it.install, 0);
-  return Math.round(t * (1 + g('markup|Наценка', 0) / 100) / 1000) * 1000;
-}
-
-function calcOrderTotal(o, prices, kind) {
-  const items = o.items || [];
-  let total = 0;
-  for (const it of items) {
-    const u = calcUnit(it, prices, kind);
-    if (u === null) return null;
-    total += u * (Number(it.qty) || 1);
-  }
-  return Math.round(total);
-}
-
-/* ======================= Заказы ======================= */
-
-function renderChips() {
-  const counts = {};
-  S.orders.forEach(o => { counts[o.status] = (counts[o.status] || 0) + 1; });
-  const present = uniq(S.statuses.concat(S.orders.map(o => o.status).filter(Boolean)));
-  $('chips').innerHTML = S.loading || S.error ? '' : ['Все'].concat(present).map(s =>
-    `<button class="chip" data-filter="${esc(s)}" aria-pressed="${S.filter === s}">${esc(s)}<small>${s === 'Все' ? S.orders.length : (counts[s] || 0)}</small></button>`
-  ).join('');
-}
-
-function dueHtml(o) {
-  if (['Новый', 'Замер', 'В работе'].indexOf(o.status) < 0 || !ruDate(o.dueAt)) return '';
-  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-  const late = dKey(ruDate(o.dueAt)) < dKey(t0);
-  return `<div class="meta">Готовность: <b style="color:${late ? 'var(--danger)' : 'var(--text)'};font-weight:600">${esc(String(o.dueAt).slice(0, 10))}${late ? ' — просрочено' : ''}</b></div>`;
-}
-
-function itemsSummaryHtml(o) {
-  const items = o.items || [];
-  if (!items.length) return `<div class="meta">${esc(o.type)} ${esc(size(o))}</div>`;
-  return items.map(it => `<div class="meta">• ${esc(it.type)} <b>×${it.qty || 1}</b> (${esc(size(it))}, ${esc(String(it.glass).toLowerCase())} ${esc(it.thick)})</div>`).join('');
-}
-
-function cardHtml(o) {
-  const c = STATUS_COLORS[o.status] || '#8a9099';
-  return `<button class="card order" data-num="${esc(o.num)}">
-    <div class="r1"><span><span class="num">№${esc(o.num)}</span> <span class="meta">${esc(o.date)}</span></span>
-      <span class="badge" style="color:${c};background:${c}22">${esc(o.status)}</span></div>
-    <div><b>${esc(o.name)}</b>, ${esc(o.phone)}${o.clientId ? ` <span class="meta">(ID #${esc(o.clientId)})</span>` : ''}</div>
-    ${itemsSummaryHtml(o)}
-    ${dueHtml(o)}
-    ${o.installAt ? `<div class="meta">Установка: <b style="color:var(--text);font-weight:600">${esc(o.installAt)}</b></div>` : ''}
-    <div class="sum">${fmt(o.price)} сум${paidOf(o) ? (leftOf(o) ? ` <span class="meta">· остаток ${fmt(leftOf(o))}</span>` : ' <span class="meta up">· оплачен</span>') : ''}</div>
-  </button>`;
-}
-
-function renderList() {
-  const st = stateHtml();
-  if (st) { $('list').innerHTML = st; return; }
-  const q = S.q.trim().toLowerCase();
-  const list = S.orders.filter(o => (S.filter === 'Все' || o.status === S.filter)
-    && (!q || [o.num, o.name, o.phone, o.address, o.tg, o.comment, o.type].join(' ').toLowerCase().indexOf(q) >= 0));
-  $('list').innerHTML = (S.filter === 'Все' && !q ? visitsHtml() : '') + (list.length ? list.map(cardHtml).join('')
-    : `<div class="empty">${S.orders.length ? 'Ничего не найдено' : 'Заказов пока нет'}</div>`);
-}
-
-function visitsHtml() {
-  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
-  const until = new Date(day0.getTime() + 8 * 864e5), ev = [];
-  S.orders.forEach(o => {
-    if (o.status === 'Отменён' || o.status === 'Установлен') return;
-    (S.measure ? [['measureAt', 'Замер', '#8a63d2']] : []).concat([['installAt', 'Установка', '#159a86']]).forEach(([k, what, col]) => {
-      const d = ruDate(o[k]);
-      if (d && d >= day0 && d < until) ev.push({ o: o, what: what, col: col, d: d });
-    });
-  });
-  if (!ev.length) return '';
-  ev.sort((a, b) => a.d - b.d);
-  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-  const dayLabel = d => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - day0) / 864e5); return n === 0 ? 'сегодня' : n === 1 ? 'завтра' : WD[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
-  return `<div class="card visits"><h2>Ближайшие выезды</h2>${ev.slice(0, 8).map(x => `<button class="vrow" data-num="${esc(x.o.num)}">
-    <span class="when">${String(x.d.getHours()).padStart(2, '0')}:${String(x.d.getMinutes()).padStart(2, '0')}<small>${dayLabel(x.d)}</small></span>
-    <span><span class="vtag" style="color:${x.col};background:${x.col}22">${x.what}</span>№${esc(x.o.num)}, ${esc(x.o.name)}<br><span class="meta">${esc(x.o.address)}</span></span></button>`).join('')}</div>`;
-}
-
-/* ======================= Справочник клиентов ======================= */
 
 function renderClients() {
-  const st = stateHtml();
-  if (st) { $('clientList').innerHTML = st; return; }
-  const q = S.cq.trim().toLowerCase();
-  const list = S.clients.filter(c => !q || [c.id, c.tgId, c.lastName, c.firstName, c.phone, c.tg, c.comment].join(' ').toLowerCase().indexOf(q) >= 0);
-  if (!list.length) {
-    $('clientList').innerHTML = `<div class="empty">${S.clients.length ? 'Клиенты не найдены' : 'Справочник клиентов пока пуст'}</div>`;
+  if (!S.clients.length) {
+    $('clientsList').innerHTML = '<div class="meta">Клиентов пока нет</div>';
     return;
   }
-  $('clientList').innerHTML = list.map(c => {
-    const ordCount = S.orders.filter(o => String(o.clientId) === String(c.id) || (c.tgId && String(o.chat) === String(c.tgId))).length;
-    const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || 'Без имени';
-    return `<button class="card order" data-cid="${esc(c.id)}">
-      <div class="r1">
-        <span><span class="num">ID #${esc(c.id)}</span> · <b>${esc(fio)}</b></span>
-        <span class="meta">Заказов: ${ordCount}</span>
-      </div>
-      <div>${esc(c.phone)}${c.tg ? ` <span class="meta">(${esc(c.tg)})</span>` : ''}</div>
-      <div class="meta">Telegram ID: ${esc(c.tgId || '—')}${c.createdAt ? ' · рег. ' + esc(String(c.createdAt).slice(0, 10)) : ''}</div>
-      ${c.comment ? `<div class="meta" style="color:var(--text);margin-top:4px">💬 ${esc(c.comment)}</div>` : ''}
-    </button>`;
-  }).join('');
-}
-
-function openClientEdit(id) {
-  const c = id ? S.clients.find(x => Number(x.id) === Number(id)) : null;
-  S.clientEdit = c ? clone(c) : { id: '', tgId: '', lastName: '', firstName: '', phone: '', comment: '' };
-  show('clientEdit');
-  window.scrollTo(0, 0);
-}
-
-function renderClientEdit() {
-  const c = S.clientEdit;
-  const isNew = !c.id;
-  const clientOrders = isNew ? [] : S.orders.filter(o => String(o.clientId) === String(c.id) || (c.tgId && String(o.chat) === String(c.tgId)));
-
-  $('vClientEdit').innerHTML = `
-  <div class="card" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">
-    <p class="big">${isNew ? 'Новый клиент в справочнике' : 'Клиент ID #' + esc(c.id)}</p>
-    ${!isNew ? `<div class="meta" style="margin-top:4px">Telegram ID: <b>${esc(c.tgId || 'не привязан')}</b> (не меняется при смене номера)</div>` : ''}
-  </div>
-  <div class="card">
-    <h2>Данные клиента</h2>
-    <div class="grid">
-      <div class="f"><label>Фамилия</label><input data-ck="lastName" value="${esc(c.lastName)}" placeholder="Каримов"></div>
-      <div class="f"><label>Имя</label><input data-ck="firstName" value="${esc(c.firstName)}" placeholder="Азиз"></div>
-      <div class="f full"><label>Телефон</label><input data-ck="phone" type="tel" value="${esc(c.phone)}" placeholder="+998 90 123 45 67"></div>
-      ${isNew ? `<div class="f full"><label>Telegram ID (если известен)</label><input data-ck="tgId" value="${esc(c.tgId)}" placeholder="Например, 123456789"></div>` : ''}
-      <div class="f full"><label>Комментарий</label><textarea data-ck="comment" rows="2">${esc(c.comment)}</textarea></div>
-    </div>
-    ${!isNew ? `<button class="btn ghost" type="button" id="orderForClient" style="border:1.5px solid var(--accent);margin-top:12px">+ Создать заказ для этого клиента</button>` : ''}
-  </div>
-  ${clientOrders.length ? `<div class="card"><h2>Заказы клиента (${clientOrders.length})</h2>${clientOrders.map(o =>
-    `<button class="vrow" data-num="${esc(o.num)}" style="width:100%;border:0;background:none;text-align:left;padding:8px 0;cursor:pointer;color:var(--text);font:inherit;border-top:1px solid var(--line)">
-      <b>№${esc(o.num)}</b> от ${esc(String(o.date).slice(0, 10))} — <span class="badge">${esc(o.status)}</span><br>
-      <span class="meta">${esc(o.type)} · ${fmt(o.price)} сум</span>
-    </button>`).join('')}</div>` : ''}
-  <button class="btn" id="saveClientBtn" type="button">Сохранить клиента</button>
-  <button class="btn ghost" data-back="clients" type="button">Назад к списку клиентов</button>`;
-}
-
-async function saveClient() {
-  if (S.busy) return;
-  const c = S.clientEdit;
-  if (!String(c.firstName || '').trim() && !String(c.lastName || '').trim()) {
-    haptic('error'); return toast('Введите имя или фамилию');
-  }
-  if (!String(c.phone || '').trim()) {
-    haptic('error'); return toast('Введите номер телефона');
-  }
-  setBusy(true);
-  try {
-    const r = await api('saveClient', { client: c });
-    const i = S.clients.findIndex(x => Number(x.id) === Number(r.client.id));
-    if (i >= 0) S.clients[i] = r.client; else S.clients.unshift(r.client);
-    haptic('success');
-    toast('Клиент сохранён');
-    show('clients');
-  } catch (e) {
-    haptic('error'); toast(e.message);
-  } finally { setBusy(false); }
-}
-
-/* ---------- Карточка создания / редактирования заказа ---------- */
-
-const toInput = s => { const m = /^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})/.exec(String(s || '')); return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}` : ''; };
-const fromInput = s => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(s || '')); return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}` : ''; };
-const ruDate = s => { const m = /^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})/.exec(String(s || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : null; };
-const paidOf = o => (Number(o.prepay) || 0) + (Number(o.extra) || 0);
-const leftOf = o => Math.max(0, (Number(o.price) || 0) - paidOf(o));
-const photosOf = o => String(o.photo || '').split(/\s+/).filter(x => /^(https?:|data:)/.test(x));
-const PANEL_ORDER = ['Переднее', 'Дверь', 'Полотно', 'Боковое'];
-const PANEL_LABEL = { 'Переднее': 'Неподвижное переднее', 'Дверь': 'Дверь', 'Полотно': 'Каждое раздвижное', 'Боковое': 'Боковое' };
-const parsePanels = s => {
-  const out = {};
-  String(s || '').split(';').forEach(x => { const m = /^\s*(\S+)\s+(\d+(?:[.,]\d+)?)\s*$/.exec(x); if (m) out[m[1]] = Number(m[2].replace(',', '.')); });
-  return out;
-};
-const panelsText = p => PANEL_ORDER.filter(k => p[k]).map(k => k + ' ' + p[k]).join('; ');
-
-function panelPlan(o) {
-  const c = cabByName(o.type) || { shape: o.depth ? 'Угловая' : 'Прямая', doors: o.doors || 'Распашные' };
-  const W = Number(o.width) || 0, D = c.shape === 'Прямая' ? 0 : Number(o.depth) || 0;
-  const hinged = c.doors !== 'Раздвижные', pent = c.shape === 'Пятиугольная', meas = parsePanels(o.panels);
-  const r50 = v => Math.round(v / 50) * 50, est = {};
-  if (pent) { est['Переднее'] = r50(W * 0.42); est['Боковое'] = r50(D * 0.42); est['Дверь'] = Math.round(Math.hypot(W - est['Переднее'], D - est['Боковое'])); }
-  else if (hinged) { const door = W <= 800 ? W : Math.min(700, r50(W * 0.65)); est['Дверь'] = door; if (door < W) est['Переднее'] = W - door; if (D) est['Боковое'] = D; }
-  else { est['Полотно'] = Math.round((W + 100) / 2); if (D) est['Боковое'] = D; }
-  const keys = PANEL_ORDER.filter(k => est[k] !== undefined), val = {};
-  keys.forEach(k => { val[k] = meas[k] || est[k]; });
-  return { c: c, hinged: hinged, pent: pent, keys: keys, est: est, meas: meas, val: val, measured: keys.some(k => meas[k]) };
-}
-
-function makeDefaultItem() {
-  const c = S.cat.cabins.find(x => x.active) || S.cat.cabins[0] || { name: 'Угловая распашная', shape: 'Угловая', doors: 'Распашные' };
-  const g = S.cat.glass.find(x => x.active) || S.cat.glass[0] || { name: 'Прозрачное' };
-  const ok = fitsFor(c).filter(f => f.active);
-  const fitList = uniq(ok.map(f => f.cat)).map(cat => {
-    const it = ok.find(f => f.cat === cat);
-    return { cat: cat, name: it.name, qty: 1 };
-  });
-  const item = {
-    type: c.name, qty: 1, width: 900, depth: c.shape === 'Прямая' ? '' : 900, height: 1950,
-    glass: g.name, thick: '8 мм', fittings: fitText(fitList), fitList: fitList,
-    tray: 'Да', install: 'Да', panels: '', pmeas: {}, unitPrice: 0, unitCost: 0
-  };
-  item.unitPrice = calcUnit(item, null, 'price') || 0;
-  item.unitCost = calcUnit(item, null, 'cost') || 0;
-  return item;
-}
-
-function hydrateItem(raw) {
-  const it = clone(raw);
-  it.qty = Math.max(1, Number(it.qty) || 1);
-  it.fitList = parseFit(it.fittings);
-  it.pmeas = parsePanels(it.panels);
-  if (it.unitPrice === undefined || it.unitPrice === '') it.unitPrice = calcUnit(it, null, 'price') || 0;
-  return it;
-}
-
-function openNewOrder(clientId) {
-  const client = clientId ? S.clients.find(c => Number(c.id) === Number(clientId)) : null;
-  const firstItem = makeDefaultItem();
-  S.isNewOrder = true;
-  S.notify = true;
-  S.edit = {
-    num: 'Новый',
-    date: '',
-    clientId: client ? client.id : '',
-    name: client ? [client.lastName, client.firstName].filter(Boolean).join(' ') : '',
-    phone: client ? client.phone : '',
-    tg: client ? client.tg : '',
-    chat: client ? client.tgId : '',
-    address: '',
-    comment: client && client.comment ? client.comment : '',
-    status: 'Новый',
-    measureAt: '',
-    installAt: '',
-    dueAt: '',
-    prepay: '',
-    extra: '',
-    items: [firstItem],
-    price: firstItem.unitPrice * firstItem.qty,
-    cost: firstItem.unitCost * firstItem.qty
-  };
-  show('edit');
-  window.scrollTo(0, 0);
-}
-
-function openOrder(num) {
-  const o = S.orders.find(x => String(x.num) === String(num));
-  if (!o) return;
-  S.isNewOrder = false;
-  S.edit = clone(o);
-  const rawItems = Array.isArray(o.items) && o.items.length ? o.items : [o];
-  S.edit.items = rawItems.map(hydrateItem);
-  S.notify = true;
-  show('edit');
-  window.scrollTo(0, 0);
-}
-
-function selHtmlIdx(idx, k, label, values, cur) {
-  const list = values.indexOf(cur) >= 0 || cur === '' ? values : [cur].concat(values);
-  return `<div class="f"><label>${label}</label><select data-idx="${idx}" data-ik="${k}">${list.map(v =>
-    `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}${values.indexOf(v) < 0 ? ' (нет в каталоге)' : ''}</option>`).join('')}</select></div>`;
-}
-
-function renderEdit() {
-  const o = S.edit;
-  const user = o.tg ? String(o.tg).replace(/^@/, '') : '';
-  const sc = STATUS_COLORS[o.status] || '#8a9099';
-  const money = (k, l) => `<div class="f"><label>${l}</label><input data-k="${k}" type="number" inputmode="numeric" min="0" step="1000" value="${esc(o[k])}" placeholder="0"></div>`;
-  const photos = photosOf(o);
-
-  const clientOptions = `<option value="">— Выбрать из справочника или ввести ниже —</option>`
-    + S.clients.map(c => {
-      const fio = [c.lastName, c.firstName].filter(Boolean).join(' ');
-      return `<option value="${esc(c.id)}"${String(o.clientId) === String(c.id) ? ' selected' : ''}>ID #${esc(c.id)} · ${esc(fio)} (${esc(c.phone)})</option>`;
-    }).join('');
-
-  const itemsHtml = o.items.map((it, idx) => {
-    const c = cabByName(it.type);
-    const isStr = straight(it);
-    const pp = panelPlan(it);
-    const areas = calcItemAreas(it);
-    const calcP = calcUnit(it, null, 'price');
-    const panelsHtml = pp.keys.map(k => `<div class="f"><label>${PANEL_LABEL[k]}, мм</label>
-      <input data-idx="${idx}" data-panel="${k}" type="number" inputmode="numeric" step="1" min="50" max="3000" placeholder="≈ ${pp.est[k]}" value="${esc(it.pmeas[k] || '')}"></div>`).join('');
-
-    const fitHtml = (it.fitList || []).map((f, fi) => {
-      const fitObj = fitItem(f);
-      const price = fitObj && isOwner() && fitObj.price ? ', ' + fmt(fitObj.price * f.qty) + ' сум' : '';
-      return `<div class="fitrow"><span class="th">${fitObj && fitObj.photo ? `<img src="${esc(fitObj.photo)}" alt="">` : 'нет'}</span>
-        <span class="tx"><b>${esc(f.name)}</b><span class="meta">${esc(f.cat)}${price}</span></span>
-        <span class="qty"><button type="button" data-idx="${idx}" data-fq="${fi}" data-d="-1">−</button><b>${f.qty}</b><button type="button" data-idx="${idx}" data-fq="${fi}" data-d="1">+</button></span>
-        <button type="button" class="xbtn" data-idx="${idx}" data-fdel="${fi}">✕</button></div>`;
-    }).join('');
-
-    const need = c ? uniq(fitsFor(c).filter(f => f.active).map(f => f.cat)).filter(k => !(it.fitList || []).some(f => f.cat === k)) : [];
-
-    return `<div class="poscard" data-pos="${idx}">
-      <div class="poshead">
-        <b>Позиция #${idx + 1}</b>
-        <div class="posacts">
-          <span class="meta">Кол-во:</span>
-          <span class="qty">
-            <button type="button" data-idx="${idx}" data-iqty="-1">−</button>
-            <b>${it.qty}</b>
-            <button type="button" data-idx="${idx}" data-iqty="1">+</button>
-          </span>
-          ${o.items.length > 1 ? `<button type="button" class="xbtn" data-idel="${idx}" title="Удалить позицию">✕</button>` : ''}
-        </div>
-      </div>
-      <div class="grid">
-        ${selHtmlIdx(idx, 'type', 'Вариант кабины', S.cat.cabins.map(x => x.name), it.type).replace('class="f"', 'class="f full"')}
-        <div class="f"><label>Ширина, мм</label><input data-idx="${idx}" data-ik="width" type="number" inputmode="numeric" min="300" max="3000" step="10" value="${esc(it.width)}"></div>
-        <div class="f"${isStr ? ' hidden' : ''}><label>Глубина, мм</label><input data-idx="${idx}" data-ik="depth" type="number" inputmode="numeric" min="300" max="3000" step="10" value="${esc(it.depth)}"></div>
-        <div class="f"><label>Высота, мм</label><input data-idx="${idx}" data-ik="height" type="number" inputmode="numeric" min="300" max="3000" step="10" value="${esc(it.height)}"></div>
-        ${selHtmlIdx(idx, 'glass', 'Стекло', S.cat.glass.map(x => x.name), it.glass)}
-        ${selHtmlIdx(idx, 'thick', 'Толщина', S.thick, it.thick)}
-        ${selHtmlIdx(idx, 'tray', 'Поддон', ['Да', 'Нет'], it.tray)}
-        ${selHtmlIdx(idx, 'install', 'Установка', ['Да', 'Нет'], it.install)}
-      </div>
-
-      <div class="fitbox">
-        <div class="r1" style="margin-bottom:4px">
-          <b style="font-size:14px">Фурнитура позиции</b>
-          <button class="link" type="button" data-addfit="${idx}">+ Добавить фурнитуру</button>
-        </div>
-        ${fitHtml || '<div class="meta">Фурнитура не выбрана</div>'}
-        ${need.length ? `<div class="warn">Обычно нужно: ${esc(need.join(', '))}</div>` : ''}
-      </div>
-
-      ${isOwner() ? `<div class="grid" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
-        <div class="f"><label>Цена за 1 шт., сум</label><input data-idx="${idx}" data-ik="unitPrice" type="number" inputmode="numeric" min="0" step="1000" value="${esc(it.unitPrice)}"></div>
-        <div class="f"><label>Сумма (×${it.qty} шт.)</label><input disabled value="${fmt((Number(it.unitPrice) || 0) * (Number(it.qty) || 1))} сум"></div>
-        ${calcP !== null ? `<div class="f full"><span class="meta">По прайсу за 1 шт.: ${fmt(calcP)} сум</span> <button type="button" class="link" data-useunit="${idx}">Подставить</button></div>` : ''}
-      </div>` : ''}
-
-      <div class="meta" style="margin-top:8px">
-        Площадь стекла: <b>${areas.rawArea.toFixed(2)} м²</b> · по листу завода (${S.sheetW}×${S.sheetH}): <b style="color:var(--text)">${areas.billedArea.toFixed(2)} м²</b>
-      </div>
-
-      <div style="margin-top:10px">
-        <div class="meta" style="margin-bottom:4px">Ширина полотен (для чертежа и раскроя):</div>
-        <div class="grid">${panelsHtml}</div>
-      </div>
-
-      <div class="drw" data-zoomdrw="${idx}" title="Открыть чертёж крупно">${drawingSvg(Object.assign({}, it, { num: o.num, date: o.date, address: o.address }), 'ru')}</div>
-      <div class="prow2">
-        <button class="link" type="button" data-senddrw="${idx}" data-to="me">Чертёж мне</button>
-        <button class="link" type="button" data-senddrw="${idx}" data-to="masters">Чертёж мастерам</button>
-      </div>
+  $('clientsList').innerHTML = S.clients.map(c => {
+    const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || 'Клиент';
+    return `<div class="ord">
+      <b>ID #${esc(c.id)} · ${esc(fio)}</b>
+      <div class="meta">Тел: ${esc(c.phone || '—')} · TG ID: ${esc(c.tgId || '—')}</div>
+      ${c.comment ? `<div class="meta" style="margin-top:4px">Комментарий: ${esc(c.comment)}</div>` : ''}
     </div>`;
   }).join('');
-
-  $('vEdit').innerHTML = `
-  <div class="card" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">
-    <div class="r1">
-      <p class="big">${S.isNewOrder ? 'Новый заказ' : 'Заказ №' + esc(o.num)}</p>
-      <span class="badge" style="color:${sc};background:${sc}22">${esc(o.status)}</span>
-    </div>
-    <div class="meta links">${o.date ? esc(o.date) : 'Будет присвоен номер при сохранении'}${user ? `, <a href="https://t.me/${encodeURIComponent(user)}" data-tglink="1">@${esc(user)}</a>` : ''}</div>
-  </div>
-
-  <div class="card">
-    <h2>Клиент</h2>
-    <div class="grid">
-      <div class="f full"><label>Выбор из справочника клиентов</label><select id="clientSelect">${clientOptions}</select></div>
-      <div class="f"><label>Имя и фамилия</label><input data-k="name" value="${esc(o.name)}" placeholder="Каримов Азиз"></div>
-      <div class="f"><label>Телефон</label><input data-k="phone" type="tel" value="${esc(o.phone)}" placeholder="+998 90 123 45 67"></div>
-      <div class="f full"><label>Адрес объекта</label><input data-k="address" value="${esc(o.address)}" placeholder="Чиланзар, 9-й квартал, дом 12"></div>
-      <div class="f full"><label>Комментарий к заказу</label><textarea data-k="comment" rows="2">${esc(o.comment)}</textarea></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Товары в заказе (${o.items.length})</h2>
-    ${itemsHtml}
-    <button class="btn ghost" type="button" id="addPosBtn" style="border:1.5px dashed var(--accent)">+ Добавить ещё товар в заказ</button>
-  </div>
-
-  <div class="card">
-    <h2>Статус и сроки</h2>
-    <div class="st">${uniq(S.statuses.concat(S.statuses.indexOf(o.status) < 0 ? [o.status] : [])).map(s => {
-      const on = o.status === s, c2 = STATUS_COLORS[s] || '#8a9099';
-      return `<button data-status="${esc(s)}" aria-pressed="${on}"${on ? ` style="color:${c2};border-color:${c2};background:${c2}1f"` : ''}>${esc(s)}</button>`;
-    }).join('')}</div>
-    <label class="check"><input type="checkbox" id="notify"${S.notify ? ' checked' : ''}> ${S.isNewOrder ? 'Отправить клиенту уведомление о новом заказе' : 'Сообщить клиенту о новом статусе'}</label>
-    <div class="grid" style="margin-top:10px">
-      ${S.measure ? `<div class="f full"><label>Замер</label><input data-date="measureAt" type="datetime-local" value="${toInput(o.measureAt)}"></div>` : ''}
-      <div class="f full"><label>Срок готовности</label><input data-dueday="1" type="date" value="${toInput(o.dueAt).slice(0, 10)}"></div>
-      <div class="f full"><label>Дата и время установки</label><input data-date="installAt" type="datetime-local" value="${toInput(o.installAt)}"></div>
-    </div>
-  </div>
-
-  ${photos.length ? `<div class="card"><h2>Фото от клиента</h2><div class="photos">${photos.map(u => `<img src="${esc(u)}" data-ph="${esc(u)}" alt="Фото">`).join('')}</div></div>` : ''}
-
-  <div class="card">
-    <h2>Итоговая цена и оплата, сум</h2>
-    ${isOwner() ? `<div class="f"><label>Итоговая цена заказа</label><input data-k="price" type="number" inputmode="numeric" min="0" step="1000" value="${esc(o.price)}"></div>
-    <div class="calc"><span id="calcLine"></span><button class="link" id="usePrice" type="button">Посчитать по позициям</button></div>`
-    : `<p class="big" style="font-variant-numeric:tabular-nums">${fmt(o.price)} сум</p><div class="meta">Цена рассчитается автоматически по прайсу при сохранении</div>`}
-    <div class="grid" style="margin-top:12px">${money('prepay', 'Предоплата')}${money('extra', 'Доплата')}</div>
-    <div class="paybox" id="payLine"></div>
-  </div>
-
-  ${!S.isNewOrder ? `<div class="card">
-    <h2>Коммерческое предложение</h2>
-    <div class="meta">PDF со всеми позициями заказа, чертежом и итоговой суммой.</div>
-    <div class="prow2"><button class="link" type="button" id="offerClient"${o.chat ? '' : ' disabled'}>Отправить клиенту</button><button class="link" type="button" id="offerMe">Прислать мне</button></div>
-  </div>` : ''}
-
-  <button class="btn" id="saveOrder" type="button">${S.isNewOrder ? 'Создать заказ' : 'Сохранить заказ'}</button>
-  <button class="btn ghost" data-back="orders" type="button">Назад к списку</button>`;
-
-  updateCalc();
 }
 
-function updateCalc() {
-  const o = S.edit;
-  let sumPositions = 0;
-  o.items.forEach(it => {
-    it.fittings = fitText(it.fitList || []);
-    const keys = panelPlan(Object.assign({}, it, { panels: '' })).keys, keep = {};
-    keys.forEach(k => { if (Number(it.pmeas[k]) > 0) keep[k] = Number(it.pmeas[k]); });
-    it.panels = panelsText(keep);
-    sumPositions += (Number(it.unitPrice) || 0) * (Number(it.qty) || 1);
-  });
-  if ($('calcLine')) {
-    $('calcLine').textContent = 'Сумма по позициям: ' + fmt(sumPositions) + ' сум';
-  }
-  const paid = paidOf(o), left = leftOf(o);
-  if ($('payLine')) {
-    $('payLine').innerHTML = !paid ? '<span class="meta">Оплат пока нет</span>'
-      : left ? `Оплачено <b>${fmt(paid)}</b>, остаток <b class="down">${fmt(left)} сум</b>` : `<b class="up">Оплачено полностью</b> — ${fmt(paid)} сум`;
+async function loadInit() {
+  try {
+    const r = await api('init');
+    S.role = r.role;
+    S.orders = r.orders || [];
+    S.clients = r.clients || [];
+    S.catalog = r.catalog || { cabins: [], glass: [] };
+    S.thick = r.thick || ['6 мм', '8 мм', '10 мм'];
+    S.statuses = r.statuses || ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'];
+    $('roleInfo').textContent = `Роль: ${r.role} · Заказов: ${S.orders.length} · Клиентов: ${S.clients.length}`;
+    fillSelects();
+    renderOrders();
+    renderClients();
+  } catch (e) {
+    $('roleInfo').textContent = e.message;
   }
 }
 
-async function saveOrder() {
-  const o = S.edit;
-  if (S.busy) return;
-  updateCalc();
-  if (!String(o.name).trim() || !String(o.phone).trim() || !String(o.address).trim()) {
-    haptic('error'); return toast('Заполните имя, телефон и адрес');
-  }
-  for (let i = 0; i < o.items.length; i++) {
-    const it = o.items[i];
-    for (const k of straight(it) ? ['width', 'height'] : ['width', 'depth', 'height']) {
-      if (!(Number(it[k]) >= 300 && Number(it[k]) <= 3000)) {
-        haptic('error'); return toast('Позиция #' + (i + 1) + ': размеры от 300 до 3000 мм');
-      }
-    }
-  }
+document.querySelectorAll('[role="tab"]').forEach(tab => {
+  tab.onclick = () => {
+    const name = tab.dataset.tab;
+    document.querySelectorAll('[role="tab"]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    ['newOrder', 'orders', 'clients'].forEach(p => {
+      $('panel-' + p).hidden = (p !== name);
+    });
+  };
+});
+
+$('clientSelect').onchange = applyClientSelection;
+$('refreshBtn').onclick = loadInit;
+
+$('createOrderBtn').onclick = async () => {
+  const name = $('fName').value.trim();
+  const phone = $('fPhone').value.trim();
+  if (!name || !phone) return toast('Заполните имя и телефон клиента');
+
+  const item = {
+    type: $('fType').value || 'Угловая распашная',
+    qty: Math.max(1, Number($('fQty').value) || 1),
+    width: Number($('fWidth').value) || 900,
+    depth: Number($('fDepth').value) || '',
+    height: Number($('fHeight').value) || 1950,
+    glass: $('fGlass').value || 'Прозрачное',
+    thick: $('fThick').value || '8 мм',
+    tray: 'Да',
+    install: 'Да'
+  };
+
   const fields = {
-    clientId: o.clientId,
-    name: o.name,
-    phone: o.phone,
-    tg: o.tg,
-    chat: o.chat,
-    address: o.address,
-    comment: o.comment,
-    status: o.status,
-    measureAt: toInput(o.measureAt),
-    installAt: toInput(o.installAt),
-    dueAt: toInput(o.dueAt),
-    prepay: o.prepay,
-    extra: o.extra,
-    price: o.price,
-    items: o.items.map(it => ({
-      type: it.type, qty: Number(it.qty) || 1, width: Number(it.width), depth: straight(it) ? '' : Number(it.depth),
-      height: Number(it.height), glass: it.glass, thick: it.thick, fittings: fitText(it.fitList || []),
-      tray: it.tray, install: it.install, panels: it.panels, unitPrice: Number(it.unitPrice) || 0
-    }))
+    clientId: $('clientSelect').value || '',
+    name: name,
+    phone: phone,
+    address: $('fAddress').value.trim(),
+    chat: $('fChat').value.trim(),
+    comment: $('fComment').value.trim(),
+    price: Number($('fPrice').value) || '',
+    status: 'Новый',
+    items: [item]
   };
 
-  setBusy(true);
   try {
-    if (S.isNewOrder) {
-      const r = await api('createOrder', { fields: fields, notify: S.notify });
-      S.orders.unshift(r.order);
-      if (r.clients) S.clients = r.clients;
-      haptic('success');
-      toast('Заказ №' + r.order.num + ' создан');
-      show('orders');
-    } else {
-      const r = await api('updateOrder', { num: o.num, fields: fields, notify: S.notify });
-      const i = S.orders.findIndex(x => String(x.num) === String(o.num));
-      if (i >= 0) S.orders[i] = Object.assign({}, S.orders[i], r.order);
-      haptic('success');
-      toast('Заказ №' + o.num + ' сохранён');
-      show('orders');
-    }
+    const r = await api('createOrder', { fields: fields, notify: $('fNotify').checked });
+    toast(`Создан заказ №${r.order.num}`);
+    $('fComment').value = '';
+    $('fPrice').value = '';
+    await loadInit();
   } catch (e) {
-    haptic('error'); toast(e.message);
-  } finally { setBusy(false); }
-}
-
-async function sendOffer(to) {
-  if (S.busy) return;
-  if (!S.hasCompany) { haptic('error'); return toast('Заполните данные компании во вкладке «Цены»'); }
-  if (to === 'client' && !(await confirmBox('Отправить коммерческое предложение клиенту в Telegram?'))) return;
-  setBusy(true);
-  try {
-    toast('Готовлю PDF…');
-    const first = S.edit.items[0];
-    const png = await drawingPng(Object.assign({}, first, { num: S.edit.num, date: S.edit.date, address: S.edit.address }), S.edit.lang === 'uz' ? 'uz' : 'ru', 1600);
-    await api('sendOffer', { num: S.edit.num, png: png, to: to });
-    haptic('success');
-    toast(to === 'client' ? 'КП отправлено клиенту' : 'КП отправлено вам в чат с ботом');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
-}
-
-/* ---------- Добавление фурнитуры в позицию ---------- */
-
-function pickRow(f) {
-  return `<button class="item" data-pick="${esc(f.id)}"><span class="th">${f.photo ? `<img src="${esc(f.photo)}" alt="" loading="lazy">` : 'нет фото'}</span>
-    <span class="tx"><b>${esc(f.name)}</b><span class="meta">${esc(f.cat)}${isOwner() ? ', ' + (f.price ? fmt(f.price) + ' сум' : 'входит в цену') : ''}</span></span></button>`;
-}
-
-function renderPick() {
-  const it = S.edit.items[S.pickItemIdx] || S.edit.items[0];
-  const c = cabByName(it.type);
-  const q = (S.pickQ || '').trim().toLowerCase();
-  const all = S.cat.fittings.filter(f => f.active && (!q || (f.cat + ' ' + f.name).toLowerCase().indexOf(q) >= 0));
-  const ok = c ? fitsFor(c) : [];
-  const mine = all.filter(f => ok.indexOf(f) >= 0), rest = all.filter(f => ok.indexOf(f) < 0);
-  const group = list => uniq(list.map(f => f.cat)).map(k => `<div class="gh">${esc(k)}</div>${list.filter(f => f.cat === k).map(pickRow).join('')}`).join('');
-  $('vPick').innerHTML = `
-  <div class="card" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">
-    <p class="big">Фурнитура — Позиция #${S.pickItemIdx + 1}</p>
-    <div class="meta">${esc(it.type)}. Нажмите на позицию, чтобы добавить.</div>
-    <input class="search" id="pickQ" type="search" placeholder="Поиск по названию" value="${esc(S.pickQ || '')}" style="width:100%;margin-top:10px;background:var(--bg)">
-  </div>
-  <div id="pickList">${mine.length ? `<div class="gh" style="color:var(--accent)">Подходит к этой кабине</div>${group(mine)}` : ''}
-  ${rest.length ? `<div class="gh" style="margin-top:22px">Остальная фурнитура</div>${group(rest)}` : ''}
-  ${!all.length ? '<div class="empty">Ничего не найдено</div>' : ''}</div>
-  <button class="btn ghost" data-back="edit" type="button">Назад к заказу</button>`;
-}
-
-function addFitting(id) {
-  const fObj = S.cat.fittings.find(f => f.id === id);
-  const it = S.edit.items[S.pickItemIdx];
-  if (!fObj || !it) return;
-  it.fitList = it.fitList || [];
-  const ex = it.fitList.find(f => f.cat === fObj.cat && f.name === fObj.name);
-  if (ex) ex.qty = Math.min(99, ex.qty + 1); else it.fitList.push({ cat: fObj.cat, name: fObj.name, qty: 1 });
-  it.fittings = fitText(it.fitList);
-  it.unitPrice = calcUnit(it, null, 'price') || it.unitPrice;
-  recalcOrderSum();
-  haptic('success');
-  toast('Добавлено: ' + fObj.name);
-  show('edit');
-}
-
-function recalcOrderSum() {
-  if (!S.edit) return;
-  S.edit.price = S.edit.items.reduce((s, it) => s + (Number(it.unitPrice) || 0) * (Number(it.qty) || 1), 0);
-}
-
-/* ---------- Чертёж по размерам ---------- */
-
-const DRW = {
-  ru: { order: 'Заказ №', note: 'Размеры в миллиметрах. Ширина полотен ориентировочная (≈).',
-    noteM: 'Размеры в миллиметрах. Ширина полотен — точная.', top: 'Вид сверху', front: 'Вид спереди', doorFront: 'Дверь, вид спереди',
-    fixed: 'Неподвижные полотна', params: 'Параметры', tray: 'поддон', niche: 'ниша', door: 'дверь', two: '2 полотна по {v}, нахлёст 100',
-    none: 'Нет — только дверные полотна', frontP: 'Переднее', side: 'Боковое', cabin: 'Кабина', doors: 'Двери', sizes: 'Размеры',
-    glass: 'Стекло', trayRow: 'Поддон', install: 'установка', fittings: 'Фурнитура', more: 'и ещё', address: 'Адрес', cm: 'мм',
-    yes: 'да', no: 'нет', 'Распашные': 'Распашные', 'Раздвижные': 'Раздвижные', mm: 'мм' },
-  uz: { order: 'Buyurtma №', note: 'Oʻlchamlar millimetrda. Panellar eni taxminiy (≈).',
-    noteM: 'Oʻlchamlar millimetrda. Panellar eni — aniq.', top: 'Yuqoridan koʻrinish', front: 'Old tomondan', doorFront: 'Eshik, old tomondan',
-    fixed: 'Qoʻzgʻalmas panellar', params: 'Parametrlar', tray: 'poddon', niche: 'tokcha', door: 'eshik', two: '2 ta panel, har biri {v}, ustma-ust 100',
-    none: 'Yoʻq — faqat eshik panellari', frontP: 'Old', side: 'Yon', cabin: 'Kabina', doors: 'Eshiklar', sizes: 'Oʻlchamlar',
-    glass: 'Oyna', trayRow: 'Poddon', install: 'oʻrnatish', fittings: 'Furnitura', more: 'yana', address: 'Manzil', cm: 'mm',
-    yes: 'ha', no: 'yoʻq', 'Распашные': 'Ochiladigan', 'Раздвижные': 'Surma', mm: 'mm' }
+    toast(e.message);
+  }
 };
 
-function namesIn(lang) {
-  const by = (list, ru) => { const x = list.find(i => i.name === ru); return lang === 'uz' && x && x.name_uz ? x.name_uz : ru; };
-  return {
-    cabin: ru => by(S.cat.cabins, ru), glass: ru => by(S.cat.glass, ru),
-    fit: f => { const x = fitItem(f); return (lang === 'uz' && x && x.cat_uz ? x.cat_uz : f.cat) + ': ' + (lang === 'uz' && x && x.name_uz ? x.name_uz : f.name) + (f.qty > 1 ? ' ×' + f.qty : ''); }
-  };
-}
-
-function drawingSvg(o, lang) {
-  const X = k => (DRW[lang] || DRW.ru)[k] || DRW.ru[k] || k, nm = namesIn(lang);
-  const pp = panelPlan(o), c = pp.c, hinged = pp.hinged, pent = pp.pent, str = c.shape === 'Прямая', v = pp.val;
-  const W = Number(o.width) || 0, D = str ? 0 : Number(o.depth) || 0, H = Number(o.height) || 0;
-  const lab = k => (pp.meas[k] ? '' : '≈ ') + v[k];
-  const ink = '#1d232b', mute = '#6b7480', gl = '#3d9bd1', glF = '#d7ecf8', wall = '#c3c9d0', metal = '#59616b';
-  const T = (x, y, t, z) => { z = z || {}; return `<text x="${x}" y="${y}" font-size="${z.s || 15}" fill="${z.c || ink}" text-anchor="${z.a || 'start'}"${z.w ? ` font-weight="${z.w}"` : ''}>${esc(t)}</text>`; };
-  const L = (x1, y1, x2, y2, col, w, dash) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col || mute}" stroke-width="${w || 1.2}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="round"/>`;
-  const hdim = (x1, x2, y, t) => L(x1, y, x2, y) + L(x1, y - 6, x1, y + 6) + L(x2, y - 6, x2, y + 6) + T((x1 + x2) / 2, y - 7, t, { a: 'middle' });
-  const vdim = (x, y1, y2, t, left) => L(x, y1, x, y2) + L(x - 6, y1, x + 6, y1) + L(x - 6, y2, x + 6, y2) + T(left ? x - 10 : x + 10, (y1 + y2) / 2 + 5, t, { a: left ? 'end' : 'start' });
-  const frame = (b, title) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10" fill="none" stroke="#dde2e7"/>` + T(b.x + 16, b.y + 26, title, { s: 16, w: 700, c: mute });
-  const cut = (t, n) => (String(t).length > n ? String(t).slice(0, n - 1) + '…' : String(t));
-
-  let front = [], a = 0, b = 0, doorLen = 0;
-  if (pent) { a = Math.min(v['Переднее'], W); b = Math.min(v['Боковое'], D); doorLen = v['Дверь']; }
-  else if (hinged) { if (v['Переднее']) front.push({ k: 'Переднее', len: v['Переднее'] }); front.push({ k: 'Дверь', len: v['Дверь'], door: true }); }
-  else front = [{ k: 'Полотно', len: v['Полотно'] }, { k: 'Полотно', len: v['Полотно'], door: true }];
-
-  const qtyTag = (Number(o.qty) || 1) > 1 ? ' (×' + o.qty + ' шт.)' : '';
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Arial, Helvetica, sans-serif">
-  <rect width="1200" height="860" fill="#fff"/>`
-    + T(40, 52, X('order') + o.num + ' — ' + cut(nm.cabin(o.type), 36) + qtyTag, { s: 28, w: 700 })
-    + T(40, 80, (o.date ? String(o.date).slice(0, 10) + '. ' : '') + (pp.measured ? X('noteM') : X('note')), { s: 15, c: mute });
-
-  const A = { x: 40, y: 100, w: 540, h: 370 };
-  svg += frame(A, X('top'));
-  const OPEN = 35 * Math.PI / 180, doorCm = pent ? doorLen : (front.find(f => f.door) || { len: 0 }).len;
-  const swingCm = hinged ? Math.sin(OPEN) * doorCm : 0, Dv = D || Math.min(W, 700);
-  const sc = Math.min((A.w - 170 - (pent ? swingCm * 0.6 : 0)) / W, (A.h - 140) / (Dv + swingCm * (pent ? 0.8 : 1)));
-  const pw = W * sc, pd = Dv * sc, px = A.x + 70, py = A.y + 60, sw = swingCm * sc * (pent ? 0.8 : 1);
-  svg += `<path d="${str ? `M${px - 8} ${py + pd + 8}V${py - 8}H${px + pw + 8}V${py + pd + 8}` : `M${px - 8} ${py - 8}H${px + pw + 8}M${px - 8} ${py - 8}V${py + pd + 8}`}" stroke="${wall}" stroke-width="14" fill="none" stroke-linecap="square"/>`;
-  if (o.tray === 'Да') svg += `<rect x="${px}" y="${py}" width="${pw}" height="${pd}" fill="#f3f6f9" stroke="#cfd6dd" stroke-dasharray="5 4"/>` + T(px + 12, py + 24, X('tray'), { s: 14, c: mute });
-  if (str) svg += T(px + pw / 2, py + pd / 2 + 5, X('niche'), { a: 'middle', c: mute });
-  const seg = (x1, y1, x2, y2) => L(x1, y1, x2, y2, gl, 6);
-  const swing = (hx, hy, ex, ey, cx, cy) => {
-    const ux = ex - hx, uy = ey - hy, len = Math.hypot(ux, uy), vx = ux / len, vy = uy / len;
-    let nx = -vy, ny = vx;
-    if ((cx - hx) * nx + (cy - hy) * ny > 0) { nx = -nx; ny = -ny; }
-    const ox = hx + len * (Math.cos(OPEN) * vx + Math.sin(OPEN) * nx), oy = hy + len * (Math.cos(OPEN) * vy + Math.sin(OPEN) * ny);
-    const sweep = vx * ny - vy * nx > 0 ? 1 : 0;
-    return L(hx, hy, ex, ey, gl, 3, '7 5') + L(hx, hy, ox, oy, gl, 5)
-      + `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}A${len.toFixed(1)} ${len.toFixed(1)} 0 0 ${sweep} ${ox.toFixed(1)} ${oy.toFixed(1)}" fill="none" stroke="${mute}" stroke-dasharray="4 5"/>`;
-  };
-  const cx = px + pw / 2, cy = py + pd / 2;
-  if (pent) {
-    const ax = px + a * sc, by = py + b * sc;
-    svg += seg(px, py + pd, ax, py + pd) + seg(px + pw, by, px + pw, py);
-    svg += hinged ? swing(ax, py + pd, px + pw, by, cx, cy) : seg(ax, py + pd, px + pw, by);
-    svg += hdim(px, ax, py + pd + 26, lab('Переднее')) + vdim(px + pw + 22, py, by, lab('Боковое'))
-      + T((ax + px + pw) / 2 - 18, (py + pd + by) / 2 - 6, X('door') + ' ' + lab('Дверь'), { s: 14, c: gl, a: 'end' });
-  } else {
-    if (!str) svg += seg(px + pw, py + pd, px + pw, py);
-    if (hinged) {
-      const sum = front.reduce((s, f) => s + f.len, 0) || 1;
-      let x = px;
-      front.forEach(f => {
-        const len = f.len / sum * pw, y = py + pd;
-        svg += f.door ? swing(x, y, x + len, y, cx, cy) : seg(x, y, x + len, y);
-        if (front.length > 1) svg += hdim(x, x + len, y + sw + 26, lab(f.k));
-        x += len;
-      });
-    } else {
-      front.forEach((f, i) => {
-        const len = Math.min(f.len, W) * sc, y = py + pd, x0 = i === 0 ? px : px + pw - len;
-        svg += L(x0, y + (i ? 4 : -4), x0 + len, y + (i ? 4 : -4), gl, 5);
-      });
-      svg += T(px + pw / 2, py + pd + 28, X('two').replace('{v}', lab('Полотно')), { a: 'middle', s: 14, c: mute });
-    }
-  }
-  svg += hdim(px, px + pw, py + pd + sw + 58, W);
-  if (!str) svg += vdim(px + pw + (pent ? 64 + sw * 0.6 : 34), py, py + pd, D);
-
-  const B = { x: 620, y: 100, w: 540, h: 370 };
-  svg += frame(B, pent ? X('doorFront') : X('front'));
-  const panels = pent ? [{ k: 'Дверь', len: doorLen, door: true }] : front;
-  const FW = pent ? doorLen : hinged ? panels.reduce((s, f) => s + f.len, 0) : W;
-  const trayH = o.tray === 'Да' ? 14 : 0;
-  const se = Math.min((B.w - 190) / FW, (B.h - 140 - trayH) / H), fh = H * se, fx = B.x + 110, fy = B.y + 78;
-  const door = (x, w) => {
-    let d = `<rect x="${x}" y="${fy}" width="${w}" height="${fh}" fill="${glF}" stroke="${gl}" stroke-width="2.5"/>` + T(x + w / 2, fy + fh * 0.25, X('door'), { a: 'middle', s: 14, c: gl });
-    if (hinged) {
-      [0.12, 0.88].forEach(k => { d += `<rect x="${x - 3}" y="${fy + fh * k - 9}" width="9" height="18" rx="2" fill="${metal}"/>`; });
-      d += `<rect x="${x + w - 16}" y="${fy + fh * 0.48}" width="6" height="34" rx="3" fill="${metal}"/>`;
-    } else d += `<rect x="${x + 7}" y="${fy + fh * 0.45}" width="6" height="40" rx="3" fill="${metal}"/>`;
-    return d;
-  };
-  if (hinged) {
-    let x = fx;
-    panels.forEach(p => {
-      const w = p.len * se;
-      svg += p.door ? door(x, w) : `<rect x="${x}" y="${fy}" width="${w}" height="${fh}" fill="#eef6fb" stroke="${gl}" stroke-width="2.5"/>`;
-      if (panels.length > 1) svg += hdim(x, x + w, fy - 16, lab(p.k));
-      x += w;
-    });
-  } else {
-    const w = Math.min(panels[0].len, W) * se;
-    svg += L(fx - 6, fy - 8, fx + FW * se + 6, fy - 8, metal, 5);
-    svg += `<rect x="${fx}" y="${fy}" width="${w}" height="${fh}" fill="#eef6fb" stroke="${gl}" stroke-width="2.5"/>` + door(fx + FW * se - w, w);
-    svg += hdim(fx, fx + w, fy - 22, lab('Полотно'));
-  }
-  if (trayH) svg += `<rect x="${fx}" y="${fy + fh}" width="${FW * se}" height="${trayH}" fill="#e6eaee" stroke="#b9c1c9"/>` + T(fx + FW * se + 10, fy + fh + 12, X('tray'), { s: 13, c: mute });
-  svg += hdim(fx, fx + FW * se, fy + fh + trayH + 36, pent ? lab('Дверь') : W) + vdim(fx - 36, fy, fy + fh, H, true);
-
-  const C = { x: 40, y: 490, w: 540, h: 330 };
-  svg += frame(C, X('fixed'));
-  const fixed = pent ? [{ n: X('frontP'), k: 'Переднее' }, { n: X('side'), k: 'Боковое' }]
-    : (str ? [] : [{ n: X('side'), k: 'Боковое' }]).concat(hinged && v['Переднее'] ? [{ n: X('frontP'), k: 'Переднее' }] : []);
-  if (!fixed.length) svg += T(C.x + C.w / 2, C.y + C.h / 2, X('none'), { a: 'middle', c: mute });
-  else {
-    const gap = 70, tot = fixed.reduce((s2, f) => s2 + v[f.k], 0);
-    const sf = Math.min((C.w - 120 - gap * (fixed.length - 1)) / tot, (C.h - 120) / H);
-    let x = C.x + 90;
-    fixed.forEach((f, i) => {
-      const w = v[f.k] * sf, h = H * sf, y = C.y + 62;
-      svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#eef6fb" stroke="${gl}" stroke-width="2.5"/>`
-        + T(x + w / 2, y - 10, f.n, { a: 'middle', s: 14, c: mute }) + hdim(x, x + w, y + h + 28, lab(f.k));
-      if (i === 0) svg += vdim(x - 30, y, y + h, H, true);
-      x += w + gap;
-    });
-  }
-
-  const I = { x: 620, y: 490, w: 540, h: 330 };
-  svg += frame(I, X('params'));
-  const fits = parseFit(o.fittings);
-  const rows = [[X('cabin'), nm.cabin(o.type)], [X('doors'), X(c.doors)], [X('sizes'), W + (D ? ' × ' + D : '') + ' × ' + H + ' ' + X('cm')],
-    [X('glass'), nm.glass(o.glass) + ', ' + String(o.thick).replace('мм', X('mm'))],
-    [X('trayRow'), (o.tray === 'Да' ? X('yes') : X('no')) + ', ' + X('install') + ': ' + (o.install === 'Да' ? X('yes') : X('no'))]];
-  let y = I.y + 58;
-  rows.forEach(([k, val]) => { svg += T(I.x + 16, y, k, { c: mute }) + T(I.x + 130, y, cut(val, 42)); y += 25; });
-  svg += T(I.x + 16, y, X('fittings'), { c: mute });
-  const shown = fits.slice(0, 6);
-  if (!fits.length) { svg += T(I.x + 130, y, '—'); y += 25; }
-  shown.forEach(f => { svg += T(I.x + 130, y, cut(nm.fit(f), 42)); y += 25; });
-  if (fits.length > shown.length) { svg += T(I.x + 130, y, X('more') + ' ' + (fits.length - shown.length), { c: mute }); y += 25; }
-  if (y < I.y + I.h - 20) svg += T(I.x + 16, y, X('address'), { c: mute }) + T(I.x + 130, y, cut(o.address || '—', 42));
-  return svg + '</svg>';
-}
-
-async function drawingPng(o, lang, width) {
-  const img = new Image();
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(drawingSvg(o, lang || 'ru'));
-  await img.decode();
-  const cv = document.createElement('canvas');
-  cv.width = width || 2400; cv.height = Math.round(cv.width * 860 / 1200);
-  const g = cv.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
-  g.drawImage(img, 0, 0, cv.width, cv.height);
-  return cv.toDataURL('image/png').split(',')[1];
-}
-
-async function sendDrawingItem(idx, to) {
-  if (S.busy) return;
-  const it = S.edit.items[idx];
-  if (!it) return;
-  setBusy(true);
-  try {
-    const png = await drawingPng(Object.assign({}, it, { num: S.edit.num, date: S.edit.date, address: S.edit.address }), 'ru');
-    toast('Отправляю чертёж…');
-    const r = await api('sendDrawing', { num: S.edit.num, itemIndex: idx + 1, itemTitle: it.type, png: png, to: to });
-    haptic('success');
-    toast(to === 'masters' ? 'Чертёж отправлен мастерам (' + (r.sent || 1) + ')' : 'Чертёж отправлен вам в чат');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
-}
-
-/* ======================= Итоги ======================= */
-
-const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-const monthKey = d => { const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(String(d || '')); return m ? m[3] + '-' + m[2] : ''; };
-const shiftMonth = (k, n) => { const [y, m] = k.split('-').map(Number); const d = new Date(y, m - 1 + n, 1);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
-const nowMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
-const short = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' млн'
-  : n >= 1e3 ? Math.round(n / 1e3) + ' тыс' : String(Math.round(n));
-const dKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-
-function monthStats(list) {
-  const active = list.filter(o => o.status !== 'Отменён');
-  const sum = active.reduce((a, o) => a + (Number(o.price) || 0), 0);
-  let costSum = 0, costPrice = 0;
-  active.forEach(o => {
-    const cst = o.cost !== '' && o.cost !== undefined && Number(o.cost) > 0 ? Number(o.cost) : calcOrderTotal(o, null, 'cost');
-    if (cst) { costSum += cst; costPrice += Number(o.price) || 0; }
-  });
-  return { count: list.length, active: active, sum: sum, avg: active.length ? sum / active.length : 0,
-    profit: costPrice - costSum, costPrice: costPrice, paid: active.reduce((a, o) => a + paidOf(o), 0) };
-}
-
-function delta(cur, prev) {
-  if (!prev) return '';
-  const p = Math.round((cur - prev) / prev * 100);
-  if (!p) return '<small>как в прошлом месяце</small>';
-  return `<small class="${p > 0 ? 'up' : 'down'}">${p > 0 ? '+' : ''}${p}% к прошлому</small>`;
-}
-
-function renderStats() {
-  const st = stateHtml();
-  if (st) { $('vStats').innerHTML = st; return; }
-  const by = {};
-  S.orders.forEach(o => { const k = monthKey(o.date); if (k) (by[k] = by[k] || []).push(o); });
-  const now = nowMonth();
-  if (!S.month) S.month = now;
-  const sel = S.month, [y, m] = sel.split('-').map(Number);
-  const cur = monthStats(by[sel] || []), prev = monthStats(by[shiftMonth(sel, -1)] || []);
-  const first = Object.keys(by).sort()[0] || now;
-  const months = [-5, -4, -3, -2, -1, 0].map(n => shiftMonth(sel, n));
-  const sums = months.map(k => monthStats(by[k] || []));
-  const max = Math.max(1, ...sums.map(x => x.sum));
-
-  $('vStats').innerHTML = `
-  <div class="mnav">
-    <button data-month="${shiftMonth(sel, -1)}" aria-label="Предыдущий месяц"${sel <= first ? ' disabled' : ''}>‹</button>
-    <b>${MONTHS[m - 1]} ${y}</b>
-    <button data-month="${shiftMonth(sel, 1)}" aria-label="Следующий месяц"${sel >= now ? ' disabled' : ''}>›</button>
-  </div>
-  <div class="tiles">
-    <div class="tile"><span>Заказов</span><b>${cur.count}</b>${delta(cur.count, prev.count)}</div>
-    <div class="tile"><span>Сумма заказов</span><b>${short(cur.sum)}</b>${delta(cur.sum, prev.sum)}</div>
-    <div class="tile"><span>Средний чек</span><b>${short(cur.avg)}</b><small>${cur.active.length ? fmt(cur.avg) + ' сум' : '&nbsp;'}</small></div>
-    <div class="tile"><span>Клиентов в базе</span><b>${S.clients.length}</b><small>в справочнике</small></div>
-  </div>
-  <div class="tiles">
-    <div class="tile"><span>Прибыль</span><b>${cur.costPrice ? short(cur.profit) : '—'}</b><small>${cur.costPrice ? Math.round(cur.profit / cur.costPrice * 100) + '% от продаж' : 'заполните закупку'}</small></div>
-    <div class="tile"><span>Получено</span><b>${short(cur.paid)}</b><small>${cur.sum ? Math.round(cur.paid / cur.sum * 100) + '% суммы месяца' : '&nbsp;'}</small></div>
-  </div>
-  <div class="card">
-    <h2>Сумма заказов за полгода</h2>
-    <div class="chart">${months.map((k, i) => {
-      const mm = Number(k.split('-')[1]), h = Math.round(sums[i].sum / max * 100);
-      return `<button class="bar" data-month="${k}" aria-pressed="${k === sel}"${k > now ? ' disabled' : ''}>
-        <em>${sums[i].sum ? short(sums[i].sum) : ''}</em><i style="height:${h}%"></i><span>${MONTHS[mm - 1].slice(0, 3)}</span></button>`;
-    }).join('')}</div>
-  </div>`;
-}
-
-/* ======================= Каталог ======================= */
-
-const thumb = url => (url ? `<img src="${esc(url)}" alt="" loading="lazy">` : 'нет фото');
-
-function cabinsLabel(f) {
-  if (!f.cabins || !f.cabins.length || f.cabins.indexOf('все') >= 0) return 'все кабины';
-  const names = S.cat.cabins.filter(c => f.cabins.indexOf(String(c.id).toLowerCase()) >= 0).map(c => c.name);
-  return names.length === 1 ? names[0] : names.length + ' кабин';
-}
-
-function itemRow(t, x) {
-  let meta;
-  const cost = x.cost ? ', закупка ' + fmt(x.cost) : '';
-  if (t === 'cabins') meta = `${x.shape}, ${String(x.doors).toLowerCase()}, коэфф. стекла ${x.coef}`;
-  else if (t === 'glass') meta = `${fmt(x.price)} сум за м²${cost}`;
-  else if (t === 'works') meta = x.name || 'без подписи';
-  else meta = `${x.price ? fmt(x.price) + ' сум' : 'входит в цену'}${cost}, ${cabinsLabel(x)}`;
-  return `<button class="item${x.active ? '' : ' off'}" data-item="${esc(x.id)}"><span class="th">${thumb(x.photo)}</span>
-    <span class="tx"><b>${esc(t === 'works' ? (x.name || 'Работа') : x.name)}</b><span class="meta">${esc(meta)}${x.active ? '' : ', скрыто'}</span></span></button>`;
-}
-
-function renderCatalog() {
-  const st = stateHtml();
-  if (st) { $('vCatalog').innerHTML = st; return; }
-  const t = S.ctab, list = S.cat[t] || [];
-  let body;
-  if (t === 'fittings') {
-    const cats = uniq(list.map(f => f.cat));
-    body = cats.map(k => `<div class="gh">${esc(k)}</div>${list.filter(f => f.cat === k).map(x => itemRow(t, x)).join('')}`).join('');
-  } else body = list.map(x => itemRow(t, x)).join('');
-  $('vCatalog').innerHTML = `
-  <div class="sub">${Object.keys(TABLE_NAMES).map(k => `<button data-ctab="${k}" aria-pressed="${k === t}">${TABLE_NAMES[k]}</button>`).join('')}</div>
-  <button class="btn" id="addItem" type="button" style="margin:0 0 10px">+ Добавить позицию</button>
-  ${body || '<div class="empty">Пока пусто</div>'}`;
-}
-
-function openItem(table, id) {
-  const x = id ? S.cat[table].find(i => i.id === id) : null;
-  S.itemTable = table;
-  S.item = x ? clone(x) : (table === 'cabins' ? { name: '', name_uz: '', shape: 'Угловая', doors: 'Распашные', coef: 1, photo: '', active: true }
-    : table === 'glass' ? { name: '', name_uz: '', price: '', cost: '', photo: '', active: true }
-    : table === 'works' ? { name: '', name_uz: '', photo: '', active: true }
-    : { cat: S.cat.fittings[0] ? S.cat.fittings[0].cat : '', cat_uz: '', name: '', name_uz: '', price: '', cost: '', photo: '', cabins: ['все'], active: true });
-  show('item');
-  window.scrollTo(0, 0);
-}
-
-function renderItem() {
-  const t = S.itemTable, x = S.item, isNew = !x.id;
-  const seg = (k, vals) => `<div class="st${vals.length === 2 ? ' two' : ''}">${vals.map(v => `<button type="button" data-seg="${k}" data-v="${esc(v)}" aria-pressed="${x[k] === v}">${esc(v)}</button>`).join('')}</div>`;
-  const inp = (k, label, z) => { z = z || {}; return `<div class="f full"><label>${label}</label><input data-ik="${k}" value="${esc(x[k] === undefined ? '' : x[k])}"${z.num ? ' type="number" inputmode="numeric" min="0" step="1000"' : ''}${z.ph ? ` placeholder="${esc(z.ph)}"` : ''}></div>`; };
-  const all = !x.cabins || !x.cabins.length || x.cabins.indexOf('все') >= 0;
-  let fields = '';
-  if (t === 'works') {
-    fields = inp('name', 'Подпись') + inp('name_uz', 'Подпись на узбекском');
-  } else {
-    if (t === 'fittings') fields += inp('cat', 'Категория') + inp('cat_uz', 'Категория на узбекском');
-    fields += inp('name', 'Название') + inp('name_uz', 'Название на узбекском');
-    if (t === 'glass') fields += inp('price', 'Цена за м², сум', { num: 1 }) + inp('cost', 'Закупка за м², сум', { num: 1 });
-    if (t === 'fittings') {
-      fields += inp('price', 'Цена, сум', { num: 1 }) + inp('cost', 'Закупка, сум', { num: 1 })
-        + `<div class="f full"><label>Подходит к кабинам</label><div class="cabchips">
-        <button type="button" data-cab="все" aria-pressed="${all}">Все кабины</button>
-        ${S.cat.cabins.map(c => `<button type="button" data-cab="${esc(String(c.id).toLowerCase())}" aria-pressed="${!all && x.cabins.indexOf(String(c.id).toLowerCase()) >= 0}">${esc(c.name)}</button>`).join('')}
-      </div></div>`;
-    }
-    if (t === 'cabins') {
-      fields += `<div class="f full"><label>Форма</label>${seg('shape', SHAPES)}</div>
-      <div class="f full"><label>Двери</label>${seg('doors', DOORS)}</div>
-      <div class="f full"><label>Коэффициент цены стекла</label><input data-ik="coef" type="number" inputmode="decimal" step="0.05" min="0.1" value="${esc(x.coef)}"></div>`;
-    }
-  }
-  $('vItem').innerHTML = `
-  <div class="card" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">
-    <p class="big" style="margin-bottom:10px">${isNew ? 'Новая позиция' : 'Редактирование'}</p>
-    <div class="photo">${x.photo ? `<img src="${esc(x.photo)}" alt="">` : 'Фото не загружено'}</div>
-    <div class="prow2"><button class="link" type="button" id="pickPhoto">${x.photo ? 'Заменить фото' : 'Загрузить фото'}</button>
-      ${x.photo ? '<button class="link danger" type="button" id="dropPhoto">Убрать фото</button>' : ''}</div>
-  </div>
-  <div class="card"><div class="grid">${fields}</div>
-    <label class="check"><input type="checkbox" id="itemActive"${x.active ? ' checked' : ''}> Показывать в каталоге</label></div>
-  ${isNew ? '' : `<div class="card"><button class="link danger" type="button" id="delItem">Удалить</button></div>`}
-  <button class="btn" id="saveItem" type="button">Сохранить</button>
-  <button class="btn ghost" data-back="catalog" type="button">Назад к каталогу</button>`;
-}
-
-async function saveItem() {
-  if (S.busy) return;
-  const x = S.item, t = S.itemTable;
-  setBusy(true);
-  try {
-    const r = await api('saveItem', { table: t, item: x });
-    S.cat[t] = S.cat[t] || [];
-    const list = S.cat[t], i = list.findIndex(e => e.id === r.item.id);
-    if (i >= 0) list[i] = r.item; else list.push(r.item);
-    haptic('success'); toast('Сохранено');
-    show('catalog');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
-}
-
-async function deleteItem() {
-  if (!(await confirmBox('Удалить позицию из каталога?'))) return;
-  setBusy(true);
-  try {
-    await api('deleteItem', { table: S.itemTable, id: S.item.id });
-    S.cat[S.itemTable] = S.cat[S.itemTable].filter(e => e.id !== S.item.id);
-    haptic('success'); toast('Удалено');
-    show('catalog');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
-}
-
-function loadImage(file) {
-  return new Promise((res, rej) => {
-    const img = new Image();
-    img.onload = () => res(img);
-    img.onerror = () => rej(new Error('Не удалось открыть фото'));
-    img.src = URL.createObjectURL(file);
-  });
-}
-
-async function uploadPhoto(file) {
-  if (!file) return;
-  setBusy(true);
-  try {
-    const img = await loadImage(file);
-    const k = Math.min(1, 1000 / Math.max(img.width, img.height));
-    const cv = document.createElement('canvas');
-    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-    const data = cv.toDataURL('image/jpeg', 0.82).split(',')[1];
-    toast('Загружаю фото…');
-    const r = await api('uploadPhoto', { data: data, name: S.item.name || 'фото' });
-    S.item.photo = r.url;
-    renderItem(); haptic('success'); toast('Фото загружено');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); $('file').value = ''; }
-}
-
-/* ======================= Цены и настройки раскроя ======================= */
-
-const COST_LABEL = { 'Поддон': 'Поддон', 'Установка': 'Установка (оплата монтажа)' };
-
-function renderPrices() {
-  const st = stateHtml();
-  if (st) { $('vPrices').innerHTML = st; return; }
-  const s = S.settings;
-  $('vPrices').innerHTML = GROUPS.map(([k, title]) => {
-    const rows = S.prices.filter(r => r.key === k);
-    if (!rows.length) return '';
-    return `<div class="card"><h2>${title}</h2>${rows.map(r => {
-      const id = r.key + '|' + r.option, changed = id in S.draft;
-      const label = r.key === 'markup' ? 'Наценка, %' : r.key === 'cost' ? (COST_LABEL[r.option] || r.option) : r.option;
-      return `<label class="prow"><span>${esc(label)}</span><input data-id="${esc(id)}" type="number" step="any" inputmode="decimal"
-        class="${changed ? 'changed' : ''}" value="${esc(changed ? S.draft[id] : r.value)}"></label>`;
-    }).join('')}</div>`;
-  }).join('')
-  + '<button class="btn" id="savePrices" type="button">Сохранить цены</button>'
-  + `<div class="card" style="margin-top:14px"><h2>Стандартный лист стекла завода (раскрой)</h2>
-    <div class="meta" style="margin-bottom:8px">Если сторона детали больше половины листа (например, 2200 мм при листе 2500×3200 мм), завод считает её по полной ширине листа (2500×1500 мм).</div>
-    <div class="grid">
-      <div class="f"><label>Ширина листа, мм</label><input type="number" id="sheetW" min="500" max="10000" value="${esc(S.sheetW)}"></div>
-      <div class="f"><label>Длина листа, мм</label><input type="number" id="sheetH" min="500" max="10000" value="${esc(S.sheetH)}"></div>
-    </div>
-    <button class="btn ghost" type="button" id="saveSheetBtn" style="border:1.5px solid var(--accent);margin-top:10px">Сохранить размер листа</button>
-  </div>`
-  + `<div class="card"><h2>Настройки работы</h2>
-    <label class="sw2"><span><b>Этап замера</b><small>Включено — статус «Замер» и дата замера</small></span>
-      <input type="checkbox" id="measureToggle"${S.measure ? ' checked' : ''}></label>
-    <div class="prow" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><span><b>Срок изготовления, раб. дней</b></span>
-      <input type="number" id="leadDays" min="1" max="90" inputmode="numeric" value="${esc(S.leadDays)}" style="width:80px"></div>
-    <label class="sw2" style="margin-top:10px"><span><b>Воскресенье — выходной</b></span>
-      <input type="checkbox" id="sundayToggle"${S.skipSunday ? ' checked' : ''}></label>
-  </div>`
-  + `<div class="card"><h2>Компания для КП</h2>
-    ${!s ? '<div class="meta">Загрузка…</div>' : `
-    <div class="logo">${s.logo ? `<img src="${esc(s.logo)}" alt="Логотип">` : '<span class="meta">Логотип не загружен</span>'}</div>
-    <div class="prow2" style="margin:8px 0 10px"><button class="link" type="button" id="pickLogo">${s.logo ? 'Заменить логотип' : 'Загрузить логотип'}</button>
-      ${s.logo ? '<button class="link danger" type="button" id="dropLogo">Убрать</button>' : ''}</div>
-    <div class="grid">
-      <div class="f full"><label>Название компании</label><input data-set="company" value="${esc(s.company)}" placeholder="Стеклянные душевые"></div>
-      <div class="f full"><label>Телефон</label><input data-set="phone" value="${esc(s.phone)}" placeholder="+998 90 123 45 67"></div>
-      <div class="f full"><label>Адрес</label><input data-set="address" value="${esc(s.address)}" placeholder="Ташкент"></div>
-      <div class="f full"><label>Сайт, Instagram или Telegram</label><input data-set="extra" value="${esc(s.extra)}"></div>
-      <div class="f"><label>Срок действия КП, дней</label><input data-set="validity" type="number" min="1" max="365" value="${esc(s.validity)}"></div>
-    </div>
-    <button class="btn" type="button" id="saveCompany">Сохранить данные компании</button>`}
-  </div>`;
-  if (!s) loadSettings();
-}
-
-async function loadSettings() {
-  try { const r = await api('settings'); S.settings = r.values || {}; if (S.view === 'prices') renderPrices(); }
-  catch (e) { toast(e.message); }
-}
-
-async function saveCompany() {
-  if (S.busy) return;
-  const s = S.settings;
-  if (!String(s.company || '').trim()) { haptic('error'); return toast('Введите название компании'); }
-  setBusy(true);
-  try {
-    const r = await api('saveSettings', { values: s });
-    S.settings = r.values; S.hasCompany = !!(r.values && r.values.company);
-    haptic('success'); toast('Данные компании сохранены');
-    renderPrices();
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
-}
-
-async function uploadLogo(file) {
-  if (!file) return;
-  try {
-    const img = await loadImage(file);
-    const k = Math.min(1, 240 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
-    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-    S.settings.logo = cv.toDataURL('image/png');
-    renderPrices(); toast('Логотип готов — нажмите «Сохранить данные компании»');
-  } catch (e) { haptic('error'); toast(e.message); } finally { $('logoFile').value = ''; }
-}
-
-async function savePrices() {
-  if (S.busy) return;
-  const ids = Object.keys(S.draft);
-  if (!ids.length) return toast('Нет изменений');
-  for (const id of ids) {
-    const val = Number(String(S.draft[id]).replace(',', '.'));
-    if (S.draft[id] === '' || !(val >= 0)) { haptic('error'); return toast('Неверное значение'); }
-    S.draft[id] = val;
-  }
-  setBusy(true);
-  try {
-    await api('savePrices', { prices: S.draft });
-    S.prices.forEach(r => { const id = r.key + '|' + r.option; if (id in S.draft) r.value = S.draft[id]; });
-    S.draft = {};
-    haptic('success'); toast('Цены сохранены');
-    renderPrices();
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
-}
-
-/* ======================= Навигация ======================= */
-
-const TAB_OF = {
-  orders: 'orders', edit: 'orders', pick: 'orders',
-  clients: 'clients', clientEdit: 'clients',
-  stats: 'stats', catalog: 'catalog', item: 'catalog', prices: 'prices'
-};
-
-function show(view) {
-  if (!isOwner() && ['stats', 'catalog', 'item', 'prices'].indexOf(view) >= 0) view = 'orders';
-  S.view = view;
-  ['orders', 'clients', 'clientEdit', 'edit', 'pick', 'stats', 'catalog', 'item', 'prices'].forEach(v => {
-    $('v' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = v !== view;
-  });
-  $('tabs').classList.toggle('master', !isOwner());
-  document.querySelectorAll('[data-tab]').forEach(b => {
-    const tab = b.dataset.tab;
-    if (!isOwner() && ['stats', 'catalog', 'prices'].indexOf(tab) >= 0) b.hidden = true;
-    b.setAttribute('aria-selected', String(tab === TAB_OF[view]));
-  });
-  $('top').hidden = ['edit', 'item', 'pick', 'clientEdit'].indexOf(view) >= 0;
-
-  if (view === 'orders') { renderChips(); renderList(); }
-  if (view === 'clients') renderClients();
-  if (view === 'clientEdit') renderClientEdit();
-  if (view === 'edit') renderEdit();
-  if (view === 'pick') renderPick();
-  if (view === 'stats') renderStats();
-  if (view === 'catalog') renderCatalog();
-  if (view === 'item') renderItem();
-  if (view === 'prices') renderPrices();
-  updateMain();
-}
-
-function updateMain() {
-  if (!inTg) return;
-  const mb = tg.MainButton;
-  if (S.view === 'edit') { mb.setText(S.isNewOrder ? 'Создать заказ' : 'Сохранить заказ'); mb.show(); }
-  else if (S.view === 'clientEdit') { mb.setText('Сохранить клиента'); mb.show(); }
-  else if (S.view === 'item') { mb.setText('Сохранить'); mb.show(); }
-  else mb.hide();
-  if (['edit', 'item', 'pick', 'clientEdit'].indexOf(S.view) >= 0) tg.BackButton.show(); else tg.BackButton.hide();
-}
-
-function setBusy(b) {
-  S.busy = b;
-  if (inTg) { b ? tg.MainButton.showProgress() : tg.MainButton.hideProgress(); }
-  document.querySelectorAll('.btn').forEach(x => { x.disabled = b; });
-}
-
-/* ======================= События ======================= */
-
-$('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { haptic(); show(b.dataset.tab); } };
-$('reload').onclick = () => { haptic(); load(); };
-$('newOrderBtn').onclick = () => { haptic(); openNewOrder(null); };
-$('q').oninput = e => { S.q = e.target.value; renderList(); };
-$('chips').onclick = e => { const b = e.target.closest('[data-filter]'); if (!b) return; haptic(); S.filter = b.dataset.filter; renderChips(); renderList(); };
-$('list').onclick = e => { const b = e.target.closest('[data-num]'); if (b) { haptic(); openOrder(b.dataset.num); } };
-
-$('cq').oninput = e => { S.cq = e.target.value; renderClients(); };
-$('newClientBtn').onclick = () => { haptic(); openClientEdit(null); };
-$('clientList').onclick = e => { const b = e.target.closest('[data-cid]'); if (b) { haptic(); openClientEdit(b.dataset.cid); } };
-
-$('vClientEdit').addEventListener('input', e => {
-  const k = e.target.dataset.ck;
-  if (k && S.clientEdit) S.clientEdit[k] = e.target.value;
-});
-$('vClientEdit').addEventListener('click', e => {
-  if (e.target.id === 'saveClientBtn') return saveClient();
-  if (e.target.id === 'orderForClient') { haptic(); openNewOrder(S.clientEdit.id); return; }
-  const b = e.target.closest('[data-num]');
-  if (b) { haptic(); openOrder(b.dataset.num); }
-});
-
-document.addEventListener('click', e => { const b = e.target.closest('[data-back]'); if (b) show(b.dataset.back); });
-
-function onEditInput(e) {
-  if (e.target.id === 'clientSelect') {
-    const cid = e.target.value;
-    S.edit.clientId = cid;
-    const c = S.clients.find(x => String(x.id) === String(cid));
-    if (c) {
-      S.edit.name = [c.lastName, c.firstName].filter(Boolean).join(' ');
-      S.edit.phone = c.phone;
-      S.edit.tg = c.tg;
-      S.edit.chat = c.tgId;
-      if (c.comment && !S.edit.comment) S.edit.comment = c.comment;
-      renderEdit();
-    }
-    return;
-  }
-  const dk = e.target.dataset.date;
-  if (dk) { S.edit[dk] = fromInput(e.target.value); return; }
-  if (e.target.dataset.dueday) { S.edit.dueAt = e.target.value ? fromInput(e.target.value + 'T12:00') : ''; return; }
-
-  const idxAttr = e.target.dataset.idx;
-  if (idxAttr !== undefined) {
-    const idx = Number(idxAttr);
-    const it = S.edit.items[idx];
-    if (!it) return;
-    const pk = e.target.dataset.panel;
-    if (pk) {
-      it.pmeas[pk] = e.target.value === '' ? '' : Number(e.target.value);
-      const u = calcUnit(it, null, 'price');
-      if (u !== null) { it.unitPrice = u; recalcOrderSum(); }
-      renderEdit();
-      return;
-    }
-    const ik = e.target.dataset.ik;
-    if (ik) {
-      const v = e.target.value;
-      it[ik] = ['width', 'depth', 'height', 'unitPrice'].indexOf(ik) >= 0 ? (v === '' ? '' : Number(v)) : v;
-      if (ik === 'type') {
-        const c = cabByName(v);
-        if (c) {
-          const ok = fitsFor(c);
-          it.fitList = (it.fitList || []).filter(f => { const x = fitItem(f); return !x || ok.indexOf(x) >= 0; });
-          uniq(ok.filter(f => f.active).map(f => f.cat)).forEach(cat => {
-            if (!it.fitList.some(f => f.cat === cat)) {
-              const x = ok.find(f => f.cat === cat && f.active);
-              it.fitList.push({ cat: cat, name: x.name, qty: 1 });
-            }
-          });
-          if (c.shape !== 'Прямая' && !it.depth) it.depth = 900;
-        }
-      }
-      if (ik !== 'unitPrice') {
-        const u = calcUnit(it, null, 'price');
-        if (u !== null) it.unitPrice = u;
-      }
-      recalcOrderSum();
-      renderEdit();
-      return;
-    }
-  }
-
-  const k = e.target.dataset.k;
-  if (!k) return;
-  const v = e.target.value;
-  S.edit[k] = ['price', 'prepay', 'extra'].indexOf(k) >= 0 ? (v === '' ? '' : Number(v)) : v;
-  updateCalc();
-}
-
-$('vEdit').addEventListener('change', e => {
-  if (e.target.id === 'notify') S.notify = e.target.checked;
-  else if (e.target.tagName === 'SELECT' || e.target.dataset.date || e.target.dataset.dueday || e.target.dataset.panel) onEditInput(e);
-});
-$('vEdit').addEventListener('input', e => {
-  if (e.target.dataset.k || e.target.dataset.ik === 'unitPrice') {
-    const k = e.target.dataset.k;
-    if (k) {
-      const v = e.target.value;
-      S.edit[k] = ['price', 'prepay', 'extra'].indexOf(k) >= 0 ? (v === '' ? '' : Number(v)) : v;
-      updateCalc();
-    } else if (e.target.dataset.ik === 'unitPrice') {
-      const idx = Number(e.target.dataset.idx);
-      S.edit.items[idx].unitPrice = e.target.value === '' ? '' : Number(e.target.value);
-      recalcOrderSum();
-      renderEdit();
-    }
-  }
-});
-$('vEdit').addEventListener('click', e => {
-  const s = e.target.closest('[data-status]');
-  if (s) { haptic(); S.edit.status = s.dataset.status; renderEdit(); return; }
-  if (e.target.id === 'addPosBtn') {
-    haptic();
-    S.edit.items.push(makeDefaultItem());
-    recalcOrderSum();
-    renderEdit();
-    return;
-  }
-  const iq = e.target.closest('[data-iqty]');
-  if (iq) {
-    haptic();
-    const idx = Number(iq.dataset.idx);
-    S.edit.items[idx].qty = Math.max(1, Math.min(999, (Number(S.edit.items[idx].qty) || 1) + Number(iq.dataset.iqty)));
-    recalcOrderSum();
-    renderEdit();
-    return;
-  }
-  const idel = e.target.closest('[data-idel]');
-  if (idel) {
-    haptic();
-    S.edit.items.splice(Number(idel.dataset.idel), 1);
-    recalcOrderSum();
-    renderEdit();
-    return;
-  }
-  const useU = e.target.closest('[data-useunit]');
-  if (useU) {
-    haptic();
-    const idx = Number(useU.dataset.useunit);
-    S.edit.items[idx].unitPrice = calcUnit(S.edit.items[idx], null, 'price') || 0;
-    recalcOrderSum();
-    renderEdit();
-    return;
-  }
-  if (e.target.id === 'usePrice') {
-    haptic();
-    recalcOrderSum();
-    renderEdit();
-    return;
-  }
-  if (e.target.id === 'saveOrder') return saveOrder();
-  const fq = e.target.closest('[data-fq]');
-  if (fq) {
-    haptic();
-    const idx = Number(fq.dataset.idx), fi = Number(fq.dataset.fq);
-    const f = S.edit.items[idx].fitList[fi];
-    f.qty = Math.max(1, Math.min(99, f.qty + Number(fq.dataset.d)));
-    S.edit.items[idx].fittings = fitText(S.edit.items[idx].fitList);
-    S.edit.items[idx].unitPrice = calcUnit(S.edit.items[idx], null, 'price') || S.edit.items[idx].unitPrice;
-    recalcOrderSum();
-    renderEdit();
-    return;
-  }
-  const fd = e.target.closest('[data-fdel]');
-  if (fd) {
-    haptic();
-    const idx = Number(fd.dataset.idx), fi = Number(fd.dataset.fdel);
-    S.edit.items[idx].fitList.splice(fi, 1);
-    S.edit.items[idx].fittings = fitText(S.edit.items[idx].fitList);
-    S.edit.items[idx].unitPrice = calcUnit(S.edit.items[idx], null, 'price') || S.edit.items[idx].unitPrice;
-    recalcOrderSum();
-    renderEdit();
-    return;
-  }
-  const addF = e.target.closest('[data-addfit]');
-  if (addF) {
-    haptic();
-    S.pickItemIdx = Number(addF.dataset.addfit);
-    S.pickQ = '';
-    show('pick');
-    window.scrollTo(0, 0);
-    return;
-  }
-  if (e.target.id === 'offerClient') return sendOffer('client');
-  if (e.target.id === 'offerMe') return sendOffer('me');
-  const ph = e.target.closest('[data-ph]');
-  if (ph) { $('zoomBody').innerHTML = `<img src="${esc(ph.dataset.ph)}" alt="" style="display:block;width:100%;height:auto">`; $('zoomd').hidden = false; return; }
-  const sdrw = e.target.closest('[data-senddrw]');
-  if (sdrw) return sendDrawingItem(Number(sdrw.dataset.senddrw), sdrw.dataset.to);
-  const zdrw = e.target.closest('[data-zoomdrw]');
-  if (zdrw) {
-    const it = S.edit.items[Number(zdrw.dataset.zoomdrw)];
-    $('zoomBody').innerHTML = drawingSvg(Object.assign({}, it, { num: S.edit.num, date: S.edit.date, address: S.edit.address }), 'ru');
-    $('zoomd').hidden = false;
-    return;
-  }
-  const a = e.target.closest('[data-tglink]');
-  if (a && inTg) { e.preventDefault(); tg.openTelegramLink(a.href); }
-});
-
-$('vStats').addEventListener('click', e => {
-  const b = e.target.closest('[data-month]');
-  if (b && !b.disabled) { haptic(); S.month = b.dataset.month; renderStats(); }
-});
-
-$('vCatalog').addEventListener('click', e => {
-  const t = e.target.closest('[data-ctab]');
-  if (t) { haptic(); S.ctab = t.dataset.ctab; renderCatalog(); return; }
-  if (e.target.id === 'addItem') { haptic(); openItem(S.ctab, null); return; }
-  const it = e.target.closest('[data-item]');
-  if (it) { haptic(); openItem(S.ctab, it.dataset.item); }
-});
-
-$('vItem').addEventListener('input', e => { const k = e.target.dataset.ik; if (k) S.item[k] = e.target.value; });
-$('vItem').addEventListener('change', e => { if (e.target.id === 'itemActive') S.item.active = e.target.checked; });
-$('vItem').addEventListener('click', e => {
-  const sg = e.target.closest('[data-seg]');
-  if (sg) { haptic(); S.item[sg.dataset.seg] = sg.dataset.v; renderItem(); return; }
-  const cb = e.target.closest('[data-cab]');
-  if (cb) {
-    haptic();
-    const id = cb.dataset.cab, x = S.item;
-    if (id === 'все') x.cabins = ['все'];
-    else {
-      let list = (x.cabins || []).filter(v => v !== 'все');
-      list = list.indexOf(id) >= 0 ? list.filter(v => v !== id) : list.concat([id]);
-      x.cabins = list;
-    }
-    renderItem(); return;
-  }
-  if (e.target.id === 'pickPhoto') { $('file').click(); return; }
-  if (e.target.id === 'dropPhoto') { S.item.photo = ''; renderItem(); return; }
-  if (e.target.id === 'delItem') { deleteItem(); return; }
-  if (e.target.id === 'saveItem') saveItem();
-});
-$('file').onchange = e => uploadPhoto(e.target.files[0]);
-
-$('vPick').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) addFitting(b.dataset.pick); });
-$('vPick').addEventListener('input', e => {
-  if (e.target.id !== 'pickQ') return;
-  S.pickQ = e.target.value;
-  renderPick();
-});
-$('zoomClose').onclick = () => { $('zoomd').hidden = true; };
-
-$('vPrices').addEventListener('input', e => {
-  const id = e.target.dataset.id;
-  if (id) {
-    const r = S.prices.find(x => x.key + '|' + x.option === id);
-    if (r && String(r.value) === e.target.value) delete S.draft[id]; else S.draft[id] = e.target.value;
-    e.target.classList.toggle('changed', id in S.draft);
-  }
-  const k = e.target.dataset.set;
-  if (k && S.settings) S.settings[k] = e.target.value;
-});
-$('vPrices').addEventListener('click', async e => {
-  if (e.target.id === 'savePrices') savePrices();
-  if (e.target.id === 'saveCompany') saveCompany();
-  if (e.target.id === 'pickLogo') $('logoFile').click();
-  if (e.target.id === 'dropLogo') { S.settings.logo = ''; renderPrices(); }
-  if (e.target.id === 'saveSheetBtn') {
-    const w = Math.max(500, Math.min(10000, Number($('sheetW').value) || 2500));
-    const h = Math.max(500, Math.min(10000, Number($('sheetH').value) || 3200));
-    setBusy(true);
-    try {
-      const r = await api('saveSettings', { values: { sheetW: w, sheetH: h } });
-      S.sheetW = r.values.sheetW; S.sheetH = r.values.sheetH;
-      haptic('success'); toast('Размер листа завода сохранён: ' + S.sheetW + '×' + S.sheetH + ' мм');
-    } catch (err) { haptic('error'); toast(err.message); } finally { setBusy(false); }
-  }
-});
-$('logoFile').onchange = e => uploadLogo(e.target.files[0]);
-$('vPrices').addEventListener('change', async e => {
-  if (e.target.id === 'leadDays' || e.target.id === 'sundayToggle') {
-    const vals = e.target.id === 'leadDays' ? { leadDays: Math.max(1, Math.min(90, Math.round(Number(e.target.value) || 7))) } : { skipSunday: e.target.checked };
-    setBusy(true);
-    try {
-      const r = await api('saveSettings', { values: vals });
-      S.leadDays = r.values.leadDays; S.skipSunday = r.values.skipSunday;
-      haptic('success'); toast('Сохранено');
-    } catch (err) { haptic('error'); toast(err.message); } finally { setBusy(false); }
-    return;
-  }
-  if (e.target.id === 'measureToggle') {
-    const on = e.target.checked;
-    setBusy(true);
-    try {
-      await api('saveSettings', { values: { measure: on } });
-      S.measure = on;
-      S.statuses = on ? S.allStatuses : S.allStatuses.filter(x => x !== 'Замер');
-      haptic('success'); toast(on ? 'Этап замера включён' : 'Этап замера выключен');
-    } catch (err) { e.target.checked = !on; haptic('error'); toast(err.message); } finally { setBusy(false); }
-  }
-});
-
-/* ======================= Загрузка ======================= */
-
-function applyData(a) {
-  S.role = a.role || 'master';
-  if (!isOwner() && inTg) {
-    const uid = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
-    $('roleHint').textContent = 'Режим мастера (вкладки Каталог и Цены доступны только для ID из ADMIN_IDS. Ваш ID: ' + (uid || '—') + ')';
-    $('roleHint').hidden = false;
-  } else {
-    $('roleHint').hidden = true;
-  }
-  S.orders = a.orders || [];
-  S.clients = a.clients || [];
-  S.statuses = a.statuses || S.statuses;
-  S.thick = a.thick || S.thick;
-  S.allStatuses = ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'];
-  S.cat = a.catalog || { cabins: [], glass: [], fittings: [], works: [] };
-  S.cat.works = S.cat.works || [];
-  S.hasCompany = !!a.hasCompany;
-  S.measure = !!a.measure;
-  S.leadDays = a.leadDays || (a.settings && a.settings.leadDays) || 7;
-  S.skipSunday = a.skipSunday !== undefined ? !!a.skipSunday : !(a.settings && a.settings.skipSunday === false);
-  S.sheetW = a.sheetW || (a.settings && a.settings.sheetW) || 2500;
-  S.sheetH = a.sheetH || (a.settings && a.settings.sheetH) || 3200;
-  S.prices = a.prices || [];
-  if (a.settings) S.settings = a.settings;
-}
-
-async function load() {
-  S.error = '';
-  S.loading = !S.loaded;
-  S.syncing = !!S.loaded;
-  $('sync').hidden = !S.syncing;
-  if (['edit', 'item', 'pick', 'clientEdit'].indexOf(S.view) < 0) show(S.view);
-  try {
-    const a = await api('init');
-    applyData(a);
-    S.loaded = true;
-  } catch (e) {
-    S.error = e.message;
-  } finally {
-    S.loading = false; S.syncing = false;
-    $('sync').hidden = true;
-    if (['edit', 'item', 'pick', 'clientEdit'].indexOf(S.view) < 0) show(S.view);
-
-    const qs = new URLSearchParams(location.search);
-    if (!S.deep && !S.error) {
-      S.deep = true;
-      if (qs.get('order')) openOrder(qs.get('order'));
-      else if (qs.get('newOrderClient')) openNewOrder(qs.get('newOrderClient'));
-      else if (qs.get('client')) openClientEdit(qs.get('client'));
-    }
-  }
-}
-
-if (inTg) {
-  tg.ready(); tg.expand();
-  tg.MainButton.onClick(() => (S.view === 'edit' ? saveOrder() : S.view === 'clientEdit' ? saveClient() : S.view === 'item' ? saveItem() : null));
-  tg.BackButton.onClick(() => {
-    if (!$('zoomd').hidden) { $('zoomd').hidden = true; return; }
-    show(S.view === 'item' ? 'catalog' : S.view === 'pick' ? 'edit' : S.view === 'clientEdit' ? 'clients' : 'orders');
-  });
-} else {
-  $('demo').hidden = false;
-}
-show('orders');
-load();
-
-/* ======================= Демо-режим вне Telegram ======================= */
-function demoApi(action, p) {
-  if (!window.__db) {
-    window.__db = {
-      clients: [
-        { id: 1, tgId: '111', phone: '+998901234567', lastName: 'Каримов', firstName: 'Азиз', tg: '@aziz', createdAt: '28.11.2026', comment: 'Хочу заказать 2 кабины' }
-      ],
-      orders: [
-        { num: 1001, date: '29.11.2026 12:00', clientId: 1, name: 'Каримов Азиз', phone: '+998901234567', tg: '@aziz', chat: '111',
-          type: 'Угловая распашная ×2', width: 900, depth: 900, height: 1950, glass: 'Прозрачное', thick: '8 мм',
-          fittings: 'Профиль: Хром; Петли: Стандартные; Ручка: Кноб', tray: 'Да', install: 'Да',
-          address: 'Чиланзар, 9-й квартал', comment: '', price: 6800000, status: 'Новый',
-          items: [{ type: 'Угловая распашная', qty: 2, width: 900, depth: 900, height: 1950, glass: 'Прозрачное', thick: '8 мм', fittings: 'Профиль: Хром; Петли: Стандартные; Ручка: Кноб', tray: 'Да', install: 'Да', unitPrice: 3400000 }] }
-      ],
-      cat: {
-        cabins: [{ id: 'c1', name: 'Угловая распашная', shape: 'Угловая', doors: 'Распашные', coef: 1, active: true },
-          { id: 'c2', name: 'Прямая раздвижная', shape: 'Прямая', doors: 'Раздвижные', coef: 1, active: true }],
-        glass: [{ id: 'g1', name: 'Прозрачное', price: 350000, cost: 200000, active: true }],
-        fittings: [{ id: 'f1', cat: 'Профиль', name: 'Хром', price: 600000, cost: 350000, cabins: ['все'], active: true }],
-        works: []
-      },
-      prices: [['thick', '8 мм', 1], ['tray', 'Да', 900000], ['tray', 'Нет', 0], ['install', 'Да', 500000], ['install', 'Нет', 0], ['markup', 'Наценка', 10]].map(r => ({ key: r[0], option: r[1], value: r[2] })),
-      settings: { company: 'Демо Душевые', phone: '+998 90 000 00 00', address: 'Ташкент', validity: 7, sheetW: 2500, sheetH: 3200 }
-    };
-  }
-  const db = window.__db;
-  return new Promise(res => setTimeout(() => {
-    if (action === 'init') res({ ok: true, role: 'admin', orders: clone(db.orders), clients: clone(db.clients), statuses: ['Новый', 'В работе', 'Готов', 'Установлен', 'Отменён'], thick: ['6 мм', '8 мм', '10 мм'], catalog: clone(db.cat), prices: clone(db.prices), settings: clone(db.settings), hasCompany: true, sheetW: 2500, sheetH: 3200 });
-    else if (action === 'createOrder') {
-      const o = Object.assign({ num: 1002 + db.orders.length, date: '29.11.2026 14:00' }, p.fields);
-      db.orders.unshift(o); res({ ok: true, order: o, clients: db.clients });
-    } else if (action === 'updateOrder') {
-      const o = db.orders.find(x => x.num === p.num); Object.assign(o, p.fields); res({ ok: true, order: o });
-    } else if (action === 'saveClient') {
-      const c = Object.assign({ id: p.client.id || db.clients.length + 1 }, p.client);
-      const i = db.clients.findIndex(x => x.id === c.id); if (i >= 0) db.clients[i] = c; else db.clients.unshift(c);
-      res({ ok: true, client: c });
-    } else res({ ok: true });
-  }, 100));
-}
+if (tg) { tg.ready(); tg.expand(); }
+loadInit();
 </script>
 </body>
 </html>
