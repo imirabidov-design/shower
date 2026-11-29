@@ -311,6 +311,7 @@ function cardHtml(o) {
       <span class="badge" style="color:${c};background:${c}22">${esc(o.status)}</span></div>
     <div>${esc(o.name)}, ${esc(o.phone)}</div>
     <div class="meta">${esc(o.type)} ${esc(size(o))}, ${esc(String(o.glass).toLowerCase())} ${esc(o.thick)}</div>
+    ${o.installAt ? `<div class="meta">Установка: <b style="color:var(--text);font-weight:600">${esc(o.installAt)}</b></div>` : ''}
     <div class="sum">${fmt(o.price)} сум${paidOf(o) ? (leftOf(o) ? ` <span class="meta">· остаток ${fmt(leftOf(o))}</span>` : ' <span class="meta up">· оплачен</span>') : ''}</div>
   </button>`;
 }
@@ -860,12 +861,16 @@ function renderStats() {
   const max = Math.max(1, ...sums.map(x => x.sum));
   const statusRows = (S.allStatuses.length ? S.allStatuses : S.statuses).map(s => [s, (by[sel] || []).filter(o => o.status === s).length]).filter(r => r[1]);
 
-  $('vStats').innerHTML = `
+  const nav = `<div class="sub" style="grid-template-columns:1fr 1fr;margin:0 0 8px">${[['money', 'Продажи'], ['time', 'Сроки']].map(([k, l]) =>
+    `<button data-stab="${k}" aria-pressed="${(S.statsTab || 'money') === k}">${l}</button>`).join('')}</div>
   <div class="mnav">
     <button data-month="${shiftMonth(sel, -1)}" aria-label="Предыдущий месяц"${sel <= first ? ' disabled' : ''}>‹</button>
     <b>${MONTHS[m - 1]} ${y}</b>
     <button data-month="${shiftMonth(sel, 1)}" aria-label="Следующий месяц"${sel >= now ? ' disabled' : ''}>›</button>
-  </div>
+  </div>`;
+  if (S.statsTab === 'time') return renderTimeStats(sel, nav);
+
+  $('vStats').innerHTML = nav + `
   <div class="tiles">
     <div class="tile"><span>Заказов</span><b>${cur.count}</b>${delta(cur.count, prev.count)}</div>
     <div class="tile"><span>Сумма заказов</span><b>${short(cur.sum)}</b>${delta(cur.sum, prev.sum)}</div>
@@ -894,6 +899,114 @@ function renderStats() {
     + hbars('Фурнитура', topOf(cur.active, o => parseFit(o.fittings).map(f => f.name + (f.cat ? ' (' + f.cat.toLowerCase() + ')' : ''))), cur.active.length)
     : `<div class="empty">В ${MONTHS_IN[m - 1]} заказов нет</div>`}`;
 }
+
+/* ======================= Итоги: сроки изготовления и установки ======================= */
+
+const dayDiff = (a, b) => (b - a) / 864e5;
+const avgOf = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+const dKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const fmtDays = v => { if (v === null) return '—'; if (v < 1) return 'меньше дня'; const r = Math.round(v * 10) / 10;
+  return String(r).replace('.', ',') + ' ' + (r % 1 ? 'дн.' : dWord(r)); };
+const dWord = n => (n % 10 === 1 && n % 100 !== 11 ? 'день' : [2, 3, 4].indexOf(n % 10) >= 0 && [12, 13, 14].indexOf(n % 100) < 0 ? 'дня' : 'дней');
+const doneOf = o => ruDate(o.doneAt) || (o.status === 'Установлен' ? ruDate(o.installAt) : null);
+const ACTIVE = o => o.status !== 'Установлен' && o.status !== 'Отменён';
+
+function timeStats(list) {
+  const cyc = [], prod = [], inst = [], late = [];
+  let planned = 0, onTime = 0;
+  list.forEach(o => {
+    const created = ruDate(o.date), done = doneOf(o), ready = ruDate(o.readyAt), plan = ruDate(o.installAt), real = ruDate(o.doneAt);
+    if (created && done) cyc.push(Math.max(0, dayDiff(created, done)));
+    if (created && ready) prod.push(Math.max(0, dayDiff(created, ready)));
+    if (ready && done && done >= ready) inst.push(dayDiff(ready, done));
+    if (real && plan) {
+      planned++;
+      if (dKey(real) <= dKey(plan)) onTime++; else late.push(Math.round(dayDiff(new Date(plan).setHours(0, 0, 0, 0), new Date(real).setHours(0, 0, 0, 0))));
+    }
+  });
+  return { n: list.length, cyc: cyc, prod: prod, inst: inst, planned: planned, onTime: onTime, late: late };
+}
+
+function orderRow(o, right, rightCls) {
+  return `<button class="vrow" data-num="${esc(o.num)}"><span class="when" style="width:auto;min-width:64px">№${esc(o.num)}</span>
+    <span style="flex:1;min-width:0">${esc(o.name)}<br><span class="meta">${esc(o.type)}</span></span>
+    <span class="${rightCls || 'meta'}" style="flex:none;text-align:right;font-size:13.5px">${right}</span></button>`;
+}
+
+function renderTimeStats(sel, nav) {
+  const now = new Date(), today = new Date(); today.setHours(0, 0, 0, 0);
+  /* Завершённые в выбранном месяце — по дате установки */
+  const doneIn = k => S.orders.filter(o => o.status === 'Установлен' && doneOf(o) && monthKey(fmtRu(doneOf(o))) === k);
+  const cur = timeStats(doneIn(sel)), prev = timeStats(doneIn(shiftMonth(sel, -1)));
+  const pct = cur.planned ? Math.round(cur.onTime / cur.planned * 100) : null;
+  const dlt = (a, b) => { if (a === null || b === null || !b) return ''; const d = Math.round((a - b) * 10) / 10;
+    return d ? `<small class="${d < 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${String(d).replace('.', ',')} дн. к прошлому</small>` : '<small>как в прошлом месяце</small>'; };
+
+  /* Сейчас: просроченные и без даты */
+  const overdue = S.orders.filter(o => ACTIVE(o) && ruDate(o.installAt) && ruDate(o.installAt) < now)
+    .sort((a, b) => ruDate(a.installAt) - ruDate(b.installAt));
+  const noDate = S.orders.filter(o => ACTIVE(o) && o.install !== 'Нет' && !o.installAt)
+    .sort((a, b) => (ruDate(a.date) || 0) - (ruDate(b.date) || 0));
+
+  /* Загрузка на 4 недели вперёд */
+  const mon = new Date(today); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  const weeks = [0, 1, 2, 3].map(i => {
+    const a = new Date(mon.getTime() + i * 7 * 864e5), b = new Date(a.getTime() + 7 * 864e5);
+    const n = S.orders.filter(o => ACTIVE(o) && ruDate(o.installAt) && ruDate(o.installAt) >= a && ruDate(o.installAt) < b).length;
+    const end = new Date(b.getTime() - 864e5);
+    return { n: n, label: i === 0 ? 'Эта неделя' : a.getDate() + '.' + String(a.getMonth() + 1).padStart(2, '0') + '–' + end.getDate() + '.' + String(end.getMonth() + 1).padStart(2, '0') };
+  });
+  const wmax = Math.max(1, ...weeks.map(w => w.n));
+
+  /* Средний срок по месяцам */
+  const months = [-5, -4, -3, -2, -1, 0].map(n => shiftMonth(sel, n));
+  const avgs = months.map(k => avgOf(timeStats(doneIn(k)).cyc));
+  const amax = Math.max(1, ...avgs.map(v => v || 0));
+
+  /* Распределение сроков за месяц */
+  const B = [['до 3 дней', 0, 3], ['4–7 дней', 3, 7], ['8–14 дней', 7, 14], ['15–30 дней', 14, 30], ['больше 30', 30, 1e9]];
+  const buckets = B.map(([l, a, b]) => [l, cur.cyc.filter(v => v > a - (a ? 0 : 1) && v <= b).length]).filter(r => r[1]);
+
+  $('vStats').innerHTML = nav + `
+  <div class="tiles">
+    <div class="tile"><span>Средний срок</span><b>${fmtDays(avgOf(cur.cyc))}</b>${dlt(avgOf(cur.cyc), avgOf(prev.cyc)) || '<small>от заказа до установки</small>'}</div>
+    <div class="tile"><span>В срок</span><b class="${pct !== null && pct < 70 ? 'down' : ''}">${pct === null ? '—' : pct + '%'}</b>
+      <small>${cur.planned ? cur.onTime + ' из ' + cur.planned + ' по плану' : 'нет плановых дат'}</small></div>
+    <div class="tile"><span>Изготовление</span><b>${fmtDays(avgOf(cur.prod))}</b><small>от заказа до «Готов»</small></div>
+    <div class="tile"><span>Готов → установка</span><b>${fmtDays(avgOf(cur.inst))}</b><small>ожидание установки</small></div>
+  </div>
+  ${cur.late.length ? `<div class="tile" style="margin-bottom:8px"><span>Опоздания в этом месяце</span><b class="down">${cur.late.length} ${cur.late.length === 1 ? 'заказ' : 'заказа'}</b>
+    <small>в среднем на ${fmtDays(avgOf(cur.late))}, максимум ${fmtDays(Math.max(...cur.late))}</small></div>` : ''}
+  <div class="card visits">
+    <h2>Просрочено сейчас${overdue.length ? ` <span class="badge" style="color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent)">${overdue.length}</span>` : ''}</h2>
+    ${overdue.length ? overdue.slice(0, 10).map(o => { const d = Math.floor(dayDiff(ruDate(o.installAt), now));
+      return orderRow(o, `план ${esc(String(o.installAt).slice(0, 5))}<br><b>${d ? d + ' ' + dWord(d) : 'сегодня'}</b>`, 'down'); }).join('')
+      + (overdue.length > 10 ? `<div class="meta" style="margin-top:6px">и ещё ${overdue.length - 10}</div>` : '')
+      : '<div class="meta">Просроченных установок нет 👍</div>'}
+  </div>
+  ${noDate.length ? `<div class="card visits"><h2>Без даты установки <span class="badge" style="color:#c47a12;background:#c47a1222">${noDate.length}</span></h2>
+    ${noDate.slice(0, 8).map(o => { const d = Math.max(0, Math.floor(dayDiff(ruDate(o.date) || now, now))); return orderRow(o, esc(o.status) + '<br>ждёт ' + (d ? d + ' ' + dWord(d) : 'с сегодня')); }).join('')}
+    ${noDate.length > 8 ? `<div class="meta" style="margin-top:6px">и ещё ${noDate.length - 8}</div>` : ''}</div>` : ''}
+  <div class="card">
+    <h2>Установки на 4 недели</h2>
+    ${weeks.map(w => `<div class="hrow"><span>${w.label}</span><span class="tr"><i style="width:${Math.round(w.n / wmax * 100)}%;background:#159a86"></i></span><span class="v">${w.n}</span></div>`).join('')}
+    <div class="meta" style="margin-top:6px">По датам установки в незакрытых заказах.</div>
+  </div>
+  <div class="card">
+    <h2>Средний срок по месяцам, дней</h2>
+    <div class="chart">${months.map((k, i) => {
+      const mm = Number(k.split('-')[1]), v = avgs[i];
+      return `<button class="bar" data-month="${k}" aria-pressed="${k === sel}"${k > nowMonth() ? ' disabled' : ''}>
+        <em>${v === null ? '' : String(Math.round(v * 10) / 10).replace('.', ',')}</em><i style="height:${v === null ? 0 : Math.round(v / amax * 100)}%"></i><span>${MONTHS[mm - 1].slice(0, 3)}</span></button>`;
+    }).join('')}</div>
+    <div class="meta" style="margin-top:8px">От оформления заказа до установки, по месяцу установки.</div>
+  </div>
+  ${buckets.length ? hbars('Сроки выполнения в этом месяце', buckets, cur.cyc.length) : ''}
+  <div class="meta" style="margin:4px 4px 0">Даты «Готов» и «Установлен» записываются автоматически при смене статуса в админке. У старых заказов без этих дат срок считается по плановой дате установки.</div>`;
+}
+
+const fmtRu = d => String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear() + ' '
+  + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 
 /* ======================= Каталог ======================= */
 
@@ -1266,6 +1379,10 @@ $('vEdit').addEventListener('click', e => {
 });
 
 $('vStats').addEventListener('click', e => {
+  const tb = e.target.closest('[data-stab]');
+  if (tb) { haptic(); S.statsTab = tb.dataset.stab; renderStats(); return; }
+  const on = e.target.closest('.vrow[data-num]');
+  if (on) { haptic(); openOrder(on.dataset.num); return; }
   const b = e.target.closest('[data-month]');
   if (b && !b.disabled) { haptic(); S.month = b.dataset.month; renderStats(); }
 });
@@ -1479,6 +1596,19 @@ function demoApi(action, p) {
           photo: '', markup: 10, status: st, prepay: st === 'Отменён' ? '' : Math.round(price * 0.5 / 1000) * 1000,
           extra: st === 'Установлен' && rnd() > 0.2 ? price - Math.round(price * 0.5 / 1000) * 1000 : '', lang: rnd() > 0.7 ? 'uz' : 'ru', panels: '', measureAt: '', installAt: '' });
       }
+    });
+    /* Демо-сроки: плановая дата установки, дата готовности и фактическая установка */
+    const fr = d => String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear() + ' ' + String(d.getHours()).padStart(2, '0') + ':00';
+    const pd = s => { const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(s); return new Date(+m[3], +m[2] - 1, +m[1], 12); };
+    orders.forEach(o => {
+      if (o.num >= 1000) return;
+      const c = pd(o.date), plan = new Date(c.getTime() + (5 + Math.floor(rnd() * 15)) * 864e5); plan.setHours(pick([9, 12, 16]));
+      if (o.status === 'Отменён') return;
+      if (o.status === 'Установлен') {
+        o.installAt = fr(plan); o.readyAt = fr(new Date(c.getTime() + (3 + Math.floor(rnd() * 8)) * 864e5));
+        o.doneAt = fr(new Date(plan.getTime() + (rnd() > 0.75 ? (1 + Math.floor(rnd() * 4)) * 864e5 : 0)));
+      } else if (o.status === 'Готов') { o.readyAt = fr(new Date(c.getTime() + 6 * 864e5)); o.installAt = rnd() > 0.3 ? fr(plan) : ''; }
+      else o.installAt = rnd() > 0.4 ? fr(plan) : '';
     });
     orders.sort((a, b) => b.num - a.num);
     window.__db = { cat: cat, orders: orders, statuses: ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'],

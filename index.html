@@ -89,6 +89,8 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .zoom img{max-width:100%;max-height:100%;border-radius:12px}
 .tip{font-size:12.5px;color:var(--hint);margin:8px 0 0}
+.seg button small{display:block;font-size:12px;color:var(--hint);font-variant-numeric:tabular-nums}
+#instDate{font-variant-numeric:tabular-nums}
 .plan{position:relative}
 .lang{position:absolute;top:10px;left:10px;display:flex;background:var(--soft);border-radius:9px;padding:2px;z-index:2}
 .lang button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:13px;font-weight:600;padding:4px 9px;border-radius:7px;cursor:pointer}
@@ -144,6 +146,17 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
     <label class="sw"><span><span data-i18n="install">Установка</span><small data-i18n="installNote">Мастер приедет, замерит и установит</small></span><input type="checkbox" id="install" checked></label>
   </section>
 
+  <section id="instSection">
+    <h2 data-i18n="instTitle">Дата установки</h2>
+    <div class="field"><input type="date" id="instDate" aria-label="Дата установки"></div>
+    <div class="seg" id="slots" style="margin-top:0">
+      <button type="button" data-slot="09:00" aria-pressed="true"><span data-i18n="slotMorning">Утро</span><small>9–12</small></button>
+      <button type="button" data-slot="12:00" aria-pressed="false"><span data-i18n="slotDay">День</span><small>12–16</small></button>
+      <button type="button" data-slot="16:00" aria-pressed="false"><span data-i18n="slotEvening">Вечер</span><small>16–20</small></button>
+    </div>
+    <p class="tip" data-i18n="instNote">Необязательно. Мастер подтвердит дату и время.</p>
+  </section>
+
   <section>
     <h2 data-i18n="contacts">Контакты</h2>
     <div class="field" id="f-name"><label for="name" data-i18n="name">Имя</label><input id="name" autocomplete="name" placeholder="Азиз"><div class="msg" data-i18n="nameErr">Введите имя</div></div>
@@ -172,7 +185,9 @@ const I18N = {
     title: 'Заказ душевой кабины', note: 'Ориентировочно. Точную цену мастер назовёт после замера.', works: 'Наши работы',
     cabin: 'Кабина', sizes: 'Размеры, мм', width: 'Ширина', depth: 'Глубина', height: 'Высота', glass: 'Стекло',
     fittings: 'Фурнитура', tip: 'Нажмите на фото ещё раз, чтобы рассмотреть поближе.', tray: 'Поддон', trayNote: 'Под размер кабины',
-    install: 'Установка', installNote: 'Мастер приедет, замерит и установит', contacts: 'Контакты', name: 'Имя', nameErr: 'Введите имя',
+    install: 'Установка', installNote: 'Мастер приедет, замерит и установит', contacts: 'Контакты',
+    instTitle: 'Дата установки', slotMorning: 'Утро', slotDay: 'День', slotEvening: 'Вечер',
+    instNote: 'Необязательно. Мастер подтвердит дату и время.', name: 'Имя', nameErr: 'Введите имя',
     phone: 'Телефон', fromTg: 'Из Telegram', phoneErr: 'Введите номер телефона', address: 'Адрес', addressErr: 'Введите адрес',
     addressPh: 'Чиланзар, 9-й квартал, дом 12', comment: 'Комментарий', commentPh: 'Удобное время для замера, особенности ванной',
     send: 'Отправить заказ', sum: 'сум', cm: 'мм', mm: 'мм', included: 'входит', heightOf: 'Высота',
@@ -185,7 +200,9 @@ const I18N = {
     title: 'Dush kabinasi buyurtmasi', note: 'Taxminiy. Aniq narxni usta oʻlchovdan keyin aytadi.', works: 'Bizning ishlarimiz',
     cabin: 'Kabina', sizes: 'Oʻlchamlar, mm', width: 'Eni', depth: 'Chuqurligi', height: 'Balandligi', glass: 'Oyna',
     fittings: 'Furnitura', tip: 'Kattaroq koʻrish uchun suratni yana bir marta bosing.', tray: 'Poddon', trayNote: 'Kabina oʻlchamiga mos',
-    install: 'Oʻrnatish', installNote: 'Usta kelib, oʻlchab, oʻrnatib beradi', contacts: 'Aloqa', name: 'Ismingiz', nameErr: 'Ismingizni kiriting',
+    install: 'Oʻrnatish', installNote: 'Usta kelib, oʻlchab, oʻrnatib beradi', contacts: 'Aloqa',
+    instTitle: 'Oʻrnatish sanasi', slotMorning: 'Ertalab', slotDay: 'Kunduzi', slotEvening: 'Kechqurun',
+    instNote: 'Ixtiyoriy. Usta sana va vaqtni tasdiqlaydi.', name: 'Ismingiz', nameErr: 'Ismingizni kiriting',
     phone: 'Telefon', fromTg: 'Telegramdan', phoneErr: 'Telefon raqamini kiriting', address: 'Manzil', addressErr: 'Manzilni kiriting',
     addressPh: 'Chilonzor, 9-mavze, 12-uy', comment: 'Izoh', commentPh: 'Oʻlchov uchun qulay vaqt, hammom xususiyatlari',
     send: 'Buyurtma yuborish', sum: 'soʻm', cm: 'mm', mm: 'mm', included: 'narxga kiradi', heightOf: 'Balandligi',
@@ -401,6 +418,7 @@ function drawPlan() {
 function render() {
   normalize();
   renderPicks();
+  $('instSection').hidden = !$('install').checked;
   $('depthRow').hidden = straight();
   drawPlan();
   const price = calc();
@@ -423,6 +441,8 @@ document.querySelectorAll('.num').forEach(row => {
 $('tray').onchange = $('install').onchange = () => { haptic(); render(); };
 
 document.querySelector('main').addEventListener('click', e => {
+  const sl = e.target.closest('[data-slot]');
+  if (sl) { haptic(); document.querySelectorAll('[data-slot]').forEach(b => b.setAttribute('aria-pressed', String(b === sl))); return; }
   const lb = e.target.closest('[data-lang]');
   if (lb) { LANG = lb.dataset.lang; try { localStorage.setItem('lang', LANG); } catch (err) {} haptic(); applyLang(); render(); return; }
   const wk = e.target.closest('[data-work]');
@@ -459,7 +479,9 @@ function submit() {
     fittings: catsFor(c).map(k => k + ': ' + st.fit[k]).join('; '),
     tray: $('tray').checked ? 'Да' : 'Нет', install: $('install').checked ? 'Да' : 'Нет',
     name: $('name').value.trim(), phone: $('phone').value.trim(),
-    address: $('address').value.trim(), comment: $('comment').value.trim(), price: calc(), lang: LANG
+    address: $('address').value.trim(), comment: $('comment').value.trim(), price: calc(), lang: LANG,
+    installAt: $('install').checked && $('instDate').value
+      ? $('instDate').value + 'T' + document.querySelector('[data-slot][aria-pressed="true"]').dataset.slot : ''
   };
   const json = JSON.stringify(order);
   if (!inTg) { alert('Тестовый режим вне Telegram. Боту ушло бы:\n\n' + JSON.stringify(order, null, 2)); return; }
@@ -486,6 +508,11 @@ if (inTg) {
   $('fallbackSend').hidden = false;
   $('fallbackSend').onclick = submit;
 }
+/* Дата установки — не раньше завтрашнего дня */
+(() => {
+  const d = new Date(Date.now() + 864e5), p = n => String(n).padStart(2, '0');
+  $('instDate').min = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+})();
 applyLang();
 render();
 
