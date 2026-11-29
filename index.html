@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Стеклянные душевые — Клиент</title>
+<title>Стеклянные душевые — кабинет клиента</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+
 :root{
   --bg:var(--tg-theme-secondary-bg-color,#eef1f4);
   --card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#ffffff));
@@ -14,8 +15,8 @@
   --accent:var(--tg-theme-button-color,#2a8bd8);
   --on-accent:var(--tg-theme-button-text-color,#ffffff);
   --danger:var(--tg-theme-destructive-text-color,#d64545);
-  --line:color-mix(in srgb,var(--hint) 24%,transparent);
-  --soft:color-mix(in srgb,var(--hint) 11%,transparent);
+  --line:color-mix(in srgb,var(--hint) 28%,transparent);
+  --soft:color-mix(in srgb,var(--hint) 12%,transparent);
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){
@@ -28,516 +29,633 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:620px;margin:0 auto;padding:12px 12px calc(36px + env(safe-area-inset-bottom,0px))}
-.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
-.r1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h1{font-size:19px;font-weight:700;margin:0}
-h2{font-size:16px;font-weight:700;margin:0 0 8px}
-.meta{color:var(--hint);font-size:13px}
-.lang{display:inline-flex;background:var(--soft);border-radius:10px;padding:2px}
-.lang button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.schema-box{background:var(--soft);border-radius:14px;padding:10px;margin-top:8px;text-align:center}
-.schema-box svg{width:100%;max-height:220px;height:auto}
-.price-big{font-size:24px;font-weight:800;text-align:center;margin-top:8px;font-variant-numeric:tabular-nums}
-.works-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
-.work-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);cursor:pointer}
-.work-thumb{height:110px;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.work-thumb img{width:100%;height:100%;object-fit:cover}
-.work-cap{padding:7px 9px;font-size:12.5px;font-weight:600}
-.opt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
-.choice{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
-.choice.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.fit-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;cursor:pointer}
-.fit-row.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.fit-left{display:flex;align-items:center;gap:8px}
-.fit-img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:var(--soft);flex:0 0 36px}
-.fit-plus{color:var(--accent);font-weight:700;font-size:13px;white-space:nowrap}
-.num-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-label{display:block;font-size:12px;color:var(--hint);margin-top:6px}
-input,select,textarea{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;margin-top:4px}
-.switch-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);margin-top:8px}
-.btn{width:100%;height:46px;border:0;border-radius:13px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
-.softbtn{width:100%;height:42px;border:0;border-radius:12px;background:var(--soft);color:var(--accent);font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
-.ord{border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-top:8px}
-.badge{font-size:12px;padding:2px 9px;border-radius:999px;font-weight:600}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
-.modal-card{background:var(--card);color:var(--text);border-radius:16px;max-width:480px;width:100%;padding:14px;max-height:88vh;overflow:auto}
-.modal-card img{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:var(--soft)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90%;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:12px 12px calc(28px + env(safe-area-inset-bottom,0px))}
+section{background:var(--card);border-radius:16px;padding:14px 14px 16px;margin-bottom:10px}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.plan{padding:6px 6px 14px}
+.plan svg{display:block;width:100%;height:auto}
+.price{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px}
+.price b{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.price small{color:var(--hint);font-size:13px;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--text);
+  font:inherit;font-size:14px;cursor:pointer;padding:0;overflow:hidden;text-align:left}
+.card .ph{aspect-ratio:4/3;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ph svg{width:62%;height:auto}
+.card .nm{padding:8px 10px 9px;line-height:1.3}
+.card .nm small{display:block;color:var(--hint);font-size:12.5px}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.seg button{border:1.5px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:8px;font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cat+.cat{margin-top:14px}
+.cat h3{font-size:14px;font-weight:600;margin:0 0 6px;color:var(--hint)}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);border-radius:12px;background:transparent;
+  color:var(--text);font:inherit;font-size:15px;padding:6px 12px 6px 6px;cursor:pointer;text-align:left}
+.row+.row{margin-top:6px}
+.row .th{flex:none;width:52px;height:52px;border-radius:9px;background:var(--soft);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--hint)}
+.row .th img{width:100%;height:100%;object-fit:cover}
+.row .nm{flex:1;min-width:0}
+.row .pr{flex:none;color:var(--hint);font-size:14px;font-variant-numeric:tabular-nums}
+.row[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.row[aria-pressed="true"] .pr{color:var(--accent)}
+.num{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.num+.num{border-top:1px solid var(--line)}
+.num .ctl{display:flex;align-items:center;gap:6px}
+.num button{width:36px;height:36px;border-radius:10px;border:0;background:color-mix(in srgb,var(--accent) 12%,transparent);
+  color:var(--accent);font-size:20px;line-height:1;cursor:pointer}
+.num input{width:76px;height:36px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:transparent;
+  color:var(--text);font:inherit;font-variant-numeric:tabular-nums}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0;cursor:pointer}
+.sw+.sw{border-top:1px solid var(--line)}
+.sw small{display:block;color:var(--hint);font-size:13px}
+.sw input{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{left:21px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;color:var(--hint);margin-bottom:4px}
+.field input,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit}
+.field textarea{min-height:64px;resize:vertical}
+.field.err input{border-color:var(--danger)}
+.field .msg{display:none;color:var(--danger);font-size:13px;margin-top:4px}
+.field.err .msg{display:block}
+.phone{display:flex;gap:8px}
+.phone button{flex:none;border:0;border-radius:12px;padding:0 12px;background:color-mix(in srgb,var(--accent) 12%,transparent);
+  color:var(--accent);font:inherit;font-size:14px;cursor:pointer}
+.send{width:100%;height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.zoom img{max-width:100%;max-height:100%;border-radius:12px}
+.tip{font-size:12.5px;color:var(--hint);margin:8px 0 0}
+.seg button small{display:block;font-size:12px;color:var(--hint);font-variant-numeric:tabular-nums}
+.due{display:block;max-width:100%;margin-top:10px;padding:7px 14px;border-radius:14px;font-size:15px;font-weight:600;text-align:center;line-height:1.35;
+  color:#14866f;background:color-mix(in srgb,#159a86 14%,transparent)}
+.due small{display:block;font-size:12.5px;font-weight:500;color:inherit;opacity:.85}
+.due:empty{display:none}
+.days{display:flex;gap:6px;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:none;width:62px;padding:7px 0;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--text);
+  font:inherit;cursor:pointer;text-align:center;line-height:1.25}
+.days button b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.days button small{display:block;font-size:12px;color:var(--hint)}
+.days button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.days button.first small{color:#14866f;font-weight:600}
+#slots{margin-top:10px}
+.plan{position:relative}
+.lang{position:absolute;top:10px;left:10px;display:flex;background:var(--soft);border-radius:9px;padding:2px;z-index:2}
+.lang button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:13px;font-weight:600;padding:4px 9px;border-radius:7px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--card);color:var(--text)}
+.works{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}
+.works::-webkit-scrollbar{display:none}
+.work{flex:none;width:150px;scroll-snap-align:start;border:0;padding:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.work img{width:150px;height:190px;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}
+.work span{display:block;font-size:13px;color:var(--hint);margin-top:5px;line-height:1.3}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- Кабинет клиента ---------- */
+.hero{padding:14px 14px 12px}
+.brand{font-size:19px;font-weight:700;margin:0;line-height:1.25}
+.hero .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero .lang{position:static;flex:none}
+#profile{margin-top:3px;font-size:13.5px;color:var(--hint)}
+#profile b{color:var(--text);font-weight:600}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:3px;margin-top:12px}
+.views button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:14.5px;font-weight:600;padding:9px 4px;border-radius:10px;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.views small{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:12px;line-height:18px}
+.warnbox{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e0a030 16%,transparent);font-size:14px;line-height:1.4}
+.warnbox button{margin-top:8px}
+.ocard{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.ocard .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.onum{font-size:17px;font-weight:700}
+.badge{font-size:12.5px;padding:3px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 4px}
+.steps i{display:block;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:#159a86}
+.steps i.now{background:var(--accent)}
+.slabels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11.5px;color:var(--hint);text-align:center}
+.slabels .now{color:var(--text);font-weight:600}
+.oit{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14.5px;line-height:1.35}
+.oit+.oit{margin-top:6px}
+.oit .meta{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.oinfo{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:4px;font-size:14px}
+.oinfo div{display:flex;justify-content:space-between;gap:10px}
+.oinfo span:first-child{color:var(--hint)}
+.oinfo b{font-variant-numeric:tabular-nums}
+.ototal{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+.ototal b{font-size:20px;font-variant-numeric:tabular-nums}
+.more{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;padding:8px 0 0;cursor:pointer}
+.odet{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px;line-height:1.5}
+.odet b{display:block;font-size:14px}
+.odet+.odet{margin-top:6px}
+.empty{text-align:center;color:var(--hint);padding:36px 12px;line-height:1.5}
+.qtyrow{display:flex;align-items:center;justify-content:space-between;padding-top:8px;margin-top:6px;border-top:1px solid var(--line)}
+.reqsec textarea{width:100%;min-height:76px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit;resize:vertical}
+.summary{font-size:13.5px;color:var(--hint);line-height:1.45;margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.summary b{color:var(--text)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;background:var(--text);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.show{opacity:1}
 </style>
 </head>
 <body>
 <main>
-  <div class="card">
+  <section class="hero">
     <div class="r1">
-      <div>
-        <h1 id="tBrand">Стеклянные душевые</h1>
-        <div class="meta" id="profileInfo">Загрузка…</div>
-      </div>
-      <div class="lang">
-        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
-        <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
-      </div>
+      <div><p class="brand" id="brand">Стеклянные душевые</p><div id="profile">…</div></div>
+      <div class="lang" role="group" aria-label="Язык / Til"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="uz">UZ</button></div>
     </div>
-    <div class="schema-box">
-      <div class="meta" id="schemaTop">Высота 1950 мм</div>
-      <svg id="planSvg" viewBox="0 0 280 180"></svg>
+    <div class="views" role="tablist">
+      <button type="button" data-view="orders" aria-pressed="true"><span data-i18n="tabOrders">Мои заказы</span><small id="ordCount" hidden></small></button>
+      <button type="button" data-view="calc" aria-pressed="false" data-i18n="tabCalc">Рассчитать кабину</button>
     </div>
-    <div class="price-big" id="livePrice">0 сум</div>
-    <div class="meta" style="text-align:center" id="tApprox">Примерный расчёт. Точную цену мастер назовёт после замера.</div>
-    <button class="softbtn" type="button" id="sharePhoneBtn">📱 <span id="tPhoneBtn">Обновить номер телефона</span></button>
-  </div>
+    <div class="warnbox" id="phoneWarn" hidden><span data-i18n="needPhone">Укажите номер телефона, чтобы менеджер мог вам перезвонить.</span><br>
+      <button type="button" class="send" id="phoneBtn" style="height:40px" data-i18n="sharePhone">📱 Поделиться номером</button></div>
+  </section>
 
-  <div class="card" id="worksCard">
-    <h2 id="tWorks">Наши работы</h2>
-    <div class="works-grid" id="worksGrid"></div>
-  </div>
+  <div id="vOrders"><div class="empty" data-i18n="loading">Загрузка…</div></div>
 
-  <div class="card">
-    <h2 id="tCabin">Кабина</h2>
-    <div class="opt-grid" id="cabinsGrid"></div>
+  <div id="vCalc" hidden>
+    <section class="plan">
+      <svg id="plan" viewBox="0 0 320 252" role="img" aria-label="Схема кабины, вид сверху"></svg>
+      <div class="price"><b id="price">—</b><small data-i18n="note">Ориентировочная цена по вашим размерам.</small>
+        <span class="due" id="dueLine"></span></div>
+    </section>
 
-    <div class="num-grid">
-      <div>
-        <label id="tW">Ширина, мм</label>
-        <input id="cW" type="number" value="900" min="400" max="3000">
-      </div>
-      <div id="depthWrap">
-        <label id="tD">Глубина, мм</label>
-        <input id="cD" type="number" value="900" min="400" max="2500">
-      </div>
-      <div>
-        <label id="tH">Высота, мм</label>
-        <input id="cH" type="number" value="1950" min="1200" max="2800">
-      </div>
-    </div>
+    <section id="worksSection" hidden>
+      <h2 data-i18n="works">Наши работы</h2>
+      <div class="works" id="works"></div>
+    </section>
 
-    <div class="opt-grid" style="margin-top:10px">
-      <div>
-        <label id="tGlass">Стекло</label>
-        <select id="cGlass"></select>
-      </div>
-      <div>
-        <label id="tThick">Толщина</label>
-        <select id="cThick"></select>
-      </div>
-    </div>
+    <section>
+      <h2 data-i18n="cabin">Кабина</h2>
+      <div class="cards" id="cabins"></div>
+    </section>
 
-    <div style="margin-top:12px">
-      <h2 id="tFittings">Фурнитура</h2>
-      <div id="fittingsBox"></div>
-      <div class="meta" style="margin-top:6px" id="tTapZoom">Нажмите на фото ещё раз, чтобы рассмотреть поближе.</div>
-    </div>
+    <section>
+      <h2 data-i18n="sizes">Размеры, мм</h2>
+      <div class="num" data-field="width"><span data-i18n="width">Ширина</span><div class="ctl"><button type="button" class="minus" aria-label="−">−</button><input inputmode="numeric" aria-label="Ширина"><button type="button" class="plus" aria-label="+">+</button></div></div>
+      <div class="num" data-field="depth" id="depthRow"><span data-i18n="depth">Глубина</span><div class="ctl"><button type="button" class="minus" aria-label="−">−</button><input inputmode="numeric" aria-label="Глубина"><button type="button" class="plus" aria-label="+">+</button></div></div>
+      <div class="num" data-field="height"><span data-i18n="height">Высота</span><div class="ctl"><button type="button" class="minus" aria-label="−">−</button><input inputmode="numeric" aria-label="Высота"><button type="button" class="plus" aria-label="+">+</button></div></div>
+      <div class="num" data-field="qty"><span data-i18n="qty">Количество, шт.</span><div class="ctl"><button type="button" class="minus" aria-label="−">−</button><input inputmode="numeric" aria-label="Количество"><button type="button" class="plus" aria-label="+">+</button></div></div>
+    </section>
 
-    <div class="switch-row">
-      <div>
-        <b id="tTray">Поддон</b>
-        <div class="meta" id="tTraySub">Под размер кабины</div>
-      </div>
-      <input type="checkbox" id="cTray" style="width:20px;height:20px;margin:0">
-    </div>
+    <section>
+      <h2 data-i18n="glass">Стекло</h2>
+      <div class="cards" id="glass"></div>
+      <div class="seg" id="thick"></div>
+    </section>
 
-    <div class="switch-row">
-      <div>
-        <b id="tInstall">Установка</b>
-        <div class="meta" id="tInstallSub">Мастер приедет, замерит и установит</div>
-      </div>
-      <input type="checkbox" id="cInstall" checked style="width:20px;height:20px;margin:0">
-    </div>
-  </div>
+    <section id="fitSection">
+      <h2 data-i18n="fittings">Фурнитура</h2>
+      <div id="fittings"></div>
+      <p class="tip" data-i18n="tip">Нажмите на фото ещё раз, чтобы рассмотреть поближе.</p>
+    </section>
 
-  <div class="card">
-    <h2 id="tReqTitle">Оставить заявку / комментарий</h2>
-    <div class="meta" id="tReqSub">Напишите пожелания по заказу — менеджер свяжется с вами по телефону и оформит заказ.</div>
-    <textarea id="reqText" rows="3" placeholder="Например: нужна угловая кабина 900×900, перезвоните после 17:00"></textarea>
-    <button class="btn" type="button" id="sendReqBtn">Отправить менеджеру</button>
-  </div>
+    <section>
+      <label class="sw"><span><span data-i18n="tray">Поддон</span><small data-i18n="trayNote">Под размер кабины</small></span><input type="checkbox" id="tray" checked></label>
+      <label class="sw"><span><span data-i18n="install">Установка</span><small data-i18n="installNote">Мастер приедет и установит</small></span><input type="checkbox" id="install" checked></label>
+    </section>
 
-  <div class="card">
-    <div class="r1">
-      <h2 id="tHistTitle" style="margin:0">История заказов</h2>
-      <button type="button" id="reloadBtn" style="border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer">↻</button>
-    </div>
-    <div id="ordersBox"><div class="meta" style="padding:12px 0">Загрузка…</div></div>
+    <section class="reqsec">
+      <h2 data-i18n="reqTitle">Отправить расчёт менеджеру</h2>
+      <div class="summary" id="summary"></div>
+      <textarea id="reqText" data-i18n-ph="reqPh" placeholder="Пожелания: удобное время для звонка, адрес, особенности ванной"></textarea>
+      <button type="button" class="send" id="sendReq" style="margin-top:10px" data-i18n="sendBtn">Отправить менеджеру</button>
+      <p class="tip" data-i18n="reqNote">Менеджер перезвонит, уточнит детали и оформит заказ — он появится во вкладке «Мои заказы».</p>
+    </section>
   </div>
 </main>
-
-<div class="modal" id="photoModal" hidden>
-  <div class="modal-card">
-    <div class="r1" style="margin-bottom:8px">
-      <b id="modalTitle">Фото</b>
-      <button type="button" id="closeModal" style="border:0;background:var(--soft);color:var(--text);border-radius:8px;padding:4px 10px;cursor:pointer">✕</button>
-    </div>
-    <img id="modalImg" src="" alt="">
-  </div>
-</div>
-
+<div class="zoom" id="zoom" hidden><img alt=""></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script>
+/* Адрес Apps Script берётся из config.js */
 const WEBAPP_URL = String((window.APP_CONFIG && window.APP_CONFIG.WEBAPP_URL) || '').trim();
-const urlUid = new URLSearchParams(location.search).get('uid') || '';
 const tg = window.Telegram && window.Telegram.WebApp;
+const QS = new URLSearchParams(location.search);
 const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-const resolvedUid = (tgUser && tgUser.id) ? String(tgUser.id) : urlUid;
-const inTg = !!(resolvedUid || (tg && (tg.initData || (tg.platform && tg.platform !== 'unknown'))));
+/* Вход: подпись Telegram (initData) или подписанная ссылка из бота (uid + sig) */
+const UID = tgUser && tgUser.id ? String(tgUser.id) : (QS.get('uid') || '');
+const SIG = QS.get('sig') || '';
+const canLogin = !!((tg && tg.initData) || (UID && SIG));
+const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
 
+/* ---------- Тексты: русский и узбекский (латиница) ---------- */
 const I18N = {
   ru: {
-    brand: 'Стеклянные душевые',
-    approx: 'Примерный расчёт. Точную цену мастер назовёт после замера.',
-    phoneBtn: 'Обновить номер телефона',
-    works: 'Наши работы',
-    cabin: 'Кабина',
-    w: 'Ширина, мм',
-    d: 'Глубина, мм',
-    h: 'Высота, мм',
-    glass: 'Стекло',
-    thick: 'Толщина',
-    fittings: 'Фурнитура',
-    tapZoom: 'Нажмите на фото ещё раз, чтобы рассмотреть поближе.',
-    tray: 'Поддон',
-    traySub: 'Под размер кабины',
-    install: 'Установка',
-    installSub: 'Мастер приедет, замерит и установит',
-    reqTitle: 'Оставить заявку / комментарий',
-    reqSub: 'Напишите пожелания по заказу — менеджер свяжется с вами по телефону и оформит заказ.',
-    reqPh: 'Например: нужна угловая кабина 900×900, перезвоните после 17:00',
-    sendBtn: 'Отправить менеджеру',
-    histTitle: 'История заказов',
-    noOrders: 'У вас пока нет оформленных заказов',
-    openInBot: 'Откройте приложение через кнопку в Telegram-боте',
-    sentOk: 'Заявка отправлена менеджеру!',
-    emptyMsg: 'Напишите текст заявки',
-    sum: 'сум',
-    heightShort: 'Высота'
+    title: 'Стеклянные душевые — кабинет', brand: 'Стеклянные душевые', loading: 'Загрузка…',
+    tabOrders: 'Мои заказы', tabCalc: 'Рассчитать кабину',
+    needPhone: 'Укажите номер телефона, чтобы менеджер мог вам перезвонить.', sharePhone: '📱 Поделиться номером',
+    openInBot: 'Откройте кабинет кнопкой «📦 Мои заказы» в Telegram-боте, чтобы видеть свои заказы. Калькулятор работает и так.',
+    noOrders: 'У вас пока нет заказов.\nРассчитайте кабину и отправьте расчёт менеджеру — он перезвонит и оформит заказ.',
+    toCalc: 'Рассчитать кабину', guest: 'Гость',
+    note: 'Ориентировочная цена по вашим размерам.', note1: 'Ориентировочно. Точную цену мастер назовёт после замера.',
+    works: 'Наши работы', cabin: 'Кабина', sizes: 'Размеры, мм', width: 'Ширина', depth: 'Глубина', height: 'Высота', qty: 'Количество, шт.',
+    glass: 'Стекло', fittings: 'Фурнитура', tip: 'Нажмите на фото ещё раз, чтобы рассмотреть поближе.',
+    tray: 'Поддон', trayNote: 'Под размер кабины', install: 'Установка', installNote: 'Мастер приедет и установит', installNote1: 'Мастер приедет, замерит и установит',
+    reqTitle: 'Отправить расчёт менеджеру', reqPh: 'Пожелания: удобное время для звонка, адрес, особенности ванной',
+    sendBtn: 'Отправить менеджеру', reqNote: 'Менеджер перезвонит, уточнит детали и оформит заказ — он появится во вкладке «Мои заказы».',
+    sent: 'Отправлено! Менеджер скоро свяжется с вами', needLogin: 'Откройте кабинет через бота, чтобы отправить расчёт',
+    sum: 'сум', cm: 'мм', mm: 'мм', included: 'входит', heightOf: 'Высота', each: 'за 1 шт.', total: 'Итого',
+    due: 'Будет готово к {d}', dueDays: 'изготовление {n} раб. дн.',
+    'Распашные': 'Распашные двери', 'Раздвижные': 'Раздвижные двери',
+    wd: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
+    st: { 'Новый': 'Принят', 'Замер': 'Замер', 'В работе': 'В работе', 'Готов': 'Готов', 'Установлен': 'Установлен', 'Отменён': 'Отменён' },
+    steps: ['Принят', 'В работе', 'Готов', 'Установлен'],
+    order: 'Заказ', orderTotal: 'Сумма заказа', paid: 'Оплачено', left: 'Осталось оплатить', paidAll: 'Оплачен полностью',
+    readyBy: 'Будет готово', installAt: 'Установка', address: 'Адрес', more: 'Подробнее', less: 'Свернуть',
+    pcs: 'шт.', trayY: 'с поддоном', trayN: 'без поддона', instY: 'с установкой', instN: 'без установки', thickness: 'толщина'
   },
   uz: {
-    brand: 'Shisha dush kabinalar',
-    approx: 'Taxminiy hisob. Aniq narxni usta oʻlchovdan keyin aytadi.',
-    phoneBtn: 'Telefon raqamini yangilash',
-    works: 'Bizning ishlarimiz',
-    cabin: 'Kabina',
-    w: 'Kengligi, mm',
-    d: 'Chuqurligi, mm',
-    h: 'Balandligi, mm',
-    glass: 'Oyna',
-    thick: 'Qalinligi',
-    fittings: 'Furnitura',
-    tapZoom: 'Yaqinroq koʻrish uchun rasmni yana bosing.',
-    tray: 'Poddon',
-    traySub: 'Kabina oʻlchamiga mos',
-    install: 'Oʻrnatish',
-    installSub: 'Usta kelib oʻlchaydi va oʻrnatadi',
-    reqTitle: 'Ariza / izoh qoldirish',
-    reqSub: 'Buyurtma bo‘yicha istaklaringizni yozing — menejer siz bilan bog‘lanib buyurtmani rasmiylashtiradi.',
-    reqPh: 'Masalan: 900×900 burchakli kabina kerak, 17:00 dan keyin qo‘ng‘iroq qiling',
-    sendBtn: 'Menejerga yuborish',
-    histTitle: 'Buyurtmalar tarixi',
-    noOrders: 'Sizda hali rasmiylashtirilgan buyurtmalar yo‘q',
-    openInBot: 'Ilovani Telegram-botdagi tugma orqali oching',
-    sentOk: 'Ariza menejerga yuborildi!',
-    emptyMsg: 'Ariza matnini kiriting',
-    sum: 'so‘m',
-    heightShort: 'Balandligi'
+    title: 'Shisha dush kabinalari — kabinet', brand: 'Shisha dush kabinalari', loading: 'Yuklanmoqda…',
+    tabOrders: 'Buyurtmalarim', tabCalc: 'Kabinani hisoblash',
+    needPhone: 'Menejer qoʻngʻiroq qilishi uchun telefon raqamingizni kiriting.', sharePhone: '📱 Raqamni ulashish',
+    openInBot: 'Buyurtmalaringizni koʻrish uchun kabinetni Telegram-botdagi «📦 Buyurtmalarim» tugmasi orqali oching. Kalkulyator shundoq ham ishlaydi.',
+    noOrders: 'Sizda hali buyurtmalar yoʻq.\nKabinani hisoblang va menejerga yuboring — u qoʻngʻiroq qilib buyurtmani rasmiylashtiradi.',
+    toCalc: 'Kabinani hisoblash', guest: 'Mehmon',
+    note: 'Oʻlchamlaringiz boʻyicha taxminiy narx.', note1: 'Taxminiy. Aniq narxni usta oʻlchovdan keyin aytadi.',
+    works: 'Bizning ishlarimiz', cabin: 'Kabina', sizes: 'Oʻlchamlar, mm', width: 'Eni', depth: 'Chuqurligi', height: 'Balandligi', qty: 'Soni, dona',
+    glass: 'Oyna', fittings: 'Furnitura', tip: 'Kattaroq koʻrish uchun suratni yana bir marta bosing.',
+    tray: 'Poddon', trayNote: 'Kabina oʻlchamiga mos', install: 'Oʻrnatish', installNote: 'Usta kelib oʻrnatib beradi', installNote1: 'Usta kelib, oʻlchab, oʻrnatib beradi',
+    reqTitle: 'Hisobni menejerga yuborish', reqPh: 'Istaklar: qoʻngʻiroq uchun qulay vaqt, manzil, hammom xususiyatlari',
+    sendBtn: 'Menejerga yuborish', reqNote: 'Menejer qoʻngʻiroq qilib, tafsilotlarni aniqlaydi va buyurtmani rasmiylashtiradi — u «Buyurtmalarim»da paydo boʻladi.',
+    sent: 'Yuborildi! Menejer tez orada bogʻlanadi', needLogin: 'Hisobni yuborish uchun kabinetni bot orqali oching',
+    sum: 'soʻm', cm: 'mm', mm: 'mm', included: 'narxga kiradi', heightOf: 'Balandligi', each: '1 dona', total: 'Jami',
+    due: '{d} gacha tayyor boʻladi', dueDays: 'tayyorlash {n} ish kuni',
+    'Распашные': 'Ochiladigan eshik', 'Раздвижные': 'Surma eshik',
+    wd: ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'],
+    st: { 'Новый': 'Qabul qilindi', 'Замер': 'Oʻlchov', 'В работе': 'Tayyorlanmoqda', 'Готов': 'Tayyor', 'Установлен': 'Oʻrnatildi', 'Отменён': 'Bekor qilindi' },
+    steps: ['Qabul qilindi', 'Tayyorlanmoqda', 'Tayyor', 'Oʻrnatildi'],
+    order: 'Buyurtma', orderTotal: 'Buyurtma summasi', paid: 'Toʻlangan', left: 'Toʻlash qoldi', paidAll: 'Toʻliq toʻlangan',
+    readyBy: 'Tayyor boʻladi', installAt: 'Oʻrnatish', address: 'Manzil', more: 'Batafsil', less: 'Yigʻish',
+    pcs: 'dona', trayY: 'poddon bilan', trayN: 'poddonsiz', instY: 'oʻrnatish bilan', instN: 'oʻrnatishsiz', thickness: 'qalinligi'
   }
 };
+let LANG = (() => {
+  const q = QS.get('lang');
+  if (q === 'ru' || q === 'uz') return q;
+  try { const s = localStorage.getItem('lang'); if (s === 'ru' || s === 'uz') return s; } catch (e) {}
+  return tgUser && /^uz/i.test(tgUser.language_code || '') ? 'uz' : 'ru';
+})();
+const t = k => (I18N[LANG] && I18N[LANG][k] !== undefined ? I18N[LANG][k] : I18N.ru[k] !== undefined ? I18N.ru[k] : k);
+const L = x => (LANG === 'uz' && x && x.name_uz ? x.name_uz : x ? x.name : '');
+const LC = f => (LANG === 'uz' && f.cat_uz ? f.cat_uz : f.cat);
+const thickLabel = v => String(v).replace('мм', t('mm'));
+const tm = k => (CAT.flags && CAT.flags.measure && I18N[LANG][k + '1'] ? I18N[LANG][k + '1'] : t(k));   // с этапом замера — «после замера»
 
-const S = {
-  lang: 'ru',
-  langPicked: false,
-  client: null,
-  orders: [],
-  catalog: { cabins: [], glass: [], fittings: [], works: [] },
-  prices: {},
+/* ---------- Каталог по умолчанию — пока не загрузится настоящий ---------- */
+let CAT = {
+  cabins: [{ id: 'c1', name: 'Угловая распашная', name_uz: 'Burchakli, ochiladigan', shape: 'Угловая', doors: 'Распашные', coef: 1, photo: '' }],
+  glass: [{ id: 'g1', name: 'Прозрачное', name_uz: 'Shaffof', price: 350000, photo: '' }],
+  fittings: [], works: [],
+  prices: { 'thick|8 мм': 1, 'tray|Да': 900000, 'tray|Нет': 0, 'install|Да': 500000, 'install|Нет': 0, 'markup|Наценка': 0 },
   thick: ['6 мм', '8 мм', '10 мм'],
-  flags: { sheetW: 2500, sheetH: 3200 },
-  cabinId: '',
-  pickedFittings: {}
+  flags: { measure: false, leadDays: 7, skipSunday: true, sheetW: 2500, sheetH: 3200 }
 };
+const S = { view: 'orders', client: null, orders: [], company: {}, loaded: false, error: '', open: {} };
+const st = { cabin: '', width: 900, depth: 900, height: 1950, qty: 1, glass: '', thick: '8 мм', fit: {} };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const t = k => (I18N[S.lang] || I18N.ru)[k] || k;
-const locName = o => (S.lang === 'uz' && o.name_uz) ? o.name_uz : o.name;
-const locCat = o => (S.lang === 'uz' && o.cat_uz) ? o.cat_uz : o.cat;
+const haptic = k => { try { inTg && tg.HapticFeedback && (k ? tg.HapticFeedback.notificationOccurred(k) : tg.HapticFeedback.selectionChanged()); } catch (e) {} };
+const P = (k, d) => (CAT.prices[k] !== undefined ? Number(CAT.prices[k]) : d);
+const cab = () => CAT.cabins.find(c => c.id === st.cabin) || CAT.cabins[0];
+const straight = () => cab().shape === 'Прямая';
+const fitsFor = c => CAT.fittings.filter(f => !f.cabins || !f.cabins.length || f.cabins.indexOf('все') >= 0 || f.cabins.indexOf(String(c.id).toLowerCase()) >= 0);
+const catsFor = c => fitsFor(c).reduce((a, f) => (a.indexOf(f.cat) < 0 ? a.concat([f.cat]) : a), []);
+const glassColor = n => /мат/i.test(n) ? '#bfd0d8' : /тонир|бронз|граф|сер|дым/i.test(n) ? '#6d7480' : '#6cc3e6';
+const metalColor = n => /ч[её]рн|black|qora/i.test(n) ? '#1d1f22' : /золот|gold|латун/i.test(n) ? '#c9a24a' : /бронз|медь/i.test(n) ? '#a0703c' : /бел/i.test(n) ? '#f3f3f3' : '#b9c0c8';
 
 let toastTimer;
-function toast(msg) {
-  const el = $('toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
-}
+function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800); }
 
-function openPhoto(title, url) {
-  if (!url) return;
-  $('modalTitle').textContent = title || 'Фото';
-  $('modalImg').src = url;
-  $('photoModal').hidden = false;
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tm(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  if (S.company && S.company.company && LANG === 'ru') $('brand').textContent = S.company.company;
 }
-$('closeModal').onclick = () => { $('photoModal').hidden = true; };
-$('photoModal').onclick = e => { if (e.target === $('photoModal')) $('photoModal').hidden = true; };
 
 async function api(action, payload) {
-  if (!WEBAPP_URL) throw new Error('Не настроен WEBAPP_URL в config.js');
-  const body = Object.assign({
-    action: action,
-    initData: (tg && tg.initData) || '',
-    uid: resolvedUid,
-    firstName: tgUser ? tgUser.first_name : '',
-    lastName: tgUser ? tgUser.last_name : '',
-    username: tgUser ? tgUser.username : '',
-    lang: S.lang
-  }, payload || {});
-  const r = await fetch(WEBAPP_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body)
-  });
+  if (!WEBAPP_URL) throw new Error('Не настроен адрес в config.js');
+  const body = Object.assign({ action: action, initData: (tg && tg.initData) || '', uid: UID, sig: SIG, lang: LANG,
+    firstName: tgUser ? tgUser.first_name : '', lastName: tgUser ? tgUser.last_name : '', username: tgUser ? tgUser.username : '' }, payload || {});
+  const r = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Ошибка сервера');
   return j;
 }
 
-function currentCabin() {
-  return (S.catalog.cabins || []).find(c => c.id === S.cabinId) || (S.catalog.cabins || [])[0] || { name: 'Угловая распашная', shape: 'Угловая', doors: 'Распашные', coef: 1 };
+/* Иконка формы, если нет фото */
+function shapeIcon(shape, doors) {
+  const w = 'fill="none" stroke="var(--hint)" stroke-width="5" stroke-linecap="round"';
+  const g = 'fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  const d = doors === 'Раздвижные' ? '<path d="M14 52H40M28 46H54" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>' : '';
+  if (shape === 'Пятиугольная') return `<svg viewBox="0 0 68 60"><path d="M8 6H60M8 6V54" ${w}/><path d="M8 54H28L60 26V6" ${g}/></svg>`;
+  if (shape === 'Прямая') return `<svg viewBox="0 0 68 60"><path d="M8 54V6H60V54" ${w}/>${d || `<path d="M8 50H60" ${g}/>`}</svg>`;
+  return `<svg viewBox="0 0 68 60"><path d="M8 6H60M8 6V54" ${w}/><path d="M60 6V50" ${g}/>${d || `<path d="M8 52H60" ${g}/>`}</svg>`;
 }
 
-function calcPreview() {
-  const cab = currentCabin();
-  const gl = (S.catalog.glass || []).find(g => g.name === $('cGlass').value) || (S.catalog.glass || [])[0];
-  const W = Number($('cW').value) || 0;
-  const D = cab.shape === 'Прямая' ? 0 : (Number($('cD').value) || 0);
-  const H = Number($('cH').value) || 0;
-  const areaM2 = ((W + D) * H) / 1e6 * (Number(cab.coef) || 1);
-  const thickCoef = S.prices['thick|' + $('cThick').value] !== undefined ? Number(S.prices['thick|' + $('cThick').value]) : 1;
-  const glassPrice = areaM2 * (Number(gl && gl.price) || 0) * thickCoef;
+/* ---------- Схема, вид сверху ---------- */
 
-  let fitSum = 0;
-  (S.catalog.fittings || []).forEach(f => {
-    if (S.pickedFittings[f.id]) fitSum += Number(f.price) || 0;
-  });
-
-  const traySum = $('cTray').checked ? (Number(S.prices['tray|Да']) || 0) : 0;
-  const instSum = $('cInstall').checked ? (Number(S.prices['install|Да']) || 0) : 0;
-  const mk = Number(S.prices['markup|Наценка']) || 0;
-  const total = Math.round((glassPrice + fitSum + traySum + instSum) * (1 + mk / 100) / 1000) * 1000;
-
-  $('livePrice').textContent = `${fmt(total)} ${t('sum')}`;
-  $('schemaTop').textContent = `${t('heightShort')} ${H} мм`;
-  drawPlan(cab, W, D);
-}
-
-function drawPlan(cab, W, D) {
-  const svg = $('planSvg');
-  if (cab.shape === 'Прямая') {
-    svg.innerHTML = `
-      <rect x="65" y="25" width="150" height="75" fill="#dce2e8" stroke="#8b95a1" stroke-width="2"/>
-      <text x="140" y="67" text-anchor="middle" fill="#6b7480" font-size="12">${S.lang === 'uz' ? 'joy' : 'ниша'}</text>
-      <line x1="65" y1="102" x2="215" y2="102" stroke="#2a8bd8" stroke-width="5"/>
-      <text x="140" y="130" text-anchor="middle" fill="currentColor" font-size="12">${W} мм</text>`;
-    return;
+function drawPlan() {
+  const c = cab(), shape = c.shape, W = st.width, D = straight() ? Math.min(W, 900) : st.depth;
+  const s = Math.min(230 / W, 150 / D), w = W * s, d = D * s;
+  const x = (320 - w) / 2 + (straight() ? 0 : -10), y = 52;
+  const glass = glassColor(st.glass);
+  const profileCat = Object.keys(st.fit).find(k => /профил/i.test(k));
+  const metal = metalColor(profileCat ? st.fit[profileCat] : '');
+  const C = [x + w / 2, y + d / 2];
+  let floor, glassPts, door, walls;
+  if (shape === 'Пятиугольная') {
+    walls = `M${x - 6} ${y - 6}H${x + w + 6}M${x - 6} ${y - 6}V${y + d + 6}`;
+    const a = [x + w * 0.42, y + d], b = [x + w, y + d * 0.42];
+    floor = [[x, y], [x + w, y], b, a, [x, y + d]];
+    glassPts = [[x, y + d], a, b, [x + w, y]];
+    door = [a, b];
+  } else if (shape === 'Прямая') {
+    walls = `M${x - 6} ${y + d + 6}V${y - 6}H${x + w + 6}V${y + d + 6}`;
+    floor = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+    glassPts = [[x, y + d], [x + w, y + d]];
+    door = [[x, y + d], [x + w, y + d]];
+  } else {
+    walls = `M${x - 6} ${y - 6}H${x + w + 6}M${x - 6} ${y - 6}V${y + d + 6}`;
+    floor = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
+    glassPts = [[x, y + d], [x + w, y + d], [x + w, y]];
+    door = [[x, y + d], [x + w, y + d]];
   }
-  svg.innerHTML = `
-    <rect x="75" y="22" width="120" height="110" fill="rgba(42,139,216,0.12)" stroke="#8b95a1" stroke-width="2"/>
-    <line x1="75" y1="132" x2="195" y2="132" stroke="#2a8bd8" stroke-width="4"/>
-    <line x1="195" y1="22" x2="195" y2="132" stroke="#2a8bd8" stroke-width="4"/>
-    <text x="135" y="152" text-anchor="middle" fill="currentColor" font-size="12">${W} mm</text>
-    <text x="225" y="80" text-anchor="middle" fill="currentColor" font-size="12">${D} mm</text>`;
+  const Pt = p => p.map(q => q.map(n => n.toFixed(1)).join(' ')).join(' ');
+  const [A, B] = door, ux = B[0] - A[0], uy = B[1] - A[1], len = Math.hypot(ux, uy);
+  let nx = -uy / len, ny = ux / len;
+  if ((C[0] - A[0]) * nx + (C[1] - A[1]) * ny > 0) { nx = -nx; ny = -ny; }
+  let doorSvg;
+  if (c.doors === 'Раздвижные') {
+    const L = (t, o) => [A[0] + ux * t + nx * o, A[1] + uy * t + ny * o];
+    doorSvg = `<path d="M${Pt([L(0.02, -3)])}L${Pt([L(0.6, -3)])}M${Pt([L(0.4, 3)])}L${Pt([L(0.98, 3)])}" stroke="${glass}" stroke-width="5" stroke-linecap="round"/>`;
+  } else {
+    const r = len * 0.55, H = [A[0] + nx * r, A[1] + ny * r], Q = [A[0] + ux / len * r, A[1] + uy / len * r];
+    const K = [A[0] + (ux / len + nx) * r, A[1] + (uy / len + ny) * r];
+    doorSvg = `<path d="M${Pt([Q])}L${Pt([B])}" stroke="${glass}" stroke-width="5" stroke-linecap="round"/>`
+      + `<path d="M${Pt([A])}L${Pt([H])}" stroke="${glass}" stroke-width="5" stroke-linecap="round"/>`
+      + `<path d="M${Pt([H])}Q${Pt([K])} ${Pt([Q])}" stroke="var(--hint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>`;
+  }
+  const glassPath = glassPts.slice(0, -1).map((p, i) => [p, glassPts[i + 1]])
+    .filter(([p, q]) => !(p[0] === A[0] && p[1] === A[1] && q[0] === B[0] && q[1] === B[1]))
+    .map(([p, q]) => `M${Pt([p])}L${Pt([q])}`).join('');
+  const joints = glassPts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="${metal}" stroke="var(--card)" stroke-width="1.5"/>`).join('');
+  const tray = $('tray').checked;
+  const dimW = `<path d="M${x} ${y + d + 30}H${x + w}M${x} ${y + d + 25}v10M${x + w} ${y + d + 25}v10" stroke="var(--hint)" stroke-width="1"/>`
+    + `<text x="${x + w / 2}" y="${y + d + 47}" text-anchor="middle" font-size="13" fill="var(--hint)">${st.width} ${t('cm')}</text>`;
+  const dimD = straight() ? '' : `<path d="M${x + w + 26} ${y}V${y + d}M${x + w + 21} ${y}h10M${x + w + 21} ${y + d}h10" stroke="var(--hint)" stroke-width="1"/>`
+    + `<text x="${x + w + 36}" y="${y + d / 2 + 4}" font-size="13" fill="var(--hint)">${st.depth}</text>`;
+  $('plan').innerHTML =
+    `<polygon points="${Pt(floor)}" fill="${tray ? 'color-mix(in srgb,var(--accent) 9%,transparent)' : 'none'}" stroke="${tray ? 'color-mix(in srgb,var(--accent) 35%,transparent)' : 'none'}" stroke-dasharray="4 3"/>`
+    + (tray ? `<circle cx="${C[0] - w * 0.12}" cy="${C[1] - d * 0.12}" r="5" fill="none" stroke="var(--hint)" stroke-width="1.5"/>` : '')
+    + `<path d="${walls}" stroke="var(--hint)" stroke-width="12" stroke-linecap="square" opacity=".45" fill="none"/>`
+    + `<path d="${glassPath}" stroke="${glass}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+    + doorSvg + joints + dimW + dimD
+    + `<text x="308" y="18" text-anchor="end" font-size="13" fill="var(--hint)">${t('heightOf')} ${st.height} ${t('cm')}</text>`;
 }
 
-function renderCatalogUI() {
-  const works = S.catalog.works || [];
-  $('worksCard').hidden = works.length === 0;
-  $('worksGrid').innerHTML = works.map(w => `
-    <div class="work-item" data-w-url="${esc(w.photo)}" data-w-title="${esc(locName(w))}">
-      <div class="work-thumb">${w.photo ? `<img src="${esc(w.photo)}" alt="">` : '<span class="meta">Фото</span>'}</div>
-      <div class="work-cap">${esc(locName(w))}</div>
-    </div>`).join('');
-  document.querySelectorAll('.work-item').forEach(el => {
-    el.onclick = () => openPhoto(el.dataset.wTitle, el.dataset.wUrl);
-  });
+/* ======================= Калькулятор ======================= */
 
-  const cabins = S.catalog.cabins || [];
-  if (!S.cabinId && cabins[0]) S.cabinId = cabins[0].id;
-  $('cabinsGrid').innerHTML = cabins.map(c => `
-    <button type="button" class="choice ${c.id === S.cabinId ? 'active' : ''}" data-cab="${esc(c.id)}">
-      <b>${esc(locName(c))}</b>
-      <div class="meta">${esc(c.shape || '')}</div>
-    </button>`).join('');
-  document.querySelectorAll('[data-cab]').forEach(btn => {
-    btn.onclick = () => {
-      S.cabinId = btn.dataset.cab;
-      $('depthWrap').hidden = currentCabin().shape === 'Прямая';
-      renderCatalogUI();
-    };
-  });
-  $('depthWrap').hidden = currentCabin().shape === 'Прямая';
+function normalize() {
+  if (!CAT.cabins.some(c => c.id === st.cabin)) st.cabin = CAT.cabins[0] && CAT.cabins[0].id;
+  if (!CAT.glass.some(g => g.name === st.glass)) st.glass = CAT.glass[0] && CAT.glass[0].name;
+  if (CAT.thick.indexOf(st.thick) < 0) st.thick = CAT.thick[Math.min(1, CAT.thick.length - 1)];
+  const c = cab(), items = fitsFor(c), fit = {};
+  catsFor(c).forEach(k => { const list = items.filter(f => f.cat === k); fit[k] = list.some(f => f.name === st.fit[k]) ? st.fit[k] : list[0].name; });
+  st.fit = fit;
+}
 
-  const curGlass = $('cGlass').value;
-  $('cGlass').innerHTML = (S.catalog.glass || []).map(g => `<option value="${esc(g.name)}">${esc(locName(g))}</option>`).join('');
-  if (curGlass) $('cGlass').value = curGlass;
+const photoOr = (url, fallback) => (url ? `<img src="${esc(url)}" alt="" loading="lazy" data-zoom="${esc(url)}">` : fallback);
+const markupK = () => 1 + P('markup|Наценка', 0) / 100;
 
-  const curThick = $('cThick').value;
-  $('cThick').innerHTML = (S.thick || ['6 мм', '8 мм', '10 мм']).map(th => `<option value="${esc(th)}">${esc(th)}</option>`).join('');
-  if (curThick) $('cThick').value = curThick;
+function renderPicks() {
+  const c = cab();
+  $('cabins').innerHTML = CAT.cabins.map(x => `<button type="button" class="card" data-cabin="${esc(x.id)}" aria-pressed="${x.id === c.id}">
+    <span class="ph">${photoOr(x.photo, shapeIcon(x.shape, x.doors))}</span>
+    <span class="nm">${esc(L(x))}<small>${esc(t(x.doors))}</small></span></button>`).join('');
+  $('glass').innerHTML = CAT.glass.map(x => `<button type="button" class="card" data-glass="${esc(x.name)}" aria-pressed="${x.name === st.glass}">
+    <span class="ph">${photoOr(x.photo, `<svg viewBox="0 0 68 60"><rect x="10" y="6" width="48" height="48" rx="6" fill="${glassColor(x.name)}" opacity=".75"/></svg>`)}</span>
+    <span class="nm">${esc(L(x))}</span></button>`).join('');
+  $('thick').innerHTML = CAT.thick.map(v => `<button type="button" data-thick="${esc(v)}" aria-pressed="${v === st.thick}">${esc(thickLabel(v))}</button>`).join('');
+  const items = fitsFor(c), cats = catsFor(c);
+  $('fitSection').hidden = !cats.length;
+  $('fittings').innerHTML = cats.map(k => `<div class="cat"><h3>${esc(LC(items.find(f => f.cat === k)))}</h3>${items.filter(f => f.cat === k).map(f =>
+    `<button type="button" class="row" data-cat="${esc(k)}" data-name="${esc(f.name)}" aria-pressed="${st.fit[k] === f.name}">
+      <span class="th">${photoOr(f.photo, '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>')}</span>
+      <span class="nm">${esc(L(f))}</span>
+      <span class="pr">${f.price ? '+' + fmt(Math.round(f.price * markupK() / 1000) * 1000) : t('included')}</span></button>`).join('')}</div>`).join('');
+  const works = (CAT.works || []).filter(w => w.photo);
+  $('worksSection').hidden = !works.length;
+  $('works').innerHTML = works.map(w => `<button type="button" class="work" data-work="${esc(w.photo)}"><img src="${esc(w.photo)}" alt="" loading="lazy">${L(w) ? `<span>${esc(L(w))}</span>` : ''}</button>`).join('');
+}
 
-  const groups = {};
-  (S.catalog.fittings || []).forEach(f => {
-    const catName = locCat(f) || (S.lang === 'uz' ? 'Furnitura' : 'Фурнитура');
-    if (!groups[catName]) groups[catName] = [];
-    groups[catName].push(f);
-  });
-  $('fittingsBox').innerHTML = Object.keys(groups).map(catName => `
-    <div style="margin-top:8px">
-      <div class="meta" style="font-weight:700">${esc(catName)}</div>
-      ${groups[catName].map(f => {
-        const active = !!S.pickedFittings[f.id];
-        return `<div class="fit-row ${active ? 'active' : ''}" data-fit="${esc(f.id)}">
-          <div class="fit-left">
-            ${f.photo ? `<img class="fit-img" src="${esc(f.photo)}" alt="">` : '<div class="fit-img"></div>'}
-            <div><b>${esc(locName(f))}</b></div>
-          </div>
-          <div class="fit-plus">+${fmt(f.price)}</div>
-        </div>`;
-      }).join('')}
-    </div>`).join('');
+/* ---------- Цена: как на сервере — полотна по листу стекла, фурнитура, поддон, установка, наценка ---------- */
+function factoryArea(w, h, sw, sh) {
+  const fit = (a, b, W, H) => (a <= W && b <= H ? (a > W / 2 ? W : a) * (b > H / 2 ? H : b) : Math.ceil(a / W) * W * Math.ceil(b / H) * H);
+  return Math.min(fit(w, h, sw, sh), fit(h, w, sw, sh));
+}
+function panelWidths() {
+  const c = cab(), W = st.width, D = straight() ? 0 : st.depth, r50 = v => Math.round(v / 50) * 50;
+  if (c.shape === 'Пятиугольная') { const a = r50(W * 0.42), b = r50(D * 0.42); return [a, b, Math.round(Math.hypot(W - a, D - b))]; }
+  if (c.doors !== 'Раздвижные') { const door = W <= 800 ? W : Math.min(700, r50(W * 0.65)); return [door].concat(door < W ? [W - door] : [], D ? [D] : []); }
+  const p = Math.round((W + 100) / 2); return [p, p].concat(D ? [D] : []);
+}
+function calc() {
+  const c = cab(), g = CAT.glass.find(x => x.name === st.glass);
+  if (!c || !g) return 0;
+  const sw = Number(CAT.flags.sheetW) || 2500, sh = Number(CAT.flags.sheetH) || 3200;
+  const m2 = panelWidths().reduce((s, w) => s + factoryArea(w, st.height, sw, sh), 0) / 1e6;
+  const fit = Object.keys(st.fit).reduce((s, k) => { const it = CAT.fittings.find(f => f.cat === k && f.name === st.fit[k]); return s + (it ? Number(it.price) || 0 : 0); }, 0);
+  const total = m2 * (Number(g.price) || 0) * P('thick|' + st.thick, 1) * (Number(c.coef) || 1) + fit
+    + P('tray|' + ($('tray').checked ? 'Да' : 'Нет'), 0) + P('install|' + ($('install').checked ? 'Да' : 'Нет'), 0);
+  return Math.round(total * markupK() / 1000) * 1000;
+}
 
-  document.querySelectorAll('[data-fit]').forEach(row => {
-    row.onclick = () => {
-      const fid = row.dataset.fit;
-      if (S.pickedFittings[fid]) delete S.pickedFittings[fid];
-      else S.pickedFittings[fid] = true;
-      renderCatalogUI();
-    };
-  });
+/* ---------- Срок готовности: рабочие дни (воскресенье — выходной, если так настроено) ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const leadDays = () => Number(cab().lead) || Number(CAT.flags.leadDays) || 7;
+const workday = d => !(CAT.flags.skipSunday !== false && d.getDay() === 0);
+function addWorkdays(from, n) { const d = new Date(from); d.setHours(12, 0, 0, 0); while (n > 0) { d.setDate(d.getDate() + 1); if (workday(d)) n--; } return d; }
+const dayLabel = d => t('wd')[d.getDay()] + ', ' + pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1);
 
-  calcPreview();
+/* Расчёт текстом — для менеджера (по-русски, чтобы было единообразно) */
+function calcText() {
+  const c = cab(), u = calc();
+  return [c.name + ' ×' + st.qty + ', ' + st.width + (straight() ? '' : '×' + st.depth) + '×' + st.height + ' мм',
+    st.glass + ', ' + st.thick].concat(Object.keys(st.fit).map(k => k + ': ' + st.fit[k]),
+    ['Поддон: ' + ($('tray').checked ? 'да' : 'нет') + ', установка: ' + ($('install').checked ? 'да' : 'нет'),
+     '≈ ' + fmt(u) + ' сум за шт.' + (st.qty > 1 ? ', всего ≈ ' + fmt(u * st.qty) + ' сум' : '')]).join('\n');
+}
+
+function render() {
+  normalize();
+  renderPicks();
+  $('depthRow').hidden = straight();
+  drawPlan();
+  const u = calc(), due = addWorkdays(new Date(), leadDays());
+  $('price').textContent = fmt(u * st.qty) + ' ' + t('sum');
+  $('dueLine').innerHTML = '✓ ' + esc(t('due').replace('{d}', dayLabel(due))) + '<small>' + esc(t('dueDays').replace('{n}', leadDays())) + '</small>';
+  $('summary').innerHTML = `<b>${esc(L(cab()))} ×${st.qty}</b>, ${st.width}${straight() ? '' : '×' + st.depth}×${st.height} ${t('cm')}<br>`
+    + esc(L(CAT.glass.find(g => g.name === st.glass)) + ', ' + thickLabel(st.thick)) + '<br>'
+    + (st.qty > 1 ? `${fmt(u)} ${t('sum')} ${t('each')} · ` : '') + `<b>${t('total')}: ${fmt(u * st.qty)} ${t('sum')}</b>`;
+  document.querySelectorAll('.num').forEach(row => { const inp = row.querySelector('input'); if (document.activeElement !== inp) inp.value = st[row.dataset.field]; });
+}
+
+/* ======================= Мои заказы ======================= */
+
+const STEP_OF = { 'Новый': 0, 'Замер': 0, 'В работе': 1, 'Готов': 2, 'Установлен': 3 };
+const ST_COLOR = { 'Новый': '#2a8bd8', 'Замер': '#8a63d2', 'В работе': '#d98a1c', 'Готов': '#159a86', 'Установлен': '#3a9a3a', 'Отменён': '#8a9099' };
+const nmCab = ru => { const x = CAT.cabins.find(c => c.name === ru); return x ? L(x) : ru; };
+const nmGlass = ru => { const x = CAT.glass.find(c => c.name === ru); return x ? L(x) : ru; };
+function fitLine(str) {
+  return String(str || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
+    const i = x.indexOf(':'), c = i < 0 ? '' : x.slice(0, i).trim();
+    let n = (i < 0 ? x : x.slice(i + 1)).trim(); const q = /\s*×\s*(\d+)$/.exec(n); if (q) n = n.slice(0, q.index).trim();
+    const f = CAT.fittings.find(z => z.cat === c && z.name === n);
+    return (f ? LC(f) : c) + ': ' + (f ? L(f) : n) + (q ? ' ×' + q[1] : '');
+  }).join(', ');
+}
+const dateOnly = s => String(s || '').slice(0, 10);
+
+function orderCard(o) {
+  const col = ST_COLOR[o.status] || '#8a9099', its = Array.isArray(o.items) && o.items.length ? o.items : [], step = STEP_OF[o.status];
+  const paid = (Number(o.prepay) || 0) + (Number(o.extra) || 0), left = Math.max(0, (Number(o.price) || 0) - paid), open = S.open[o.num];
+  return `<div class="ocard">
+    <div class="r1"><span class="onum">${t('order')} №${esc(o.num)}</span><span class="badge" style="color:${col};background:${col}22">${esc(t('st')[o.status] || o.status)}</span></div>
+    <div class="meta">${esc(dateOnly(o.date))}</div>
+    ${o.status === 'Отменён' ? '' : `<div class="steps">${[0, 1, 2, 3].map(i => `<i class="${i < step ? 'on' : i === step ? 'now' : ''}"></i>`).join('')}</div>
+      <div class="slabels">${t('steps').map((l, i) => `<span class="${i === step ? 'now' : ''}">${esc(l)}</span>`).join('')}</div>`}
+    ${its.map(it => `<div class="oit"><span>${esc(nmCab(it.type))}${(Number(it.qty) || 1) > 1 ? ' <b>×' + it.qty + '</b>' : ''}</span><span class="meta">${esc(it.width)}${it.depth ? '×' + esc(it.depth) : ''}×${esc(it.height)}</span></div>`).join('')}
+    <div class="oinfo">
+      ${o.dueAt && step !== undefined && step < 2 ? `<div><span>${t('readyBy')}</span><b>${esc(dateOnly(o.dueAt))}</b></div>` : ''}
+      ${o.installAt ? `<div><span>${t('installAt')}</span><b>${esc(o.installAt)}</b></div>` : ''}
+      ${paid ? `<div><span>${t('paid')}</span><b>${fmt(paid)}</b></div>` : ''}
+      ${paid && left ? `<div><span>${t('left')}</span><b style="color:var(--danger)">${fmt(left)}</b></div>` : paid ? `<div><span></span><b style="color:#2f9e55">${t('paidAll')} ✓</b></div>` : ''}
+    </div>
+    <div class="ototal"><span class="meta">${t('orderTotal')}</span><b>${fmt(o.price)} ${t('sum')}</b></div>
+    ${open ? its.map((it, i) => `<div class="odet"><b>${i + 1}. ${esc(nmCab(it.type))} ×${esc(it.qty || 1)}</b>
+      ${esc(it.width)}${it.depth ? '×' + esc(it.depth) : ''}×${esc(it.height)} ${t('cm')}, ${esc(nmGlass(it.glass))}, ${esc(thickLabel(it.thick))}
+      ${it.fittings ? '<br>' + esc(fitLine(it.fittings)) : ''}<br>${esc(it.tray === 'Да' ? t('trayY') : t('trayN'))}, ${esc(it.install === 'Да' ? t('instY') : t('instN'))}
+      ${it.unitPrice ? `<br>${fmt(it.unitPrice)} ${t('sum')} × ${esc(it.qty || 1)} = <b style="display:inline">${fmt(it.unitPrice * (it.qty || 1))}</b>` : ''}</div>`).join('')
+      + (o.address ? `<div class="odet">${t('address')}: ${esc(o.address)}</div>` : '') : ''}
+    <button type="button" class="more" data-more="${esc(o.num)}">${open ? t('less') : t('more')}</button>
+  </div>`;
 }
 
 function renderOrders() {
-  if (!inTg) {
-    $('profileInfo').textContent = t('openInBot');
-    $('ordersBox').innerHTML = `<div class="meta">${esc(t('openInBot'))}</div>`;
-    return;
-  }
   const c = S.client;
-  if (c) {
-    const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || (tgUser && tgUser.first_name) || '';
-    $('profileInfo').innerHTML = `ID #${esc(c.id)} · <b>${esc(fio)}</b>${c.phone ? ' · ' + esc(c.phone) : ''}`;
-  }
-  if (!S.orders.length) {
-    $('ordersBox').innerHTML = `<div class="meta">${esc(t('noOrders'))}</div>`;
-    return;
-  }
-  $('ordersBox').innerHTML = S.orders.map(o => `
-    <div class="ord">
-      <div class="r1">
-        <b>№${esc(o.num)}</b>
-        <span class="badge" style="background:var(--soft)">${esc(o.status)}</span>
-      </div>
-      <div class="meta">${esc(o.type || '')} · <b>${fmt(o.price)} ${t('sum')}</b></div>
-    </div>`).join('');
+  $('profile').innerHTML = c ? `<b>${esc([c.lastName, c.firstName].filter(Boolean).join(' ') || (tgUser && tgUser.first_name) || '')}</b>${c.phone ? ' · ' + esc(c.phone) : ''}` : esc(canLogin ? t('loading') : t('guest'));
+  $('phoneWarn').hidden = !(S.loaded && c && !c.phone);
+  const n = S.orders.filter(o => o.status !== 'Отменён' && o.status !== 'Установлен').length;
+  $('ordCount').hidden = !n; $('ordCount').textContent = n;
+  if (!canLogin) { $('vOrders').innerHTML = `<div class="empty">${esc(t('openInBot'))}</div>`; return; }
+  if (S.error) { $('vOrders').innerHTML = `<div class="empty" style="color:var(--danger)">${esc(S.error)}</div>`; return; }
+  if (!S.loaded) { $('vOrders').innerHTML = `<div class="empty">${esc(t('loading'))}</div>`; return; }
+  $('vOrders').innerHTML = S.orders.length ? S.orders.map(orderCard).join('')
+    : `<div class="empty">${esc(t('noOrders')).replace('\n', '<br>')}<br><br><button type="button" class="send" data-view="calc" style="max-width:280px">${esc(t('toCalc'))}</button></div>`;
 }
 
-function applyLang() {
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
-  $('tBrand').textContent = t('brand');
-  $('tApprox').textContent = t('approx');
-  $('tPhoneBtn').textContent = t('phoneBtn');
-  $('tWorks').textContent = t('works');
-  $('tCabin').textContent = t('cabin');
-  $('tW').textContent = t('w');
-  $('tD').textContent = t('d');
-  $('tH').textContent = t('h');
-  $('tGlass').textContent = t('glass');
-  $('tThick').textContent = t('thick');
-  $('tFittings').textContent = t('fittings');
-  $('tTapZoom').textContent = t('tapZoom');
-  $('tTray').textContent = t('tray');
-  $('tTraySub').textContent = t('traySub');
-  $('tInstall').textContent = t('install');
-  $('tInstallSub').textContent = t('installSub');
-  $('tReqTitle').textContent = t('reqTitle');
-  $('tReqSub').textContent = t('reqSub');
-  $('reqText').placeholder = t('reqPh');
-  $('sendReqBtn').textContent = t('sendBtn');
-  $('tHistTitle').textContent = t('histTitle');
-  renderCatalogUI();
-  renderOrders();
+function showView(v) {
+  S.view = v;
+  document.querySelectorAll('.views [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  $('vOrders').hidden = v !== 'orders'; $('vCalc').hidden = v !== 'calc';
+  if (inTg) { if (v === 'calc') { tg.MainButton.setText(t('sendBtn')); tg.MainButton.show(); } else tg.MainButton.hide(); }
 }
 
-async function loadPublicCatalog() {
-  if (!WEBAPP_URL) return;
+/* ======================= События ======================= */
+
+document.querySelectorAll('.num').forEach(row => {
+  const f = row.dataset.field, inp = row.querySelector('input'), isQ = f === 'qty';
+  const clamp = n => (isQ ? Math.max(1, Math.min(99, Math.round(n))) : Math.max(300, Math.min(3000, Math.round(n))));
+  const set = n => { st[f] = clamp(n); inp.value = st[f]; render(); };
+  row.querySelector('.minus').onclick = () => { haptic(); set(st[f] - (isQ ? 1 : 10)); };
+  row.querySelector('.plus').onclick = () => { haptic(); set(st[f] + (isQ ? 1 : 10)); };
+  inp.oninput = () => { const n = parseInt(inp.value, 10); if (isQ ? n >= 1 && n <= 99 : n >= 300 && n <= 3000) { st[f] = n; render(); } };
+  inp.onblur = () => set(parseInt(inp.value, 10) || st[f]);
+});
+$('tray').onchange = $('install').onchange = () => { haptic(); render(); };
+
+document.body.addEventListener('click', e => {
+  const v = e.target.closest('[data-view]');
+  if (v) { haptic(); showView(v.dataset.view); window.scrollTo(0, 0); return; }
+  const lb = e.target.closest('[data-lang]');
+  if (lb) { LANG = lb.dataset.lang; try { localStorage.setItem('lang', LANG); } catch (err) {} haptic(); applyLang(); render(); renderOrders(); return; }
+  const mo = e.target.closest('[data-more]');
+  if (mo) { haptic(); S.open[mo.dataset.more] = !S.open[mo.dataset.more]; renderOrders(); return; }
+  const wk = e.target.closest('[data-work]');
+  if (wk) { $('zoom').querySelector('img').src = wk.dataset.work; $('zoom').hidden = false; return; }
+  const img = e.target.closest('[data-zoom]');
+  const btn = e.target.closest('[data-cabin],[data-glass],[data-thick],[data-cat]');
+  if (!btn) return;
+  if (img && btn.getAttribute('aria-pressed') === 'true') { $('zoom').querySelector('img').src = img.dataset.zoom; $('zoom').hidden = false; return; }
+  haptic();
+  if (btn.dataset.cabin) st.cabin = btn.dataset.cabin;
+  else if (btn.dataset.glass) st.glass = btn.dataset.glass;
+  else if (btn.dataset.thick) st.thick = btn.dataset.thick;
+  else st.fit[btn.dataset.cat] = btn.dataset.name;
+  render();
+});
+$('zoom').onclick = () => { $('zoom').hidden = true; };
+
+$('phoneBtn').onclick = () => {
+  if (!(tg && tg.requestContact)) return toast(t('needLogin'));
+  tg.requestContact((ok, ev) => {
+    const ph = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
+    if (ok && ph) api('clientUpdatePhone', { phone: ph }).then(r => { S.client = r.client; renderOrders(); haptic('success'); }).catch(err => toast(err.message));
+    else if (ok) setTimeout(load, 2000);                                  // номер придёт боту сообщением
+  });
+};
+
+async function sendRequest() {
+  if (!canLogin) return toast(t('needLogin'));
+  if (S.sending) return;
+  S.sending = true; if (inTg) tg.MainButton.showProgress();
   try {
-    const r = await fetch(WEBAPP_URL + '?action=catalog').then(res => res.json());
-    if (r && r.ok) {
-      S.catalog = { cabins: r.cabins || [], glass: r.glass || [], fittings: r.fittings || [], works: r.works || [] };
-      S.prices = r.prices || {};
-      S.thick = r.thick || ['6 мм', '8 мм', '10 мм'];
-      if (r.flags) S.flags = r.flags;
-      renderCatalogUI();
+    await api('clientComment', { comment: $('reqText').value.trim(), calc: calcText() });
+    $('reqText').value = ''; haptic('success'); toast(t('sent'));
+  } catch (err) { haptic('error'); toast(err.message); }
+  finally { S.sending = false; if (inTg) tg.MainButton.hideProgress(); }
+}
+$('sendReq').onclick = sendRequest;
+
+/* ======================= Загрузка ======================= */
+
+function useCatalog(d) {
+  if (!d || !d.cabins || !d.cabins.length) return;
+  CAT = { cabins: d.cabins, glass: d.glass || [], fittings: d.fittings || [], works: d.works || [],
+    prices: d.prices || CAT.prices, thick: d.thick || CAT.thick, flags: Object.assign({}, CAT.flags, d.flags || {}) };
+}
+
+async function load() {
+  S.error = '';
+  try {
+    if (canLogin) {
+      const r = await api('clientInit');
+      S.client = r.client || null; S.orders = r.orders || []; S.company = r.company || {};
+      useCatalog(Object.assign({}, r.catalog, { prices: r.prices, thick: r.thick, flags: r.flags }));
+      S.loaded = true;
+    } else if (WEBAPP_URL) {
+      useCatalog(await fetch(WEBAPP_URL + '?action=catalog').then(x => x.json()));
     }
-  } catch (e) {}
+  } catch (err) { S.error = err.message; }
+  applyLang(); render(); renderOrders();
+  if (S.loaded && !S.orders.length && S.view === 'orders' && !S.switched) { S.switched = true; showView('calc'); }
 }
 
-async function loadClient() {
-  await loadPublicCatalog();
-  if (!inTg) { renderOrders(); return; }
-  try {
-    const r = await api('clientInit');
-    S.client = r.client || null;
-    S.orders = r.orders || [];
-    if (r.catalog) S.catalog = r.catalog;
-    if (S.client && S.client.lang && !S.langPicked) S.lang = S.client.lang;
-    applyLang();
-  } catch (e) {
-    $('ordersBox').innerHTML = `<div class="meta" style="color:var(--danger)">${esc(e.message)}</div>`;
-  }
-}
-
-document.querySelectorAll('[data-lang]').forEach(b => {
-  b.onclick = () => { S.lang = b.dataset.lang; S.langPicked = true; applyLang(); };
-});
-['cW', 'cD', 'cH', 'cGlass', 'cThick', 'cTray', 'cInstall'].forEach(id => {
-  $(id).addEventListener('input', calcPreview);
-  $(id).addEventListener('change', calcPreview);
-});
-$('reloadBtn').onclick = loadClient;
-
-$('sharePhoneBtn').onclick = () => {
-  if (!inTg) return toast(t('openInBot'));
-  if (tg && tg.requestContact) {
-    tg.requestContact((ok, ev) => {
-      const phone = ev && ev.responseUnsafe && ev.responseUnsafe.contact && ev.responseUnsafe.contact.phone_number;
-      if (ok && phone) {
-        api('clientUpdatePhone', { phone: phone }).then(() => { toast('OK'); loadClient(); }).catch(e => toast(e.message));
-      } else if (ok) {
-        setTimeout(loadClient, 1500);
-      }
-    });
-  }
-};
-
-$('sendReqBtn').onclick = async () => {
-  const text = $('reqText').value.trim();
-  if (!text) return toast(t('emptyMsg'));
-  try {
-    await api('clientComment', { comment: text });
-    $('reqText').value = '';
-    toast(t('sentOk'));
-  } catch (e) {
-    toast(e.message);
-  }
-};
-
-if (tg) { tg.ready(); tg.expand(); }
-applyLang();
-loadClient();
+if (tg) { tg.ready(); tg.expand(); if (inTg) tg.MainButton.onClick(sendRequest); }
+applyLang(); render(); renderOrders(); showView(canLogin ? 'orders' : 'calc');
+load();
 </script>
 </body>
 </html>
