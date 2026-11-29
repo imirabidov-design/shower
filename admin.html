@@ -14,6 +14,7 @@
   --accent:var(--tg-theme-button-color,#2a8bd8);
   --on-accent:var(--tg-theme-button-text-color,#ffffff);
   --danger:var(--tg-theme-destructive-text-color,#d64545);
+  --ok:#2b9348;
   --line:color-mix(in srgb,var(--hint) 24%,transparent);
   --soft:color-mix(in srgb,var(--hint) 11%,transparent);
   color-scheme:light dark;
@@ -28,25 +29,34 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:780px;margin:0 auto;padding:12px 12px calc(36px + env(safe-area-inset-bottom,0px))}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:12px 12px calc(44px + env(safe-area-inset-bottom,0px))}
 .card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h1{font-size:20px;margin:0}
+h1{font-size:19px;margin:0}
 h2{font-size:16px;margin:0 0 8px}
-.meta{color:var(--hint);font-size:13px}
+h3{font-size:14px;margin:12px 0 6px}
+.meta{color:var(--hint);font-size:12.5px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .tab{border:0;border-radius:10px;padding:8px 12px;background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
-label{display:block;font-size:12.5px;color:var(--hint);margin-top:8px}
-input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;margin-top:4px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
-.btn{width:100%;height:44px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
-.softbtn{border:0;border-radius:10px;padding:8px 12px;background:var(--soft);color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:transparent;color:var(--text);font-size:12px;cursor:pointer}
+.chip.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+label{display:block;font-size:12px;color:var(--hint);margin-top:8px}
+input,select,textarea{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;margin-top:3px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.btn{width:100%;height:42px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
+.softbtn{border:0;border-radius:10px;padding:7px 11px;background:var(--soft);color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.dangerbtn{border:0;border-radius:10px;padding:7px 11px;background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .ord{border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-top:8px}
-.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;cursor:pointer}
+.fit-line{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:6px}
+.qty-box{display:inline-flex;align-items:center;gap:6px}
+.qbtn{width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--text);font-weight:700;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;cursor:pointer}
 .chk input{width:auto;margin:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
 .toast.show{opacity:1}
 </style>
 </head>
@@ -63,95 +73,87 @@ input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line)
   </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="newOrder" aria-selected="true">➕ Новый заказ</button>
-    <button class="tab" role="tab" data-tab="orders" aria-selected="false">📦 Заказы</button>
+    <button class="tab" role="tab" data-tab="orders" aria-selected="true">📦 Заказы</button>
+    <button class="tab" role="tab" data-tab="newOrder" aria-selected="false">➕ Новый заказ</button>
     <button class="tab" role="tab" data-tab="clients" aria-selected="false">👥 Клиенты</button>
+    <button class="tab" role="tab" data-tab="catalog" aria-selected="false">🗂 Каталог</button>
+    <button class="tab" role="tab" data-tab="prices" aria-selected="false">💰 Цены</button>
   </div>
 
-  <section id="panel-newOrder" class="card">
+  <!-- ЗАКАЗЫ + РЕДАКТОР ЗАКАЗА -->
+  <section id="panel-orders" class="card">
+    <div id="orderEditorWrap" hidden></div>
+    <div id="orderListWrap">
+      <h2>Заказы</h2>
+      <input id="orderSearch" placeholder="Поиск по №, имени, телефону, адресу…">
+      <div class="chips" id="statusChips"></div>
+      <div id="ordersList"><div class="meta" style="margin-top:8px">Загрузка…</div></div>
+    </div>
+  </section>
+
+  <!-- НОВЫЙ ЗАКАЗ -->
+  <section id="panel-newOrder" class="card" hidden>
     <h2>Новый заказ</h2>
     <label>Выбор из справочника клиентов</label>
     <select id="clientSelect"><option value="">— Новый клиент или выберите из списка —</option></select>
 
     <div class="grid2">
-      <div>
-        <label>Имя и фамилия</label>
-        <input id="fName" placeholder="Иван Иванов">
-      </div>
-      <div>
-        <label>Телефон</label>
-        <input id="fPhone" placeholder="+998 90 123 45 67">
-      </div>
+      <div><label>Имя и фамилия</label><input id="fName" placeholder="Иван Иванов"></div>
+      <div><label>Телефон</label><input id="fPhone" placeholder="+998 90 123 45 67"></div>
     </div>
+    <div class="grid2">
+      <div><label>Адрес объекта</label><input id="fAddress" placeholder="Чиланзар, 9-й квартал, дом 12"></div>
+      <div><label>Chat ID</label><input id="fChat" placeholder="Автоматически из клиента"></div>
+    </div>
+    <label>Комментарий</label>
+    <textarea id="fComment" rows="2"></textarea>
 
     <div class="grid2">
-      <div>
-        <label>Адрес объекта (необязательно)</label>
-        <input id="fAddress" placeholder="Чиланзар, 9-й квартал, дом 12">
-      </div>
-      <div>
-        <label>Chat ID (Telegram ID)</label>
-        <input id="fChat" placeholder="Автоматически из клиента">
-      </div>
+      <div><label>Кабина</label><select id="fType"></select></div>
+      <div><label>Стекло</label><select id="fGlass"></select></div>
+      <div><label>Толщина</label><select id="fThick"></select></div>
+      <div><label>Кол-во</label><input id="fQty" type="number" min="1" value="1"></div>
     </div>
-
-    <label>Комментарий к заказу</label>
-    <textarea id="fComment" rows="2" placeholder="Пожелания по заказу"></textarea>
-
     <div class="grid2">
-      <div>
-        <label>Модель кабины</label>
-        <select id="fType"></select>
-      </div>
-      <div>
-        <label>Стекло</label>
-        <select id="fGlass"></select>
-      </div>
-      <div>
-        <label>Толщина</label>
-        <select id="fThick"></select>
-      </div>
-      <div>
-        <label>Кол-во</label>
-        <input id="fQty" type="number" min="1" value="1">
-      </div>
+      <div><label>Ширина, мм</label><input id="fWidth" type="number" value="900"></div>
+      <div><label>Глубина, мм</label><input id="fDepth" type="number" value="900"></div>
+      <div><label>Высота, мм</label><input id="fHeight" type="number" value="1950"></div>
+      <div><label>Цена, сум</label><input id="fPrice" type="number" placeholder="Авто или вручную"></div>
     </div>
 
-    <div class="grid2">
-      <div>
-        <label>Ширина, мм</label>
-        <input id="fWidth" type="number" value="900">
-      </div>
-      <div>
-        <label>Глубина, мм</label>
-        <input id="fDepth" type="number" value="900">
-      </div>
-      <div>
-        <label>Высота, мм</label>
-        <input id="fHeight" type="number" value="1950">
-      </div>
-      <div>
-        <label>Цена, сум</label>
-        <input id="fPrice" type="number" placeholder="Рассчитается автоматически или введите вручную">
-      </div>
-    </div>
-
-    <label class="chk">
-      <input type="checkbox" id="fNotify" checked>
-      <span>Оповестить клиента в Telegram при создании заказа</span>
-    </label>
-
+    <label class="chk"><input type="checkbox" id="fNotify" checked><span>Оповестить клиента в Telegram</span></label>
     <button class="btn" type="button" id="createOrderBtn">Создать заказ</button>
   </section>
 
-  <section id="panel-orders" class="card" hidden>
-    <h2>Список заказов</h2>
-    <div id="ordersList"><div class="meta">Загрузка…</div></div>
-  </section>
-
+  <!-- КЛИЕНТЫ -->
   <section id="panel-clients" class="card" hidden>
     <h2>Клиенты</h2>
-    <div id="clientsList"><div class="meta">Загрузка…</div></div>
+    <div id="clientsList"></div>
+  </section>
+
+  <!-- КАТАЛОГ: КАБИНЫ, СТЕКЛО, ФУРНИТУРА, РАБОТЫ -->
+  <section id="panel-catalog" class="card" hidden>
+    <h2>Каталог</h2>
+    <div class="chips" id="catTabs">
+      <button type="button" class="chip active" data-ctab="fittings">Фурнитура</button>
+      <button type="button" class="chip" data-ctab="cabins">Кабины</button>
+      <button type="button" class="chip" data-ctab="glass">Стекло</button>
+      <button type="button" class="chip" data-ctab="works">Наши работы</button>
+    </div>
+
+    <div id="catFormBox" style="margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px"></div>
+    <div id="catItemsBox" style="margin-top:10px"></div>
+  </section>
+
+  <!-- ЦЕНЫ И НАСТРОЙКИ -->
+  <section id="panel-prices" class="card" hidden>
+    <h2>Цены</h2>
+    <div id="pricesBox"></div>
+    <button class="btn" type="button" id="savePricesBtn">Сохранить цены</button>
+
+    <h2 style="margin-top:20px">Компания и настройки</h2>
+    <div id="settingsBox"></div>
+    <button class="btn" type="button" id="saveSettingsBtn">Сохранить настройки</button>
   </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -160,10 +162,24 @@ input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line)
 <script>
 const WEBAPP_URL = String((window.APP_CONFIG && window.APP_CONFIG.WEBAPP_URL) || '').trim();
 const tg = window.Telegram && window.Telegram.WebApp;
-const S = { role: '', orders: [], clients: [], catalog: { cabins: [], glass: [] }, thick: ['6 мм', '8 мм', '10 мм'], statuses: [] };
+const S = {
+  role: 'admin',
+  orders: [],
+  clients: [],
+  catalog: { cabins: [], glass: [], fittings: [], works: [] },
+  prices: [],
+  settings: {},
+  thick: ['6 мм', '8 мм', '10 мм'],
+  statuses: ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'],
+  statusFilter: 'Все',
+  catTab: 'fittings',
+  editingOrderNum: null
+};
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const isOwner = () => S.role === 'admin';
 
 let tTimer;
 function toast(msg) {
@@ -183,101 +199,420 @@ async function api(action, payload) {
   return j;
 }
 
-function fillSelects() {
-  const cs = $('clientSelect');
-  cs.innerHTML = '<option value="">— Новый клиент или выберите из списка —</option>' + S.clients.map(c => {
-    const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || 'Клиент';
-    return `<option value="${esc(c.id)}">ID #${esc(c.id)} · ${esc(fio)} (${esc(c.phone || 'без тел.')})</option>`;
-  }).join('');
-
-  $('fType').innerHTML = (S.catalog.cabins || []).map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
-  $('fGlass').innerHTML = (S.catalog.glass || []).map(g => `<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('');
-  $('fThick').innerHTML = (S.thick || ['6 мм', '8 мм', '10 мм']).map(th => `<option value="${esc(th)}">${esc(th)}</option>`).join('');
-
-  const q = new URLSearchParams(location.search);
-  const preId = q.get('newOrderClient') || q.get('client');
-  if (preId) {
-    cs.value = preId;
-    applyClientSelection();
-  }
+/* ---------- Заказы + редактор заказа ---------- */
+function renderStatusChips() {
+  const list = ['Все'].concat(S.statuses);
+  $('statusChips').innerHTML = list.map(st =>
+    `<button type="button" class="chip ${S.statusFilter === st ? 'active' : ''}" data-sf="${esc(st)}">${esc(st)}</button>`
+  ).join('');
+  document.querySelectorAll('[data-sf]').forEach(b => {
+    b.onclick = () => { S.statusFilter = b.dataset.sf; renderOrdersList(); };
+  });
 }
 
-function applyClientSelection() {
-  const id = Number($('clientSelect').value) || 0;
-  const c = S.clients.find(x => Number(x.id) === id);
-  if (!c) return;
-  $('fName').value = [c.lastName, c.firstName].filter(Boolean).join(' ');
-  $('fPhone').value = c.phone || '';
-  $('fChat').value = c.tgId || '';
-  if (c.address) $('fAddress').value = c.address;
-}
+function renderOrdersList() {
+  const q = ($('orderSearch').value || '').trim().toLowerCase();
+  const list = S.orders.filter(o => {
+    if (S.statusFilter !== 'Все' && o.status !== S.statusFilter) return false;
+    if (!q) return true;
+    return [o.num, o.name, o.phone, o.address, o.type].some(v => String(v || '').toLowerCase().indexOf(q) >= 0);
+  });
 
-function renderOrders() {
-  if (!S.orders.length) {
-    $('ordersList').innerHTML = '<div class="meta">Заказов пока нет</div>';
+  if (!list.length) {
+    $('ordersList').innerHTML = '<div class="meta" style="margin-top:8px">Заказов не найдено</div>';
     return;
   }
-  $('ordersList').innerHTML = S.orders.map(o => `
-    <div class="ord">
+
+  $('ordersList').innerHTML = list.map(o => {
+    const paid = (Number(o.prepay) || 0) + (Number(o.extra) || 0);
+    const left = Math.max(0, (Number(o.price) || 0) - paid);
+    return `<div class="ord">
       <div class="r1">
         <b>№${esc(o.num)} · ${esc(o.name || 'Без имени')}</b>
-        <span>${esc(o.status)}</span>
+        <span class="chip active">${esc(o.status)}</span>
       </div>
       <div class="meta">${esc(o.type || '')} · ${esc(o.phone || '')}${o.address ? ' · ' + esc(o.address) : ''}</div>
-      <div style="margin-top:6px;font-weight:700">${fmt(o.price)} сум</div>
-      <div class="r1" style="margin-top:8px">
-        <select data-st-num="${esc(o.num)}" style="width:auto;min-width:150px;margin:0">
-          ${(S.statuses || ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён']).map(st =>
-            `<option value="${esc(st)}"${o.status === st ? ' selected' : ''}>${esc(st)}</option>`
-          ).join('')}
-        </select>
-        <button class="softbtn" type="button" data-save-order="${esc(o.num)}">Сохранить и уведомить</button>
+      <div style="margin-top:6px">
+        <b>${fmt(o.price)} сум</b>
+        ${left > 0 ? `<span class="meta"> · остаток ${fmt(left)} сум</span>` : ''}
       </div>
-    </div>`).join('');
+      <div class="r1" style="margin-top:8px">
+        <button type="button" class="softbtn" data-edit-ord="${esc(o.num)}">Открыть / редактировать</button>
+      </div>
+    </div>`;
+  }).join('');
 
-  document.querySelectorAll('[data-save-order]').forEach(btn => {
+  document.querySelectorAll('[data-edit-ord]').forEach(btn => {
+    btn.onclick = () => openOrderEditor(Number(btn.dataset.editOrd));
+  });
+}
+
+function parseFitList(str) {
+  return String(str || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
+    const i = x.indexOf(':');
+    const cat = i < 0 ? '' : x.slice(0, i).trim();
+    let rest = (i < 0 ? x : x.slice(i + 1)).trim(), qty = 1;
+    const m = /\s*×\s*(\d+)$/.exec(rest);
+    if (m) { qty = Math.max(1, Number(m[1])); rest = rest.slice(0, m.index).trim(); }
+    return { cat: cat, name: rest, qty: qty };
+  });
+}
+
+function openOrderEditor(num) {
+  const o = S.orders.find(x => Number(x.num) === Number(num));
+  if (!o) return;
+  S.editingOrderNum = num;
+  const it = (o.items && o.items[0]) || o;
+  let editFits = parseFitList(it.fittings || '');
+
+  $('orderListWrap').hidden = true;
+  $('orderEditorWrap').hidden = false;
+
+  function drawEditorFits() {
+    $('edFitsBox').innerHTML = editFits.map((f, idx) => `
+      <div class="fit-line">
+        <div><b>${esc(f.name)}</b> <span class="meta">${esc(f.cat)}</span></div>
+        <div class="qty-box">
+          <button type="button" class="qbtn" data-fdec="${idx}">−</button>
+          <span>${f.qty}</span>
+          <button type="button" class="qbtn" data-finc="${idx}">+</button>
+          <button type="button" class="qbtn" data-fdel="${idx}">✕</button>
+        </div>
+      </div>`).join('') || '<div class="meta">Фурнитура не выбрана</div>';
+
+    document.querySelectorAll('[data-fdec]').forEach(b => b.onclick = () => {
+      const i = Number(b.dataset.fdec);
+      if (editFits[i].qty > 1) editFits[i].qty--; else editFits.splice(i, 1);
+      drawEditorFits();
+    });
+    document.querySelectorAll('[data-finc]').forEach(b => b.onclick = () => {
+      editFits[Number(b.dataset.finc)].qty++;
+      drawEditorFits();
+    });
+    document.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => {
+      editFits.splice(Number(b.dataset.fdel), 1);
+      drawEditorFits();
+    });
+  }
+
+  const catOptions = (S.catalog.fittings || []).map(f =>
+    `<option value="${esc(f.cat + '::' + f.name)}">${esc((f.cat ? f.cat + ': ' : '') + f.name)} (${fmt(f.price)} сум)</option>`
+  ).join('');
+
+  $('orderEditorWrap').innerHTML = `
+    <div class="r1">
+      <h2>Заказ №${esc(o.num)}</h2>
+      <button type="button" class="softbtn" id="backToListBtn">← Назад к списку</button>
+    </div>
+
+    <div class="grid2">
+      <div><label>Статус</label><select id="edStatus">${S.statuses.map(s => `<option value="${esc(s)}"${o.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <div><label>Имя клиента</label><input id="edName" value="${esc(o.name || '')}"></div>
+      <div><label>Телефон</label><input id="edPhone" value="${esc(o.phone || '')}"></div>
+      <div><label>Адрес</label><input id="edAddress" value="${esc(o.address || '')}"></div>
+    </div>
+
+    <label>Комментарий</label>
+    <textarea id="edComment" rows="2">${esc(o.comment || '')}</textarea>
+
+    <h3>Параметры кабины</h3>
+    <div class="grid3">
+      <div><label>Модель</label><select id="edType">${(S.catalog.cabins || []).map(c => `<option value="${esc(c.name)}"${it.type === c.name ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div><label>Стекло</label><select id="edGlass">${(S.catalog.glass || []).map(g => `<option value="${esc(g.name)}"${it.glass === g.name ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+      <div><label>Толщина</label><select id="edThick">${S.thick.map(th => `<option value="${esc(th)}"${it.thick === th ? ' selected' : ''}>${esc(th)}</option>`).join('')}</select></div>
+      <div><label>Ширина, мм</label><input id="edWidth" type="number" value="${esc(it.width || 900)}"></div>
+      <div><label>Глубина, мм</label><input id="edDepth" type="number" value="${esc(it.depth || '')}"></div>
+      <div><label>Высота, мм</label><input id="edHeight" type="number" value="${esc(it.height || 1950)}"></div>
+    </div>
+
+    <h3>Фурнитура</h3>
+    <div id="edFitsBox"></div>
+    <div class="r1" style="margin-top:8px">
+      <select id="edFitPick" style="flex:1;margin:0">${catOptions}</select>
+      <button type="button" class="softbtn" id="edAddFitBtn">+ Добавить из каталога</button>
+    </div>
+
+    <h3>Оплата и КП</h3>
+    <div class="grid3">
+      <div><label>Цена заказа, сум</label><input id="edPrice" type="number" value="${esc(o.price || 0)}"></div>
+      <div><label>Предоплата, сум</label><input id="edPrepay" type="number" value="${esc(o.prepay || 0)}"></div>
+      <div><label>Доплата, сум</label><input id="edExtra" type="number" value="${esc(o.extra || 0)}"></div>
+    </div>
+
+    <div class="r1" style="margin-top:10px">
+      <button type="button" class="softbtn" id="sendKpClientBtn">📄 КП клиенту</button>
+      <button type="button" class="softbtn" id="sendKpMeBtn">📄 КП мне</button>
+      <button type="button" class="softbtn" id="sendDrwMeBtn">📐 Чертёж мне</button>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="edNotify" checked><span>Уведомить клиента при сохранении</span></label>
+    <button type="button" class="btn" id="saveOrderEdBtn">Сохранить заказ</button>
+  `;
+
+  drawEditorFits();
+  $('backToListBtn').onclick = () => {
+    S.editingOrderNum = null;
+    $('orderEditorWrap').hidden = true;
+    $('orderListWrap').hidden = false;
+  };
+
+  $('edAddFitBtn').onclick = () => {
+    const val = $('edFitPick').value;
+    if (!val) return;
+    const [cat, name] = val.split('::');
+    const ex = editFits.find(x => x.cat === cat && x.name === name);
+    if (ex) ex.qty++; else editFits.push({ cat: cat, name: name, qty: 1 });
+    drawEditorFits();
+  };
+
+  $('saveOrderEdBtn').onclick = async () => {
+    const fitStr = editFits.map(f => (f.cat ? f.cat + ': ' : '') + f.name + (f.qty > 1 ? ' ×' + f.qty : '')).join('; ');
+    const updatedItem = Object.assign({}, it, {
+      type: $('edType').value,
+      glass: $('edGlass').value,
+      thick: $('edThick').value,
+      width: Number($('edWidth').value) || 900,
+      depth: Number($('edDepth').value) || '',
+      height: Number($('edHeight').value) || 1950,
+      fittings: fitStr
+    });
+    const fields = {
+      status: $('edStatus').value,
+      name: $('edName').value.trim(),
+      phone: $('edPhone').value.trim(),
+      address: $('edAddress').value.trim(),
+      comment: $('edComment').value.trim(),
+      price: Number($('edPrice').value) || 0,
+      prepay: Number($('edPrepay').value) || 0,
+      extra: Number($('edExtra').value) || 0,
+      items: [updatedItem]
+    };
+    try {
+      await api('updateOrder', { num: num, fields: fields, notify: $('edNotify').checked });
+      toast(`Заказ №${num} сохранён`);
+      await loadInit(num);
+    } catch (e) {
+      toast(e.message);
+    }
+  };
+
+  $('sendKpClientBtn').onclick = () => api('sendOffer', { num: num, to: 'client' }).then(() => toast('КП отправлено клиенту')).catch(e => toast(e.message));
+  $('sendKpMeBtn').onclick = () => api('sendOffer', { num: num, to: 'self' }).then(() => toast('КП отправлено вам в бот')).catch(e => toast(e.message));
+  $('sendDrwMeBtn').onclick = () => toast('Откройте чертёж в карточке или отправьте КП');
+}
+
+/* ---------- Каталог (Фурнитура, Кабины, Стекло, Работы) ---------- */
+function renderCatalogTab() {
+  const tab = S.catTab;
+  document.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('active', b.dataset.ctab === tab));
+
+  let formHtml = '';
+  if (tab === 'fittings') {
+    formHtml = `
+      <h3>Добавить / изменить фурнитуру</h3>
+      <div class="grid2">
+        <div><label>Категория (RU)</label><input id="cfCat" placeholder="Профиль / Петли / Ручка"></div>
+        <div><label>Категория (UZ)</label><input id="cfCatUz" placeholder="Profil / Oshiq-moshiq / Tutqich"></div>
+        <div><label>Название (RU)</label><input id="cfName" placeholder="Хром / С доводчиком / Кноб"></div>
+        <div><label>Название (UZ)</label><input id="cfNameUz" placeholder="Xrom / Knob"></div>
+        <div><label>Цена, сум</label><input id="cfPrice" type="number" value="0"></div>
+        <div><label>Закупка, сум</label><input id="cfCost" type="number" value="0"></div>
+      </div>
+      <label>Ссылка на фото (URL)</label><input id="cfPhoto" placeholder="https://...">
+      <button type="button" class="btn" id="cfSaveBtn">Сохранить позицию фурнитуры</button>`;
+  } else if (tab === 'cabins') {
+    formHtml = `
+      <h3>Добавить кабину</h3>
+      <div class="grid2">
+        <div><label>Название (RU)</label><input id="ccName" placeholder="Угловая распашная"></div>
+        <div><label>Название (UZ)</label><input id="ccNameUz" placeholder="Burchakli, ochiladigan"></div>
+        <div><label>Форма</label><select id="ccShape"><option>Угловая</option><option>Прямая</option><option>Пятиугольная</option></select></div>
+        <div><label>Двери</label><select id="ccDoors"><option>Распашные</option><option>Раздвижные</option></select></div>
+      </div>
+      <button type="button" class="btn" id="ccSaveBtn">Сохранить кабину</button>`;
+  } else if (tab === 'glass') {
+    formHtml = `
+      <h3>Добавить стекло</h3>
+      <div class="grid2">
+        <div><label>Название (RU)</label><input id="cgName" placeholder="Прозрачное"></div>
+        <div><label>Название (UZ)</label><input id="cgNameUz" placeholder="Shaffof"></div>
+        <div><label>Цена за м²</label><input id="cgPrice" type="number" value="350000"></div>
+        <div><label>Закупка за м²</label><input id="cgCost" type="number" value="200000"></div>
+      </div>
+      <button type="button" class="btn" id="cgSaveBtn">Сохранить стекло</button>`;
+  } else {
+    formHtml = `
+      <h3>Добавить работу («Наши работы»)</h3>
+      <div class="grid2">
+        <div><label>Подпись (RU)</label><input id="cwName" placeholder="Душевая на Чиланзаре"></div>
+        <div><label>Подпись (UZ)</label><input id="cwNameUz" placeholder="Chilonzordagi dush"></div>
+      </div>
+      <label>Ссылка на фото (URL)</label><input id="cwPhoto" placeholder="https://...">
+      <button type="button" class="btn" id="cwSaveBtn">Сохранить работу</button>`;
+  }
+  $('catFormBox').innerHTML = formHtml;
+
+  if ($('cfSaveBtn')) $('cfSaveBtn').onclick = async () => {
+    try {
+      await api('saveItem', {
+        table: 'fittings',
+        item: {
+          cat: $('cfCat').value.trim(),
+          cat_uz: $('cfCatUz').value.trim(),
+          name: $('cfName').value.trim(),
+          name_uz: $('cfNameUz').value.trim(),
+          price: Number($('cfPrice').value) || 0,
+          cost: Number($('cfCost').value) || 0,
+          photo: $('cfPhoto').value.trim(),
+          active: true
+        }
+      });
+      toast('Фурнитура сохранена');
+      await loadInit();
+    } catch (e) { toast(e.message); }
+  };
+
+  if ($('ccSaveBtn')) $('ccSaveBtn').onclick = async () => {
+    try {
+      await api('saveItem', {
+        table: 'cabins',
+        item: {
+          name: $('ccName').value.trim(),
+          name_uz: $('ccNameUz').value.trim(),
+          shape: $('ccShape').value,
+          doors: $('ccDoors').value,
+          coef: 1,
+          active: true
+        }
+      });
+      toast('Кабина сохранена');
+      await loadInit();
+    } catch (e) { toast(e.message); }
+  };
+
+  if ($('cgSaveBtn')) $('cgSaveBtn').onclick = async () => {
+    try {
+      await api('saveItem', {
+        table: 'glass',
+        item: {
+          name: $('cgName').value.trim(),
+          name_uz: $('cgNameUz').value.trim(),
+          price: Number($('cgPrice').value) || 0,
+          cost: Number($('cgCost').value) || 0,
+          active: true
+        }
+      });
+      toast('Стекло сохранено');
+      await loadInit();
+    } catch (e) { toast(e.message); }
+  };
+
+  if ($('cwSaveBtn')) $('cwSaveBtn').onclick = async () => {
+    try {
+      await api('saveItem', {
+        table: 'works',
+        item: {
+          name: $('cwName').value.trim(),
+          name_uz: $('cwNameUz').value.trim(),
+          photo: $('cwPhoto').value.trim(),
+          active: true
+        }
+      });
+      toast('Работа сохранена');
+      await loadInit();
+    } catch (e) { toast(e.message); }
+  };
+
+  const rows = S.catalog[tab] || [];
+  $('catItemsBox').innerHTML = rows.length ? rows.map(it => `
+    <div class="ord">
+      <div class="r1">
+        <div>
+          <b>${esc(it.name || it.id)}</b>
+          ${it.cat ? `<span class="meta"> · ${esc(it.cat)}</span>` : ''}
+          ${it.price !== undefined ? `<span class="meta"> · ${fmt(it.price)} сум</span>` : ''}
+        </div>
+        ${isOwner() ? `<button type="button" class="dangerbtn" data-del-id="${esc(it.id)}">Удалить</button>` : ''}
+      </div>
+    </div>`).join('') : '<div class="meta">Позиций пока нет</div>';
+
+  document.querySelectorAll('[data-del-id]').forEach(btn => {
     btn.onclick = async () => {
-      const num = Number(btn.dataset.saveOrder);
-      const sel = document.querySelector(`[data-st-num="${num}"]`);
       try {
-        await api('updateOrder', { num: num, fields: { status: sel.value }, notify: true });
-        toast(`Заказ №${num} обновлён, клиент уведомлён`);
+        await api('deleteItem', { table: tab, id: btn.dataset.delId });
+        toast('Удалено');
         await loadInit();
-      } catch (e) {
-        toast(e.message);
-      }
+      } catch (e) { toast(e.message); }
     };
   });
 }
 
-function renderClients() {
-  if (!S.clients.length) {
-    $('clientsList').innerHTML = '<div class="meta">Клиентов пока нет</div>';
+/* ---------- Цены и настройки ---------- */
+function renderPricesAndSettings() {
+  if (!isOwner()) {
+    $('pricesBox').innerHTML = '<div class="meta">Доступно только владельцу</div>';
+    $('settingsBox').innerHTML = '<div class="meta">Доступно только владельцу</div>';
     return;
   }
-  $('clientsList').innerHTML = S.clients.map(c => {
+  $('pricesBox').innerHTML = (S.prices || []).map(r => `
+    <div class="fit-line">
+      <div><b>${esc(r.key)}</b> · ${esc(r.option)} <span class="meta">${esc(r.note || '')}</span></div>
+      <input type="number" step="any" data-pkey="${esc(r.key + '|' + r.option)}" value="${esc(r.value)}" style="width:140px;margin:0">
+    </div>`).join('');
+
+  const st = S.settings || {};
+  $('settingsBox').innerHTML = `
+    <div class="grid2">
+      <div><label>Название компании</label><input id="stCompany" value="${esc(st.company || '')}"></div>
+      <div><label>Телефон компании</label><input id="stPhone" value="${esc(st.phone || '')}"></div>
+      <div><label>Адрес</label><input id="stAddress" value="${esc(st.address || '')}"></div>
+      <div><label>Срок действия КП, дней</label><input id="stValidity" type="number" value="${esc(st.validity || 7)}"></div>
+      <div><label>Срок изготовления, дней</label><input id="stLeadDays" type="number" value="${esc(st.leadDays || 7)}"></div>
+      <div><label>Лист стекла, мм</label><input id="stSheet" value="${esc((st.sheetW || 2500) + '×' + (st.sheetH || 3200))}"></div>
+    </div>`;
+}
+
+function fillNewOrderSelects() {
+  $('clientSelect').innerHTML = '<option value="">— Новый клиент или выберите из списка —</option>' + S.clients.map(c => {
+    const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || 'Клиент';
+    return `<option value="${esc(c.id)}">ID #${esc(c.id)} · ${esc(fio)} (${esc(c.phone || 'без тел.')})</option>`;
+  }).join('');
+  $('fType').innerHTML = (S.catalog.cabins || []).map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  $('fGlass').innerHTML = (S.catalog.glass || []).map(g => `<option value="${esc(g.name)}">${esc(g.name)}</option>`).join('');
+  $('fThick').innerHTML = S.thick.map(th => `<option value="${esc(th)}">${esc(th)}</option>`).join('');
+}
+
+function renderClients() {
+  $('clientsList').innerHTML = S.clients.length ? S.clients.map(c => {
     const fio = [c.lastName, c.firstName].filter(Boolean).join(' ') || 'Клиент';
     return `<div class="ord">
       <b>ID #${esc(c.id)} · ${esc(fio)}</b>
       <div class="meta">Тел: ${esc(c.phone || '—')} · TG ID: ${esc(c.tgId || '—')}</div>
       ${c.comment ? `<div class="meta" style="margin-top:4px">Комментарий: ${esc(c.comment)}</div>` : ''}
     </div>`;
-  }).join('');
+  }).join('') : '<div class="meta">Клиентов пока нет</div>';
 }
 
-async function loadInit() {
+async function loadInit(reopenNum) {
   try {
     const r = await api('init');
-    S.role = r.role;
+    S.role = r.role || 'admin';
     S.orders = r.orders || [];
     S.clients = r.clients || [];
-    S.catalog = r.catalog || { cabins: [], glass: [] };
+    S.catalog = r.catalog || { cabins: [], glass: [], fittings: [], works: [] };
+    S.prices = r.prices || [];
+    S.settings = r.settings || {};
     S.thick = r.thick || ['6 мм', '8 мм', '10 мм'];
     S.statuses = r.statuses || ['Новый', 'Замер', 'В работе', 'Готов', 'Установлен', 'Отменён'];
-    $('roleInfo').textContent = `Роль: ${r.role} · Заказов: ${S.orders.length} · Клиентов: ${S.clients.length}`;
-    fillSelects();
-    renderOrders();
+
+    $('roleInfo').textContent = `Роль: ${S.role} · Заказов: ${S.orders.length} · Клиентов: ${S.clients.length}`;
+    renderStatusChips();
+    renderOrdersList();
+    fillNewOrderSelects();
     renderClients();
+    renderCatalogTab();
+    renderPricesAndSettings();
+    if (reopenNum) openOrderEditor(reopenNum);
   } catch (e) {
     $('roleInfo').textContent = e.message;
   }
@@ -287,53 +622,89 @@ document.querySelectorAll('[role="tab"]').forEach(tab => {
   tab.onclick = () => {
     const name = tab.dataset.tab;
     document.querySelectorAll('[role="tab"]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-    ['newOrder', 'orders', 'clients'].forEach(p => {
+    ['orders', 'newOrder', 'clients', 'catalog', 'prices'].forEach(p => {
       $('panel-' + p).hidden = (p !== name);
     });
   };
 });
 
-$('clientSelect').onchange = applyClientSelection;
-$('refreshBtn').onclick = loadInit;
+document.querySelectorAll('[data-ctab]').forEach(btn => {
+  btn.onclick = () => { S.catTab = btn.dataset.ctab; renderCatalogTab(); };
+});
+
+$('orderSearch').oninput = renderOrdersList;
+$('refreshBtn').onclick = () => loadInit(S.editingOrderNum);
+
+$('clientSelect').onchange = () => {
+  const id = Number($('clientSelect').value) || 0;
+  const c = S.clients.find(x => Number(x.id) === id);
+  if (!c) return;
+  $('fName').value = [c.lastName, c.firstName].filter(Boolean).join(' ');
+  $('fPhone').value = c.phone || '';
+  $('fChat').value = c.tgId || '';
+  if (c.address) $('fAddress').value = c.address;
+};
 
 $('createOrderBtn').onclick = async () => {
-  const name = $('fName').value.trim();
-  const phone = $('fPhone').value.trim();
-  if (!name || !phone) return toast('Заполните имя и телефон клиента');
-
-  const item = {
-    type: $('fType').value || 'Угловая распашная',
-    qty: Math.max(1, Number($('fQty').value) || 1),
-    width: Number($('fWidth').value) || 900,
-    depth: Number($('fDepth').value) || '',
-    height: Number($('fHeight').value) || 1950,
-    glass: $('fGlass').value || 'Прозрачное',
-    thick: $('fThick').value || '8 мм',
-    tray: 'Да',
-    install: 'Да'
-  };
-
-  const fields = {
-    clientId: $('clientSelect').value || '',
-    name: name,
-    phone: phone,
-    address: $('fAddress').value.trim(),
-    chat: $('fChat').value.trim(),
-    comment: $('fComment').value.trim(),
-    price: Number($('fPrice').value) || '',
-    status: 'Новый',
-    items: [item]
-  };
-
+  const name = $('fName').value.trim(), phone = $('fPhone').value.trim();
+  if (!name || !phone) return toast('Заполните имя и телефон');
   try {
-    const r = await api('createOrder', { fields: fields, notify: $('fNotify').checked });
+    const r = await api('createOrder', {
+      notify: $('fNotify').checked,
+      fields: {
+        clientId: $('clientSelect').value || '',
+        name: name,
+        phone: phone,
+        address: $('fAddress').value.trim(),
+        chat: $('fChat').value.trim(),
+        comment: $('fComment').value.trim(),
+        price: Number($('fPrice').value) || '',
+        status: 'Новый',
+        items: [{
+          type: $('fType').value,
+          qty: Math.max(1, Number($('fQty').value) || 1),
+          width: Number($('fWidth').value) || 900,
+          depth: Number($('fDepth').value) || '',
+          height: Number($('fHeight').value) || 1950,
+          glass: $('fGlass').value,
+          thick: $('fThick').value,
+          tray: 'Да',
+          install: 'Да'
+        }]
+      }
+    });
     toast(`Создан заказ №${r.order.num}`);
-    $('fComment').value = '';
-    $('fPrice').value = '';
     await loadInit();
-  } catch (e) {
-    toast(e.message);
-  }
+  } catch (e) { toast(e.message); }
+};
+
+$('savePricesBtn').onclick = async () => {
+  const draft = {};
+  document.querySelectorAll('[data-pkey]').forEach(inp => { draft[inp.dataset.pkey] = Number(inp.value) || 0; });
+  try {
+    await api('savePrices', { prices: draft });
+    toast('Цены сохранены');
+    await loadInit(S.editingOrderNum);
+  } catch (e) { toast(e.message); }
+};
+
+$('saveSettingsBtn').onclick = async () => {
+  const dims = String($('stSheet').value || '2500×3200').split(/[×x*]/i);
+  try {
+    await api('saveSettings', {
+      values: {
+        company: $('stCompany').value.trim(),
+        phone: $('stPhone').value.trim(),
+        address: $('stAddress').value.trim(),
+        validity: Number($('stValidity').value) || 7,
+        leadDays: Number($('stLeadDays').value) || 7,
+        sheetW: Number(dims[0]) || 2500,
+        sheetH: Number(dims[1]) || 3200
+      }
+    });
+    toast('Настройки сохранены');
+    await loadInit(S.editingOrderNum);
+  } catch (e) { toast(e.message); }
 };
 
 if (tg) { tg.ready(); tg.expand(); }
