@@ -28,6 +28,35 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+select option{background:var(--card);color:var(--text)}
+/* ---------- Выбор даты: всегда дд.мм.гггг, независимо от языка телефона ---------- */
+.dfield{display:flex;gap:6px}
+.dbtn{flex:1;min-width:0;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--text);
+  font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.dbtn .ph{color:var(--hint)}
+.dbtn::after{content:"📅";float:right;opacity:.7}
+.dclr{flex:none;width:42px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--hint);font-size:15px;cursor:pointer}
+.dp{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.dpbox{width:100%;max-width:440px;background:var(--card);color:var(--text);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.dph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dph b{font-size:17px}
+.dph button{width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--text);font-size:20px;cursor:pointer}
+.dpg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dpg span{font-size:12px;color:var(--hint);padding:4px 0}
+.dpg button{height:40px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.dpg button.td{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.dpg button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.dpg button.sun{color:var(--danger)}
+.dpg button.on.sun{color:var(--on-accent)}
+.dpt{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dpt input{width:92px;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
+.dpt button{padding:7px 10px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.dpt button.on{border-color:var(--accent);color:var(--accent)}
+.dpsel{margin-top:12px;font-size:15px;color:var(--hint)}
+.dpsel b{color:var(--text);font-variant-numeric:tabular-nums}
+.dpb{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px}
+.dpb button{height:46px;border:0;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;background:var(--soft);color:var(--text)}
+.dpb button.ok{background:var(--accent);color:var(--on-accent)}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:640px;margin:0 auto;padding:0 12px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -576,9 +605,9 @@ function renderEdit() {
   <div class="card">
     <h2>Сроки</h2>
     <div class="grid">
-      <div class="f full"><label>Срок готовности (обещан клиенту)</label><input data-dueday="1" type="date" value="${toInput(o.dueAt).slice(0, 10)}"></div>
-      ${S.measure ? `<div class="f full"><label>Замер</label><input data-date="measureAt" type="datetime-local" value="${toInput(o.measureAt)}"></div>` : ''}
-      <div class="f full"><label>Дата и время установки</label><input data-date="installAt" type="datetime-local" value="${toInput(o.installAt)}"></div>
+      ${dateField('dueAt', 'Срок готовности (обещан клиенту)', 'date')}
+      ${S.measure ? dateField('measureAt', 'Замер', 'datetime') : ''}
+      ${dateField('installAt', 'Дата и время установки', 'datetime')}
     </div>
     <div class="meta" style="margin-top:6px">${isNew ? 'Пусто — срок готовности посчитается сам по сроку изготовления. ' : ''}Напоминание об установке придёт накануне около 20:00 и утром около 8:00.</div>
   </div>
@@ -608,6 +637,61 @@ function renderEdit() {
   </div>`}
   ${inTg ? '' : `<button class="btn" id="saveOrder" type="button">${isNew ? 'Создать заказ' : 'Сохранить заказ'}</button><button class="btn ghost" data-back="orders" type="button">Назад к списку</button>`}`;
   updateCalc();
+}
+
+/* ---------- Выбор даты в формате дд.мм.гггг (и чч:мм) — свой календарь вместо системного ---------- */
+
+const MONTHS_IM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const p2 = n => String(n).padStart(2, '0');
+const dmy = d => p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
+let DP = null;
+
+function dateField(key, label, mode) {
+  const v = String(S.edit[key] || ''), shown = mode === 'date' ? v.slice(0, 10) : v.slice(0, 16);
+  return `<div class="f full"><label>${label}</label><div class="dfield">
+    <button type="button" class="dbtn" data-dpick="${key}" data-mode="${mode}">${shown ? esc(shown) : `<span class="ph">${mode === 'date' ? 'дд.мм.гггг' : 'дд.мм.гггг чч:мм'}</span>`}</button>
+    ${shown ? `<button type="button" class="dclr" data-dclr="${key}" aria-label="Очистить">✕</button>` : ''}</div></div>`;
+}
+
+function openDP(key, mode) {
+  const cur = ruDate(S.edit[key]), base = cur || new Date();
+  DP = { key: key, mode: mode, y: base.getFullYear(), m: base.getMonth(), sel: cur ? new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()) : null,
+    time: cur && mode === 'datetime' ? p2(cur.getHours()) + ':' + p2(cur.getMinutes()) : mode === 'datetime' ? '10:00' : '' };
+  renderDP();
+  $('dp').hidden = false;
+}
+function closeDP() { $('dp').hidden = true; DP = null; }
+
+function renderDP() {
+  const first = new Date(DP.y, DP.m, 1), shift = (first.getDay() + 6) % 7, days = new Date(DP.y, DP.m + 1, 0).getDate();
+  const today = new Date(), cells = [];
+  for (let i = 0; i < shift; i++) cells.push('<i></i>');
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(DP.y, DP.m, d);
+    const cls = [dt.toDateString() === today.toDateString() ? 'td' : '', DP.sel && dt.toDateString() === DP.sel.toDateString() ? 'on' : '', dt.getDay() === 0 ? 'sun' : ''].join(' ').trim();
+    cells.push(`<button type="button" data-dpd="${d}" class="${cls}">${d}</button>`);
+  }
+  const times = ['09:00', '10:00', '12:00', '14:00', '16:00', '18:00'];
+  $('dp').innerHTML = `<div class="dpbox" role="dialog" aria-label="Выбор даты">
+    <div class="dph"><button type="button" data-dpm="-1" aria-label="Предыдущий месяц">‹</button><b>${MONTHS_IM[DP.m]} ${DP.y}</b><button type="button" data-dpm="1" aria-label="Следующий месяц">›</button></div>
+    <div class="dpg">${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(w => `<span>${w}</span>`).join('')}${cells.join('')}</div>
+    ${DP.mode === 'datetime' ? `<div class="dpt"><input id="dpTime" inputmode="numeric" maxlength="5" placeholder="чч:мм" value="${esc(DP.time)}" aria-label="Время">
+      ${times.map(x => `<button type="button" data-dpt="${x}" class="${x === DP.time ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}
+    <div class="dpsel">Выбрано: <b id="dpSel">${DP.sel ? dmy(DP.sel) + (DP.mode === 'datetime' ? ' ' + esc(DP.time) : '') : '—'}</b></div>
+    <div class="dpb"><button type="button" data-dpx="cancel">Отмена</button><button type="button" class="ok" data-dpx="ok">Готово</button></div>
+  </div>`;
+}
+
+function applyDP() {
+  if (!DP.sel) { haptic('error'); return toast('Выберите день'); }
+  let tm = '12:00';
+  if (DP.mode === 'datetime') {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(DP.time.trim());
+    if (!m || +m[1] > 23 || +m[2] > 59) { haptic('error'); return toast('Время — в формате чч:мм, например 09:30'); }
+    tm = p2(+m[1]) + ':' + m[2];
+  }
+  S.edit[DP.key] = dmy(DP.sel) + ' ' + tm;
+  haptic(); closeDP(); renderEdit();
 }
 
 function updateCalc() {
@@ -1630,8 +1714,36 @@ $('vEdit').addEventListener('change', e => {
   if (e.target.id === 'notify') { S.notify = e.target.checked; return; }
   if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox' || e.target.dataset.date || e.target.dataset.ik === 'qty') onEditInput(e);
 });
+document.body.insertAdjacentHTML('beforeend', '<div class="dp" id="dp" hidden></div>');
+$('dp').addEventListener('click', e => {
+  const t = e.target;
+  if (t === $('dp')) return closeDP();
+  const mv = t.closest('[data-dpm]');
+  if (mv) { haptic(); DP.m += Number(mv.dataset.dpm); if (DP.m < 0) { DP.m = 11; DP.y--; } if (DP.m > 11) { DP.m = 0; DP.y++; } renderDP(); return; }
+  const d = t.closest('[data-dpd]');
+  if (d) { haptic(); DP.sel = new Date(DP.y, DP.m, Number(d.dataset.dpd)); if (DP.mode === 'date') return applyDP(); renderDP(); return; }
+  const tt = t.closest('[data-dpt]');
+  if (tt) { haptic(); DP.time = tt.dataset.dpt; renderDP(); return; }
+  const x = t.closest('[data-dpx]');
+  if (x) return x.dataset.dpx === 'ok' ? applyDP() : closeDP();
+});
+$('dp').addEventListener('input', e => {
+  if (e.target.id !== 'dpTime') return;
+  let v = e.target.value.replace(/\D/g, '');
+  if (v && +v[0] > 2) v = '0' + v;                       // «930» → 09:30
+  v = v.slice(0, 4);
+  if (v.length > 2) v = v.slice(0, 2) + ':' + v.slice(2);
+  e.target.value = v; DP.time = v;
+  $('dpSel').textContent = DP.sel ? dmy(DP.sel) + ' ' + v : '—';
+  document.querySelectorAll('[data-dpt]').forEach(b => b.classList.toggle('on', b.dataset.dpt === v));
+});
+
 $('vEdit').addEventListener('click', e => {
   const o = S.edit, t = e.target;
+  const dpb = t.closest('[data-dpick]');
+  if (dpb) { haptic(); openDP(dpb.dataset.dpick, dpb.dataset.mode); return; }
+  const dcl = t.closest('[data-dclr]');
+  if (dcl) { haptic(); o[dcl.dataset.dclr] = ''; renderEdit(); return; }
   const s = t.closest('[data-status]');
   if (s) { haptic(); o.status = s.dataset.status; renderEdit(); return; }
   const sel = t.closest('[data-isel]');
@@ -1858,9 +1970,11 @@ async function load() {
 
 if (inTg) {
   tg.ready(); tg.expand();
+  if (tg.colorScheme) document.documentElement.style.colorScheme = tg.colorScheme;   // списки — в цветах темы Telegram, а не Windows
   tg.MainButton.onClick(() => (S.view === 'edit' ? saveOrder() : S.view === 'client' ? saveClient() : S.view === 'item' ? saveItem() : S.view === 'prices' ? savePrices() : null));
   tg.BackButton.onClick(() => {
     if (!$('zoomd').hidden) { $('zoomd').hidden = true; return; }
+    if (!$('dp').hidden) { closeDP(); return; }
     show(S.view === 'item' ? 'catalog' : S.view === 'pick' ? 'edit' : S.view === 'client' ? 'clients' : 'orders');
   });
 } else {
