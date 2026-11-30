@@ -422,11 +422,11 @@ function applyLang() {
   $('brand').textContent = (S.company && S.company.company) || t('brand');
 }
 
-async function api(action, payload) {
+async function api(action, payload, keepalive) {
   if (!WEBAPP_URL) throw new Error('Не настроен адрес в config.js');
   const body = Object.assign({ action: action, initData: (tg && tg.initData) || '', uid: UID, sig: SIG, lang: LANG,
     firstName: tgUser ? tgUser.first_name : '', lastName: tgUser ? tgUser.last_name : '', username: tgUser ? tgUser.username : '' }, payload || {});
-  const r = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const r = await fetch(WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: !!keepalive });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Ошибка сервера');
   return j;
@@ -705,6 +705,7 @@ const needReg = () => S.loaded && canLogin && (!S.client || !S.client.phone);
 function fmtPhone(raw) {
   let d = String(raw || '').replace(/\D/g, '');
   if (!d) return '';
+  if (d.length > 12 && /^998998/.test(d)) d = d.slice(3);              // вставили полный номер поверх «+998 »
   if (d.length === 9 && !/^998/.test(d)) d = '998' + d;
   if (!/^998/.test(d)) return '+' + d.slice(0, 15);
   d = d.slice(0, 12);
@@ -714,14 +715,15 @@ function fmtPhone(raw) {
 const phoneOk = v => { const d = String(v).replace(/\D/g, ''); return /^998/.test(d) ? d.length === 12 : d.length >= 9; };
 function setErr(id, bad) { $(id).classList.toggle('err', !!bad); $(id).classList.toggle('ok', bad === false); }
 
-function openReg(edit) {
+function openReg(edit, keepTyped) {
   S.regEdit = !!edit;
   const c = S.client || {};
-  $('rLast').value = c.lastName || (tgUser && tgUser.last_name) || '';
-  $('rFirst').value = c.firstName || (tgUser && tgUser.first_name) || '';
-  $('rPhone').value = fmtPhone(c.phone || S.regPhone || '');
-  $('rAddr').value = c.address || '';
-  ['fLast', 'fFirst', 'fPhone'].forEach(id => $(id).classList.remove('err', 'ok'));
+  const put = (id, v) => { if (!keepTyped || !$(id).value.trim()) $(id).value = v; };
+  put('rLast', c.lastName || (tgUser && tgUser.last_name) || '');
+  put('rFirst', c.firstName || (tgUser && tgUser.first_name) || '');
+  put('rPhone', fmtPhone(c.phone || S.regPhone || ''));
+  put('rAddr', c.address || '');
+  if (!keepTyped) ['fLast', 'fFirst', 'fPhone'].forEach(id => $(id).classList.remove('err', 'ok'));
   regTexts();
   showView('reg'); window.scrollTo(0, 0);
 }
@@ -764,16 +766,21 @@ $('regForm').onsubmit = async e => {
   setErr('fLast', !last); setErr('fFirst', !first); setErr('fPhone', !phoneOk(phone));
   const bad = document.querySelector('#regForm .field.err input');
   if (bad) { haptic('error'); bad.focus(); return; }
-  S.regBusy = true; $('rSubmit').disabled = true; $('rSubmit').textContent = t('loading');
+  /* Данные уже проверены здесь — показываем результат сразу, а сервер сохраняет в фоне */
+  const edit = S.regEdit, prev = S.client;
+  const addr = $('rAddr').value.trim();
+  S.regBusy = true; haptic('success');
+  S.client = Object.assign({}, prev || {}, { lastName: last, firstName: first, phone: fmtPhone(phone), address: addr });
+  renderOrders();
+  if (edit) { toast(t('saved')); showView(S.view); }
+  else { $('doneTitle').textContent = t('regDone').replace('{name}', first); showView('done'); window.scrollTo(0, 0); }
   try {
-    const r = await api('clientRegister', { regLastName: last, regFirstName: first, regPhone: phone, regAddress: $('rAddr').value.trim() });
-    S.client = r.client; haptic('success');
-    if (r.registered) {
-      $('doneTitle').textContent = t('regDone').replace('{name}', first);
-      renderOrders(); showView('done'); window.scrollTo(0, 0);
-    } else { toast(t('saved')); renderOrders(); showView(S.view); }
-  } catch (err) { haptic('error'); toast(err.message); }
-  finally { S.regBusy = false; $('rSubmit').disabled = false; regTexts(); }
+    const r = await api('clientRegister', { regLastName: last, regFirstName: first, regPhone: phone, regAddress: addr }, true);
+    S.client = r.client; renderOrders();
+  } catch (err) {                                                        // не сохранилось — возвращаем форму с введёнными данными
+    S.client = prev; renderOrders(); haptic('error');
+    S.regEdit = edit; regTexts(); showView('reg'); toast(err.message);
+  } finally { S.regBusy = false; }
 };
 $('profile').onclick = () => { if (S.client && S.client.phone) { haptic(); openReg(true); } };
 
@@ -803,7 +810,9 @@ async function load() {
   try {
     if (canLogin) {
       const r = await api('clientInit');
-      S.client = r.client || null; S.orders = r.orders || []; S.company = r.company || {};
+      const mineNewer = S.client && S.client.phone && !(r.client && r.client.phone);   // клиент уже отправил форму, пока шла загрузка
+      if (!mineNewer) S.client = r.client || null;
+      S.orders = r.orders || []; S.company = r.company || {};
       useCatalog(Object.assign({}, r.catalog, { prices: r.prices, thick: r.thick, flags: r.flags }));
       S.loaded = true;
     } else if (WEBAPP_URL) {
@@ -811,12 +820,15 @@ async function load() {
     }
   } catch (err) { S.error = err.message; }
   applyLang(); render(); renderOrders();
-  if (needReg()) { openReg(false); return; }
+  if (needReg()) { openReg(false, !$('vReg').hidden); return; }
+  if (!$('vReg').hidden && !S.regEdit && !S.regBusy) showView(S.orders.length ? 'orders' : 'calc');   // уже зарегистрирован — форма не нужна
+  if (!$('vDone').hidden) return;
   if (S.loaded && !S.orders.length && S.view === 'orders' && !S.switched) { S.switched = true; showView('calc'); }
 }
 
 if (tg) { tg.ready(); tg.expand(); if (inTg) tg.MainButton.onClick(sendRequest); }
 applyLang(); render(); renderOrders(); showView(canLogin ? 'orders' : 'calc');
+if (canLogin && QS.get('reg') === '1') openReg(false);    // форма открывается мгновенно, данные догружаются в фоне
 load();
 </script>
 </body>
