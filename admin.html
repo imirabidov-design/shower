@@ -184,6 +184,9 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 .sw2 input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .sw2 input:checked{background:var(--accent)}
 .sw2 input:checked::after{left:21px}
+.order.pending{opacity:.6;cursor:progress}
+.order.pending .num::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
 .iconbtn.plus{background:var(--accent);color:var(--on-accent);font-size:24px;line-height:1}
 .who{margin-top:2px}
 .ilist{margin-top:4px}
@@ -409,8 +412,8 @@ function dueHtml(o) {
 function cardHtml(o) {
   const c = STATUS_COLORS[o.status] || '#8a9099', its = itemsOf(o);
   const lines = its.slice(0, 3).map(it => `<div class="iline"><span>${esc(it.type)}</span><span class="meta">${esc(sizeOf(it))}${(Number(it.qty) || 1) > 1 ? ' <b class="qx">×' + it.qty + '</b>' : ''}</span></div>`).join('');
-  return `<button class="card order" data-num="${esc(o.num)}">
-    <div class="r1"><span><span class="num">№${esc(o.num)}</span> <span class="meta">${esc(String(o.date).slice(0, 10))}</span></span>
+  return `<button class="card order${o.pending ? ' pending' : ''}" data-num="${esc(o.num)}"${o.pending ? ' disabled' : ''}>
+    <div class="r1"><span><span class="num">№${esc(o.num)}</span> <span class="meta">${o.pending ? 'сохраняется…' : esc(String(o.date).slice(0, 10))}</span></span>
       <span class="badge" style="color:${c};background:${c}22">${esc(o.status)}</span></div>
     <div class="who">${esc(o.name || 'Без имени')}<span class="meta">${o.phone ? ', ' + esc(o.phone) : ''}</span></div>
     <div class="ilist">${lines || `<div class="meta">${esc(o.type || '')}</div>`}${its.length > 3 ? `<div class="meta">и ещё ${its.length - 3} поз.</div>` : ''}</div>
@@ -430,7 +433,7 @@ function renderList() {
     : `<div class="empty">${S.orders.length ? 'Ничего не найдено' : 'Заказов пока нет. Нажмите «+», чтобы создать первый.'}</div>`);
 }
 
-/* Ближайшие замеры и установки на 7 дней */
+/* Ближайшие сроки: готовность (обещана клиенту), замеры и установки на 7 дней; просроченная готовность — сверху */
 function visitsHtml() {
   const day0 = new Date(); day0.setHours(0, 0, 0, 0);
   const until = new Date(day0.getTime() + 8 * 864e5), ev = [];
@@ -438,16 +441,26 @@ function visitsHtml() {
     if (o.status === 'Отменён' || o.status === 'Установлен') return;
     (S.measure ? [['measureAt', 'Замер', '#8a63d2']] : []).concat([['installAt', 'Установка', '#159a86']]).forEach(([k, what, col]) => {
       const d = ruDate(o[k]);
-      if (d && d >= day0 && d < until) ev.push({ o: o, what: what, col: col, d: d });
+      if (d && d >= day0 && d < until) ev.push({ o: o, what: what, col: col, d: d, time: true });
     });
+    const due = ruDate(o.dueAt);
+    if (due && ['Новый', 'Замер', 'В работе'].indexOf(o.status) >= 0 && due < until) {
+      const late = dKey(due) < dKey(day0);
+      ev.push({ o: o, what: late ? 'Готовность просрочена' : 'Готовность', col: late ? '#d64545' : '#d98a1c', d: due, time: false, late: late });
+    }
   });
   if (!ev.length) return '';
-  ev.sort((a, b) => a.d - b.d);
+  ev.sort((a, b) => (b.late - a.late) || (a.d - b.d) || (a.time - b.time));
   const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-  const dayLabel = d => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - day0) / 864e5); return n === 0 ? 'сегодня' : n === 1 ? 'завтра' : WD[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
-  return `<div class="card visits"><h2>Ближайшие выезды</h2>${ev.slice(0, 8).map(x => `<button class="vrow" data-num="${esc(x.o.num)}">
-    <span class="when">${String(x.d.getHours()).padStart(2, '0')}:${String(x.d.getMinutes()).padStart(2, '0')}<small>${dayLabel(x.d)}</small></span>
-    <span><span class="vtag" style="color:${x.col};background:${x.col}22">${x.what}</span>№${esc(x.o.num)}, ${esc(x.o.name)}<br><span class="meta">${esc(x.o.address)}</span></span></button>`).join('')}</div>`;
+  const dayLabel = d => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - day0) / 864e5);
+    return n === 0 ? 'сегодня' : n === 1 ? 'завтра' : n < 0 ? String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') : WD[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const lateDays = d => { const n = Math.round((day0 - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n + ' ' + dWord(n); };
+  const shown = ev.slice(0, 10);
+  return `<div class="card visits"><h2>Ближайшие сроки и выезды</h2>${shown.map(x => `<button class="vrow" data-num="${esc(x.o.num)}">
+    <span class="when">${x.time ? String(x.d.getHours()).padStart(2, '0') + ':' + String(x.d.getMinutes()).padStart(2, '0') + `<small>${dayLabel(x.d)}</small>`
+      : x.late ? `<span style="color:var(--danger)">−${lateDays(x.d)}</span><small>с ${dayLabel(x.d)}</small>` : `${dayLabel(x.d)}<small>срок</small>`}</span>
+    <span><span class="vtag" style="color:${x.col};background:${x.col}22">${x.what}</span>№${esc(x.o.num)}, ${esc(x.o.name)}<br><span class="meta">${x.time ? esc(x.o.address) : esc(x.o.status) + (itemsOf(x.o).length ? ' · ' + qtyOf(x.o) + ' шт.' : '')}</span></span></button>`).join('')}
+    ${ev.length > shown.length ? `<div class="meta" style="margin-top:6px">и ещё ${ev.length - shown.length}</div>` : ''}</div>`;
 }
 
 /* ---------- Карточка заказа: несколько позиций, у каждой — количество, размеры, фурнитура, чертёж ---------- */
@@ -757,9 +770,11 @@ function newOrder(clientId) {
     chat: c ? c.tgId || '' : '', tg: c ? c.tg || '' : '', lang: c ? c.lang : 'ru', comment: '', prepay: '', extra: '', price: 0, dueAt: '', installAt: '', measureAt: '', items: [] });
 }
 
+/* Сохранение без ожидания: список обновляется сразу, сервер сохраняет в фоне.
+   Если сервер вернёт ошибку — заказ откроется снова с вашими изменениями. */
 async function saveOrder() {
   const o = S.edit;
-  if (S.busy) return;
+  if (!o || S.busy) return;
   updateCalc();
   if (!String(o.name).trim() || !String(o.phone).trim()) { haptic('error'); return toast('Укажите имя и телефон клиента'); }
   for (let i = 0; i < o.items.length; i++) {
@@ -770,18 +785,43 @@ async function saveOrder() {
     }
   }
   if (paidOf(o) > orderTotal(o) && !(await confirmBox('Оплачено больше суммы заказа. Всё верно?'))) return;
-  setBusy(true);
+
+  const isNew = !o.num, draft = clone(o), fields = editFields(o), notify = S.notify;
+  const tmpKey = isNew ? 'tmp' + Date.now() : null;
+  const prevOrder = isNew ? null : clone(S.orders.find(x => String(x.num) === String(o.num)));
+  /* черновик сразу в списке */
+  const shown = Object.assign({}, draft, { price: orderTotal(draft), pending: true, num: isNew ? '…' : draft.num, _tmp: tmpKey,
+    date: draft.date || fr2(new Date()), items: draft.items.map(it => Object.assign({}, it, { unitPrice: unitOf(it) })) });
+  if (isNew) S.orders.unshift(shown);
+  else S.orders[S.orders.findIndex(x => String(x.num) === String(o.num))] = shown;
+  haptic('success');
+  S.edit = null;
+  show('orders');
+  const card = document.querySelector('.order[data-num="' + (isNew ? '…' : draft.num) + '"]');
+  if (card) card.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
+  toast(isNew ? 'Создаю заказ…' : 'Сохраняю заказ №' + draft.num + '…');
+
   try {
-    const isNew = !o.num;
-    const r = isNew ? await api('createOrder', { fields: editFields(o), notify: S.notify })
-      : await api('updateOrder', { num: o.num, fields: editFields(o), notify: S.notify });
-    const i = S.orders.findIndex(x => String(x.num) === String(r.order.num));
+    const r = isNew ? await api('createOrder', { fields: fields, notify: notify })
+      : await api('updateOrder', { num: draft.num, fields: fields, notify: notify });
+    const i = S.orders.findIndex(x => (isNew ? x._tmp === tmpKey : String(x.num) === String(r.order.num)));
     if (i >= 0) S.orders[i] = r.order; else S.orders.unshift(r.order);
     if (r.clients) S.clients = r.clients;
-    haptic('success');
-    toast((isNew ? 'Создан заказ №' : 'Заказ №') + r.order.num + (isNew ? '' : ' сохранён'));
-    show('orders');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
+    toast((isNew ? 'Создан заказ №' : 'Сохранён заказ №') + r.order.num);
+    writeCache({ role: S.role, orders: S.orders, clients: S.clients, statuses: S.statuses, measure: S.measure, thick: S.thick, catalog: S.cat,
+      hasCompany: S.hasCompany, prices: S.prices, settings: S.settings, leadDays: S.leadDays, skipSunday: S.skipSunday, sheetW: S.sheetW, sheetH: S.sheetH });
+  } catch (e) {
+    /* откатываем список и возвращаем пользователя в заказ с его изменениями */
+    const i = S.orders.findIndex(x => (isNew ? x._tmp === tmpKey : String(x.num) === String(draft.num)));
+    if (i >= 0) { if (isNew) S.orders.splice(i, 1); else S.orders[i] = prevOrder; }
+    haptic('error');
+    S.edit = draft; S.curItem = 0; S.notify = notify;
+    S.editSnap = isNew ? '' : JSON.stringify(editFields(prevOrder ? Object.assign(clone(prevOrder), { items: itemsOf(prevOrder).map(toEditItem) }) : draft));
+    show('edit');
+    toast('Не сохранено: ' + e.message);
+  } finally {
+    if (S.view === 'orders') renderList();
+  }
 }
 
 async function sendOffer(to) {
@@ -1651,7 +1691,7 @@ function show(view) {
 function updateMain() {
   if (!inTg) return;
   const mb = tg.MainButton;
-  if (S.view === 'edit') { mb.setText(S.edit && !S.edit.num ? 'Создать заказ' : 'Сохранить заказ'); mb.show(); }
+  if (S.view === 'edit' && S.edit) { mb.setText(!S.edit.num ? 'Создать заказ' : 'Сохранить заказ'); mb.show(); }
   else if (S.view === 'client') { mb.setText('Сохранить клиента'); mb.show(); }
   else if (S.view === 'item') { mb.setText('Сохранить'); mb.show(); }
   else if (S.view === 'prices' && Object.keys(S.draft).length) { mb.setText('Сохранить цены'); mb.show(); }
