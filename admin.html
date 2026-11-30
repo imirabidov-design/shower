@@ -61,8 +61,10 @@ html,body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:640px;margin:0 auto;padding:0 12px calc(28px + env(safe-area-inset-bottom,0px))}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-radius:12px;padding:3px}
-.tabs button{border:0;background:transparent;color:var(--hint);font:inherit;font-size:14.5px;padding:8px 2px;border-radius:10px;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--card);border-radius:12px;padding:3px}
+.tabs button{position:relative;border:0;background:transparent;color:var(--hint);font:inherit;font-size:13px;letter-spacing:-.2px;padding:8px 0;border-radius:10px;cursor:pointer;white-space:nowrap;overflow:visible}
+.tabs .tbadge{position:absolute;top:-3px;right:-1px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;box-shadow:0 0 0 2px var(--card);background:var(--danger,#d64545);color:#fff;font-size:10px;line-height:15px;font-weight:700;letter-spacing:0}
+.tabs .tbadge:empty{display:none}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
 .demo{font-size:13px;color:var(--hint);text-align:center;margin-top:6px}
 .searchrow{display:flex;gap:8px;margin-top:8px}
@@ -176,6 +178,16 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 .visits .vrow+.vrow{border-top:1px solid var(--line)}
 .visits .when{flex:none;width:86px;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
 .visits .when small{display:block;font-weight:400;color:var(--hint);font-size:12.5px}
+.plan .day{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--hint);margin:16px 4px 6px}
+.plan .day.today{color:var(--accent)}
+.plan .day.late{color:var(--danger,#d64545)}
+.plan .day small{font-weight:500;text-transform:none;letter-spacing:0}
+.plan .card{padding-top:4px;padding-bottom:4px}
+.plan .vrow{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:10px 0;cursor:pointer}
+.plan .vrow+.vrow{border-top:1px solid var(--line)}
+.plan .when{flex:none;width:68px;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+.plan .when small{display:block;font-weight:400;color:var(--hint);font-size:12px}
+.plan .meta a{color:var(--accent);text-decoration:none}
 .vtag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;margin-right:4px}
 .link:disabled{opacity:.4;cursor:default}
 .sw2{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
@@ -229,6 +241,7 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
   <div class="top" id="top">
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-tab="orders" aria-selected="true">Заказы</button>
+      <button role="tab" data-tab="plan" aria-selected="false">График<span class="tbadge" id="planBadge"></span></button>
       <button role="tab" data-tab="clients" aria-selected="false">Клиенты</button>
       <button role="tab" data-tab="stats" aria-selected="false">Итоги</button>
       <button role="tab" data-tab="catalog" aria-selected="false">Каталог</button>
@@ -246,6 +259,10 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
     </div>
     <div class="chips" id="chips"></div>
     <div id="list" style="margin-top:8px"></div>
+  </section>
+  <section id="vPlan" class="plan" hidden>
+    <div class="chips" id="planChips"></div>
+    <div id="planList"></div>
   </section>
   <section id="vClients" hidden>
     <div class="searchrow">
@@ -429,38 +446,79 @@ function renderList() {
   const q = S.q.trim().toLowerCase();
   const list = S.orders.filter(o => (S.filter === 'Все' || o.status === S.filter)
     && (!q || [o.num, o.name, o.phone, o.address, o.tg, o.comment].concat(itemsOf(o).map(i => i.type)).join(' ').toLowerCase().indexOf(q) >= 0));
-  $('list').innerHTML = (S.filter === 'Все' && !q ? visitsHtml() : '') + (list.length ? list.map(cardHtml).join('')
+  $('list').innerHTML = (list.length ? list.map(cardHtml).join('')
     : `<div class="empty">${S.orders.length ? 'Ничего не найдено' : 'Заказов пока нет. Нажмите «+», чтобы создать первый.'}</div>`);
 }
 
-/* Ближайшие сроки: готовность (обещана клиенту), замеры и установки на 7 дней; просроченная готовность — сверху */
-function visitsHtml() {
+/* ======================= График: сроки готовности, замеры и установки ======================= */
+
+const PLAN_DAYS = 30;                                   // насколько вперёд показывать
+function planEvents() {
   const day0 = new Date(); day0.setHours(0, 0, 0, 0);
-  const until = new Date(day0.getTime() + 8 * 864e5), ev = [];
+  const until = new Date(day0.getTime() + (PLAN_DAYS + 1) * 864e5), ev = [];
   S.orders.forEach(o => {
     if (o.status === 'Отменён' || o.status === 'Установлен') return;
-    (S.measure ? [['measureAt', 'Замер', '#8a63d2']] : []).concat([['installAt', 'Установка', '#159a86']]).forEach(([k, what, col]) => {
+    (S.measure ? [['measureAt', 'Замер', '#8a63d2', 'measure']] : []).concat([['installAt', 'Установка', '#159a86', 'install']]).forEach(([k, what, col, kind]) => {
       const d = ruDate(o[k]);
-      if (d && d >= day0 && d < until) ev.push({ o: o, what: what, col: col, d: d, time: true });
+      if (d && d >= day0 && d < until) ev.push({ o: o, what: what, col: col, kind: kind, d: d, time: true });
     });
     const due = ruDate(o.dueAt);
     if (due && ['Новый', 'Замер', 'В работе'].indexOf(o.status) >= 0 && due < until) {
       const late = dKey(due) < dKey(day0);
-      ev.push({ o: o, what: late ? 'Готовность просрочена' : 'Готовность', col: late ? '#d64545' : '#d98a1c', d: due, time: false, late: late });
+      ev.push({ o: o, what: late ? 'Просрочено' : 'Готовность', col: late ? '#d64545' : '#d98a1c', kind: late ? 'late' : 'due', d: due, time: false, late: late });
     }
   });
-  if (!ev.length) return '';
   ev.sort((a, b) => (b.late - a.late) || (a.d - b.d) || (a.time - b.time));
-  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-  const dayLabel = d => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - day0) / 864e5);
-    return n === 0 ? 'сегодня' : n === 1 ? 'завтра' : n < 0 ? String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') : WD[d.getDay()] + ', ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
-  const lateDays = d => { const n = Math.round((day0 - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n + ' ' + dWord(n); };
-  const shown = ev.slice(0, 10);
-  return `<div class="card visits"><h2>Ближайшие сроки и выезды</h2>${shown.map(x => `<button class="vrow" data-num="${esc(x.o.num)}">
-    <span class="when">${x.time ? String(x.d.getHours()).padStart(2, '0') + ':' + String(x.d.getMinutes()).padStart(2, '0') + `<small>${dayLabel(x.d)}</small>`
-      : x.late ? `<span style="color:var(--danger)">−${lateDays(x.d)}</span><small>с ${dayLabel(x.d)}</small>` : `${dayLabel(x.d)}<small>срок</small>`}</span>
-    <span><span class="vtag" style="color:${x.col};background:${x.col}22">${x.what}</span>№${esc(x.o.num)}, ${esc(x.o.name)}<br><span class="meta">${x.time ? esc(x.o.address) : esc(x.o.status) + (itemsOf(x.o).length ? ' · ' + qtyOf(x.o) + ' шт.' : '')}</span></span></button>`).join('')}
-    ${ev.length > shown.length ? `<div class="meta" style="margin-top:6px">и ещё ${ev.length - shown.length}</div>` : ''}</div>`;
+  return ev;
+}
+
+function updatePlanBadge() {
+  const today = dKey(new Date());
+  const n = planEvents().filter(x => x.late || dKey(x.d) === today).length;
+  $('planBadge').textContent = n ? String(n) : '';
+}
+
+function renderPlan() {
+  updatePlanBadge();
+  const st = stateHtml();
+  if (st) { $('planChips').innerHTML = ''; $('planList').innerHTML = st; return; }
+  const all = planEvents();
+  const F = [['all', 'Все'], ['install', 'Установки']].concat(S.measure ? [['measure', 'Замеры']] : []).concat([['due', 'Готовность'], ['late', 'Просрочено']]);
+  const cnt = k => (k === 'all' ? all.length : all.filter(x => x.kind === k).length);
+  if (!F.some(f => f[0] === S.planFilter)) S.planFilter = 'all';
+  $('planChips').innerHTML = F.filter(f => f[0] === 'all' || cnt(f[0]))
+    .map(([k, l]) => `<button class="chip" data-pf="${k}" aria-pressed="${S.planFilter === k}">${l}<small>${cnt(k)}</small></button>`).join('');
+  const ev = S.planFilter === 'all' ? all : all.filter(x => x.kind === S.planFilter);
+  if (!ev.length) { $('planList').innerHTML = `<div class="empty">На ближайшие ${PLAN_DAYS} дней ничего не запланировано</div>`; return; }
+
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  const WD = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const diff = d => Math.round((new Date(d).setHours(0, 0, 0, 0) - day0) / 864e5);
+  const head = d => { const n = diff(d), dm = d.getDate() + ' ' + MON[d.getMonth()];
+    return n === 0 ? 'Сегодня · ' + dm : n === 1 ? 'Завтра · ' + dm : WD[d.getDay()] + ' · ' + dm; };
+  const groups = [];
+  ev.forEach(x => {
+    const key = x.late ? 'late' : String(dKey(x.d));
+    let g = groups[groups.length - 1];
+    if (!g || g.key !== key) groups.push(g = { key: key, x: x, items: [] });
+    g.items.push(x);
+  });
+  const row = x => {
+    const n = -diff(x.d);
+    const when = x.time ? String(x.d.getHours()).padStart(2, '0') + ':' + String(x.d.getMinutes()).padStart(2, '0') + '<small>выезд</small>'
+      : x.late ? `<span style="color:var(--danger)">−${n} ${dWord(n)}</span><small>с ${String(x.d.getDate()).padStart(2, '0')}.${String(x.d.getMonth() + 1).padStart(2, '0')}</small>`
+      : 'срок<small>готовн.</small>';
+    const sub = x.time ? [x.o.address, x.o.phone].filter(Boolean).map(esc).join(' · ')
+      : esc(x.o.status) + (itemsOf(x.o).length ? ' · ' + qtyOf(x.o) + ' шт.' : '');
+    return `<button class="vrow" data-num="${esc(x.o.num)}"><span class="when">${when}</span>
+      <span><span class="vtag" style="color:${x.col};background:${x.col}22">${x.what}</span>№${esc(x.o.num)}, ${esc(x.o.name)}<br><span class="meta">${sub || '—'}</span></span></button>`;
+  };
+  $('planList').innerHTML = groups.map(g => {
+    const late = g.key === 'late', today = !late && diff(g.x.d) === 0;
+    return `<div class="day${late ? ' late' : today ? ' today' : ''}">${late ? 'Просрочена готовность' : head(g.x.d)}<small>${g.items.length}</small></div>
+      <div class="card">${g.items.map(row).join('')}</div>`;
+  }).join('');
 }
 
 /* ---------- Карточка заказа: несколько позиций, у каждой — количество, размеры, фурнитура, чертёж ---------- */
@@ -821,6 +879,7 @@ async function saveOrder() {
     toast('Не сохранено: ' + e.message);
   } finally {
     if (S.view === 'orders') renderList();
+    if (S.view === 'plan') renderPlan(); else updatePlanBadge();
   }
 }
 
@@ -1666,17 +1725,18 @@ async function savePrices() {
 
 /* ======================= Навигация ======================= */
 
-const TAB_OF = { orders: 'orders', edit: 'orders', pick: 'orders', clients: 'clients', client: 'clients', stats: 'stats', catalog: 'catalog', item: 'catalog', prices: 'prices' };
+const TAB_OF = { plan: 'plan', orders: 'orders', edit: 'orders', pick: 'orders', clients: 'clients', client: 'clients', stats: 'stats', catalog: 'catalog', item: 'catalog', prices: 'prices' };
 
 function show(view) {
   if (!isOwner() && ['stats', 'catalog', 'item', 'prices'].indexOf(view) >= 0) view = 'orders';
   S.view = view;
-  ['orders', 'clients', 'client', 'edit', 'pick', 'stats', 'catalog', 'item', 'prices'].forEach(v => { $('v' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = v !== view; });
+  ['orders', 'plan', 'clients', 'client', 'edit', 'pick', 'stats', 'catalog', 'item', 'prices'].forEach(v => { $('v' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = v !== view; });
   $('top').hidden = ['edit', 'item', 'pick', 'client'].indexOf(view) >= 0;
   document.querySelectorAll('[data-tab]').forEach(b => { b.hidden = !isOwner() && ['stats', 'catalog', 'prices'].indexOf(b.dataset.tab) >= 0; });
-  $('tabs').style.gridTemplateColumns = isOwner() ? '' : 'repeat(2,1fr)';
+  $('tabs').style.gridTemplateColumns = isOwner() ? '' : 'repeat(3,1fr)';
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === TAB_OF[view])));
   if (view === 'orders') { renderChips(); renderList(); }
+  if (view === 'plan') renderPlan(); else if (S.orders) updatePlanBadge();
   if (view === 'edit') renderEdit();
   if (view === 'clients') renderClients();
   if (view === 'client') renderClient();
@@ -1711,6 +1771,8 @@ $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { ha
 $('reload').onclick = () => { haptic(); load(); };
 $('q').oninput = e => { S.q = e.target.value; renderList(); };
 $('chips').onclick = e => { const b = e.target.closest('[data-filter]'); if (!b) return; haptic(); S.filter = b.dataset.filter; renderChips(); renderList(); };
+$('planChips').onclick = e => { const b = e.target.closest('[data-pf]'); if (!b) return; haptic(); S.planFilter = b.dataset.pf; renderPlan(); };
+$('planList').onclick = e => { const b = e.target.closest('[data-num]'); if (b) { haptic(); openOrder(b.dataset.num); } };
 $('list').onclick = e => { const b = e.target.closest('[data-num]'); if (b) { haptic(); openOrder(b.dataset.num); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-back]'); if (b) show(b.dataset.back); });
 
