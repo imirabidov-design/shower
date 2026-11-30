@@ -805,25 +805,38 @@ function useCatalog(d) {
     prices: d.prices || CAT.prices, thick: d.thick || CAT.thick, flags: Object.assign({}, CAT.flags, d.flags || {}) };
 }
 
-async function load() {
-  S.error = '';
-  try {
-    if (canLogin) {
-      const r = await api('clientInit');
-      const mineNewer = S.client && S.client.phone && !(r.client && r.client.phone);   // клиент уже отправил форму, пока шла загрузка
-      if (!mineNewer) S.client = r.client || null;
-      S.orders = r.orders || []; S.company = r.company || {};
-      useCatalog(Object.assign({}, r.catalog, { prices: r.prices, thick: r.thick, flags: r.flags }));
-      S.loaded = true;
-    } else if (WEBAPP_URL) {
-      useCatalog(await fetch(WEBAPP_URL + '?action=catalog').then(x => x.json()));
-    }
-  } catch (err) { S.error = err.message; }
+/* Последний ответ сервера храним на телефоне: кабинет открывается сразу, свежие данные догружаются в фоне */
+const CACHE_KEY = 'cab_' + UID;
+const readCab = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; } };
+const writeCab = r => { try { if (r.client && r.client.phone) localStorage.setItem(CACHE_KEY, JSON.stringify(r)); } catch (e) {} };
+function applyInit(r) {
+  const mineNewer = S.client && S.client.phone && !(r.client && r.client.phone);   // клиент уже отправил форму, пока шла загрузка
+  if (!mineNewer) S.client = r.client || null;
+  S.orders = r.orders || []; S.company = r.company || {};
+  useCatalog(Object.assign({}, r.catalog, { prices: r.prices, thick: r.thick, flags: r.flags }));
+  S.loaded = true;
+}
+function afterLoad() {
   applyLang(); render(); renderOrders();
   if (needReg()) { openReg(false, !$('vReg').hidden); return; }
   if (!$('vReg').hidden && !S.regEdit && !S.regBusy) showView(S.orders.length ? 'orders' : 'calc');   // уже зарегистрирован — форма не нужна
   if (!$('vDone').hidden) return;
   if (S.loaded && !S.orders.length && S.view === 'orders' && !S.switched) { S.switched = true; showView('calc'); }
+}
+
+async function load() {
+  S.error = '';
+  const cached = canLogin && UID && readCab();
+  if (cached) { applyInit(cached); afterLoad(); }
+  try {
+    if (canLogin) {
+      const r = await api('clientInit');
+      applyInit(r); writeCab(r);
+    } else if (WEBAPP_URL) {
+      useCatalog(await fetch(WEBAPP_URL + '?action=catalog').then(x => x.json()));
+    }
+  } catch (err) { if (cached) toast(err.message); else S.error = err.message; }
+  afterLoad();
 }
 
 if (tg) { tg.ready(); tg.expand(); if (inTg) tg.MainButton.onClick(sendRequest); }

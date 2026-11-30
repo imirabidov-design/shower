@@ -188,6 +188,9 @@ h2{font-size:15px;font-weight:600;margin:0 0 10px}
 .plan .when{flex:none;width:68px;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
 .plan .when small{display:block;font-weight:400;color:var(--hint);font-size:12px}
 .plan .meta a{color:var(--accent);text-decoration:none}
+.plan .acts{display:flex;gap:8px;margin-top:8px}
+.plan .acts a{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:10px;font-size:13.5px;font-weight:600;text-decoration:none;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .vtag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;margin-right:4px}
 .link:disabled{opacity:.4;cursor:default}
 .sw2{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
@@ -472,6 +475,9 @@ function planEvents() {
   return ev;
 }
 
+/* Яндекс Карты: лучше всего находят адреса Ташкента */
+const mapUrl = a => 'https://yandex.uz/maps/?text=' + encodeURIComponent((/ташкент|toshkent|tashkent/i.test(a) ? '' : 'Ташкент, ') + a);
+
 function updatePlanBadge() {
   const today = dKey(new Date());
   const n = planEvents().filter(x => x.late || dKey(x.d) === today).length;
@@ -511,8 +517,12 @@ function renderPlan() {
       : 'срок<small>готовн.</small>';
     const sub = x.time ? [x.o.address, x.o.phone].filter(Boolean).map(esc).join(' · ')
       : esc(x.o.status) + (itemsOf(x.o).length ? ' · ' + qtyOf(x.o) + ' шт.' : '');
-    return `<button class="vrow" data-num="${esc(x.o.num)}"><span class="when">${when}</span>
-      <span><span class="vtag" style="color:${x.col};background:${x.col}22">${x.what}</span>№${esc(x.o.num)}, ${esc(x.o.name)}<br><span class="meta">${sub || '—'}</span></span></button>`;
+    const tel = String(x.o.phone || '').replace(/[^\d+]/g, '');
+    const acts = (tel ? `<a href="tel:${esc(tel)}" data-call>📞 Позвонить</a>` : '')
+      + (x.time && x.o.address ? `<a href="${esc(mapUrl(x.o.address))}" data-map>🗺 Карта</a>` : '');
+    return `<div class="vrow" role="button" tabindex="0" data-num="${esc(x.o.num)}"><span class="when">${when}</span>
+      <span style="flex:1;min-width:0"><span class="vtag" style="color:${x.col};background:${x.col}22">${x.what}</span>№${esc(x.o.num)}, ${esc(x.o.name)}<br><span class="meta">${sub || '—'}</span>
+      ${acts ? `<span class="acts">${acts}</span>` : ''}</span></div>`;
   };
   $('planList').innerHTML = groups.map(g => {
     const late = g.key === 'late', today = !late && diff(g.x.d) === 0;
@@ -992,7 +1002,24 @@ async function saveClient() {
   const c = S.client;
   if (!String(c.firstName || c.lastName || '').trim()) { haptic('error'); return toast('Введите имя или фамилию'); }
   if (digits(c.phone).length < 7) { haptic('error'); return toast('Введите номер телефона'); }
-  setBusy(true);
+  if (c.id) {                                            /* существующий клиент — сохраняем в фоне, список обновляем сразу */
+    const draft = clone(c), i = S.clients.findIndex(x => String(x.id) === String(c.id)), prev = i >= 0 ? S.clients[i] : null;
+    if (i >= 0) S.clients[i] = Object.assign({}, prev, draft);
+    haptic('success'); toast('Сохраняю…');
+    show('clients');
+    try {
+      const r = await api('saveClient', { client: draft });
+      const j = S.clients.findIndex(x => String(x.id) === String(r.client.id));
+      if (j >= 0) S.clients[j] = r.client;
+      toast('Клиент сохранён');
+      if (S.view === 'clients') renderClients();
+    } catch (e) {
+      if (i >= 0 && prev) S.clients[i] = prev;
+      haptic('error'); S.client = draft; show('client'); toast('Не сохранено: ' + e.message);
+    }
+    return;
+  }
+  setBusy(true);                                          /* новый клиент — ждём номер ID от сервера */
   try {
     const r = await api('saveClient', { client: c });
     const i = S.clients.findIndex(x => String(x.id) === String(r.client.id));
@@ -1789,7 +1816,12 @@ $('reload').onclick = () => { haptic(); load(); };
 $('q').oninput = e => { S.q = e.target.value; renderList(); };
 $('chips').onclick = e => { const b = e.target.closest('[data-filter]'); if (!b) return; haptic(); S.filter = b.dataset.filter; renderChips(); renderList(); };
 $('planChips').onclick = e => { const b = e.target.closest('[data-pf]'); if (!b) return; haptic(); S.planFilter = b.dataset.pf; renderPlan(); };
-$('planList').onclick = e => { const b = e.target.closest('[data-num]'); if (b) { haptic(); openOrder(b.dataset.num); } };
+$('planList').onclick = e => {
+  const m = e.target.closest('[data-map]');
+  if (m) { e.preventDefault(); haptic(); if (inTg && tg.openLink) tg.openLink(m.href); else window.open(m.href, '_blank'); return; }
+  if (e.target.closest('[data-call]')) { haptic(); return; }                   // tel: открывает звонилку сам
+  const b = e.target.closest('[data-num]'); if (b) { haptic(); openOrder(b.dataset.num); }
+};
 $('list').onclick = e => { const b = e.target.closest('[data-num]'); if (b) { haptic(); openOrder(b.dataset.num); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-back]'); if (b) show(b.dataset.back); });
 
@@ -2083,6 +2115,11 @@ async function load() {
       if (q.get('order')) openOrder(q.get('order'));
       else if (q.get('client')) { show('clients'); openClient(q.get('client')); }
       else if (q.get('newOrderClient')) newOrder(q.get('newOrderClient'));
+      else if (q.get('addWork') && isOwner()) {                 // фото из отзыва клиента → «Наши работы»
+        S.ctab = 'works'; show('catalog'); openItem('works', null);
+        S.item.photo = q.get('addWork'); S.item.name = q.get('workName') || '';
+        renderItem(); updateMain(); toast('Проверьте подпись и нажмите «Сохранить»');
+      }
     }
   }
 }
