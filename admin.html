@@ -1482,6 +1482,7 @@ function renderCatalog() {
 
 function openItem(table, id) {
   const x = id ? S.cat[table].find(i => i.id === id) : null;
+  if (x && x._tmp) return toast('Ещё сохраняется, подождите пару секунд');
   S.itemTable = table;
   S.item = x ? clone(x) : (table === 'cabins' ? { name: '', name_uz: '', shape: 'Угловая', doors: 'Распашные', coef: 1, photo: '', active: true }
     : table === 'glass' ? { name: '', name_uz: '', price: '', cost: '', photo: '', active: true }
@@ -1547,26 +1548,42 @@ async function saveItem() {
   if ((t === 'glass' || t === 'fittings') && x.cost !== '' && x.cost !== undefined && !(Number(x.cost) >= 0)) { haptic('error'); return toast('Проверьте закупочную цену'); }
   if (t === 'cabins' && !(Number(x.coef) > 0)) { haptic('error'); return toast('Коэффициент — число больше 0'); }
   if (t === 'fittings' && !x.cabins.length) { haptic('error'); return toast('Выберите, к каким кабинам подходит'); }
-  setBusy(true);
+  /* Сразу возвращаемся в список, а сохраняем в фоне — Apps Script отвечает несколько секунд */
+  S.cat[t] = S.cat[t] || [];
+  const list = S.cat[t], draft = clone(x), isNew = !x.id, tmp = 'tmp' + Date.now();
+  const idx = isNew ? -1 : list.findIndex(e => e.id === x.id), prev = idx >= 0 ? list[idx] : null;
+  const local = Object.assign(clone(x), isNew ? { id: tmp, _tmp: true } : {});
+  if (idx >= 0) list[idx] = local; else list.push(local);
+  haptic('success'); toast('Сохраняю…');
+  show('catalog');
   try {
     const r = await api('saveItem', { table: t, item: x });
-    S.cat[t] = S.cat[t] || [];
-    const list = S.cat[t], i = list.findIndex(e => e.id === r.item.id);
-    if (i >= 0) list[i] = r.item; else list.push(r.item);
-    haptic('success'); toast('Сохранено');
-    show('catalog');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
+    const j = list.findIndex(e => e.id === (isNew ? tmp : r.item.id));
+    if (j >= 0) list[j] = r.item; else list.push(r.item);
+    toast('Сохранено');
+  } catch (e) {                                          /* не сохранилось — возвращаем как было и открываем позицию снова */
+    const j = list.findIndex(e2 => e2.id === local.id);
+    if (j >= 0) { if (prev) list[j] = prev; else list.splice(j, 1); }
+    haptic('error');
+    S.item = draft; S.itemTable = t; show('item');
+    toast('Не сохранено: ' + e.message);
+    return;
+  }
+  if (S.view === 'catalog') renderCatalog();
 }
 
 async function deleteItem() {
   if (!(await confirmBox('Удалить «' + (S.item.name || 'фото') + '» из каталога?'))) return;
-  setBusy(true);
-  try {
-    await api('deleteItem', { table: S.itemTable, id: S.item.id });
-    S.cat[S.itemTable] = S.cat[S.itemTable].filter(e => e.id !== S.item.id);
-    haptic('success'); toast('Удалено');
-    show('catalog');
-  } catch (e) { haptic('error'); toast(e.message); } finally { setBusy(false); }
+  const t = S.itemTable, item = S.item, list = S.cat[t], i = list.findIndex(e => e.id === item.id);
+  if (i >= 0) list.splice(i, 1);
+  haptic('success'); toast('Удалено');
+  show('catalog');
+  try { await api('deleteItem', { table: t, id: item.id }); }
+  catch (e) {
+    if (i >= 0) list.splice(i, 0, item);
+    haptic('error'); toast('Не удалено: ' + e.message);
+    if (S.view === 'catalog') renderCatalog();
+  }
 }
 
 /* Фото: уменьшаем на телефоне до 1000 px и отправляем в Apps Script → Google Диск */
